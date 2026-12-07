@@ -1,0 +1,98 @@
+# HU-02 · CA-02.1, CA-02.2, CA-02.5, CA-02.6, CA-02.7
+# P-02 «Datos de la paciente»: fecha obligatoria (MSG-02), fecha futura (MSG-03), edad al escribir,
+# valor fuera de rango con «Corregir» (MSG-04), guardado y edición desde el resumen.
+appId: co.fvl.hpp
+---
+- runFlow: subflows/entrar-con-pin.yaml
+- tapOn:
+    id: 'start-attention-button'
+- tapOn:
+    id: 'level-low'
+- tapOn:
+    id: 'new-attention-submit'
+- extendedWaitUntil:
+    visible:
+      id: 'patient-data-screen'
+    timeout: 10000
+# La fecha de nacimiento es lo primero y no hay campos de identidad.
+- assertVisible:
+    id: 'birth-date-field'
+- assertVisible:
+    id: 'patient-weight'
+- assertNotVisible: 'Nombre'
+- assertNotVisible: 'Documento'
+# Sin fecha: MSG-02 sobre el campo y la pantalla no avanza (CA-02.1).
+- tapOn:
+    id: 'patient-data-submit'
+- assertVisible:
+    id: 'birth-date-error'
+- assertVisible: 'Complete los campos obligatorios: Fecha de nacimiento.'
+- assertVisible:
+    id: 'patient-data-screen'
+# Fecha posterior a hoy: MSG-03 (CA-02.2).
+- tapOn:
+    id: 'birth-day'
+- inputText: '01'
+- tapOn:
+    id: 'birth-month'
+- inputText: '01'
+- tapOn:
+    id: 'birth-year'
+- inputText: '2099'
+- tapOn:
+    id: 'patient-data-submit'
+- assertVisible: 'La fecha de nacimiento no puede ser posterior a hoy.'
+# Se corrige el año: la edad aparece al completar la fecha (CA-02.7).
+- tapOn:
+    id: 'birth-year'
+- eraseText: 4
+- inputText: '1995'
+- assertVisible: 'Edad: .* años'
+# Un peso fuera de rango pide confirmación y «Corregir» vuelve al formulario (CA-02.5).
+- tapOn:
+    id: 'patient-weight'
+- inputText: '250'
+- tapOn:
+    id: 'patient-data-submit'
+- assertVisible:
+    id: 'range-confirmation'
+- tapOn:
+    id: 'range-correct'
+- assertNotVisible:
+    id: 'range-confirmation'
+- tapOn:
+    id: 'patient-weight'
+- eraseText: 5
+- inputText: '65.5'
+- tapOn:
+    id: 'patient-data-submit'
+# La primera captura sigue a la evaluación clínica (HU-03): se sale de ella al resumen.
+- runFlow: subflows/omitir-evaluacion.yaml
+# El resumen muestra lo guardado y la edad a la fecha de la visita (CA-02.7).
+- extendedWaitUntil:
+    visible:
+      id: 'attention-summary-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'summary-birth-date'
+- assertVisible: 'Fecha de nacimiento: 01/01/1995'
+- assertVisible: 'Peso: 65,5 kg'
+# Desde el resumen se corrigen los datos y el resumen vuelve con los valores nuevos (CA-02.6).
+- tapOn:
+    id: 'attention-summary-edit-patient'
+- extendedWaitUntil:
+    visible:
+      id: 'patient-data-screen'
+    timeout: 10000
+- assertVisible: 'Guardar'
+- tapOn:
+    id: 'patient-weight'
+- eraseText: 5
+- inputText: '70.2'
+- tapOn:
+    id: 'patient-data-submit'
+- extendedWaitUntil:
+    visible:
+      id: 'attention-summary-screen'
+    timeout: 10000
+- assertVisible: 'Peso: 70,2 kg'

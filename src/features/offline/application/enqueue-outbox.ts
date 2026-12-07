@@ -3,11 +3,16 @@
  * sync. It never sends anything by itself.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { createAppError } from '../../../core/errors/app-error';
-import { isOutboxOperation, type OutboxEntry, type OutboxOperation } from '../domain/outbox-entry';
+import {
+  isOutboxOperation,
+  NON_ATTENTION_FIELDS,
+  type OutboxEntry,
+  type OutboxOperation,
+} from '../domain/outbox-entry';
 import type { OutboxStore } from './outbox-store';
 
 export type EnqueueOutboxInput = {
@@ -50,6 +55,7 @@ export const enqueueOutbox =
       lastError: null,
       createdAt,
       nextAttemptAt: createdAt,
+      ...NON_ATTENTION_FIELDS,
     };
     await store.enqueue(entry);
     return entry;

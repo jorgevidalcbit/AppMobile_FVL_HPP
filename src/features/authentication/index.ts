@@ -20,4 +20,5 @@ export { useAuthBootstrap } from './presentation/hooks/use-auth-bootstrap';
 export { useAuthStore } from './presentation/auth-store';
 export { useBackgroundLock } from './presentation/hooks/use-background-lock';
 export { useLogout } from './presentation/hooks/use-logout';
+export { useRequestSync } from './presentation/hooks/use-request-sync';
 export { useSessionSync } from './presentation/hooks/use-session-sync';

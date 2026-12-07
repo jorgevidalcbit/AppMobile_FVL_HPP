@@ -1,9 +1,10 @@
 /**
- * Keeps the PIN verifier (user id, salt and hash) and the failed attempts
- * counter in the system secure store. The PIN itself is never stored.
+ * Keeps the PIN verifier (salt and hash), the failed attempts counter and the time until which
+ * the PIN is locked in the system secure store; they survive a restart. The PIN itself is never
+ * stored.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { isRecord } from '../../../core/network/api-envelope';
@@ -12,6 +13,7 @@ import type { PinStore, PinVerifier } from '../application/ports';
 
 const VERIFIER_KEY = 'fvl.pin.verifier';
 const ATTEMPTS_KEY = 'fvl.pin.failed-attempts';
+const LOCKED_UNTIL_KEY = 'fvl.pin.locked-until';
 
 const parseVerifier = (raw: string): PinVerifier | null => {
   try {
@@ -54,8 +56,25 @@ export const createSecurePinStore = (storage: SecureStorage): PinStore => ({
       return /^\d+$/.test(raw) ? Number(raw) : Number.MAX_SAFE_INTEGER;
     }),
   saveFailedAttempts: (attempts) => guarded(() => storage.setItem(ATTEMPTS_KEY, String(attempts))),
+  // Una hora ilegible se trata como «sin bloqueo»: el contador de fallos, que sí se conserva, vuelve a
+  // bloquear en el siguiente fallo con la duración que le corresponde.
+  loadLockedUntil: () =>
+    guarded(async () => {
+      const raw = await storage.getItem(LOCKED_UNTIL_KEY);
+      return raw !== null && /^\d+$/.test(raw) ? Number(raw) : null;
+    }),
+  saveLockedUntil: (lockedUntil) =>
+    guarded(() =>
+      lockedUntil === null
+        ? storage.deleteItem(LOCKED_UNTIL_KEY)
+        : storage.setItem(LOCKED_UNTIL_KEY, String(lockedUntil)),
+    ),
   clear: () =>
     guarded(async () => {
-      await Promise.all([storage.deleteItem(VERIFIER_KEY), storage.deleteItem(ATTEMPTS_KEY)]);
+      await Promise.all([
+        storage.deleteItem(VERIFIER_KEY),
+        storage.deleteItem(ATTEMPTS_KEY),
+        storage.deleteItem(LOCKED_UNTIL_KEY),
+      ]);
     }),
 });

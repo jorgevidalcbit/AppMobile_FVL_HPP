@@ -3,7 +3,7 @@
  * sent one, its stable error code) and no sensitive data.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 export const APP_ERROR_CODES = [
@@ -14,6 +14,8 @@ export const APP_ERROR_CODES = [
   'invalid-input',
   'invalid-response',
   'storage',
+  // El disco del equipo no tiene espacio: la transacción se revirtió entera.
+  'storage-full',
   'account-inactive',
   'account-pending',
   'account-disabled',

@@ -1,20 +1,25 @@
 /**
  * Maps application and backend errors to catalog messages, with the offline message of each
- * screen.
+ * screen. The errors of the access (unknown email, wrong credentials, account waiting for
+ * confirmation) share one generic message, so the screen never tells whether an email exists
+ * (CA-E05.6).
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { isAppError, type AppErrorCode } from '../../../core/errors/app-error';
 import { errorMessage, type ErrorMessageId } from '../../../core/errors/error-catalog';
 import { STORAGE_MESSAGE } from './auth-messages';
 
+// Un solo texto para todo lo que sea «no pude ingresar con estos datos».
+const GENERIC_ACCESS_ERROR = 'N-31' satisfies ErrorMessageId;
+
 export const SERVER_CODE_MESSAGE_IDS: Readonly<Record<string, ErrorMessageId>> = {
   CODIGO_ACCESO_INVALIDO: 'N-01',
   CODIGO_ACCESO_VENCIDO: 'N-02',
   CODIGO_ACCESO_INVALIDADO: 'N-03',
-  CODIGO_ACCESO_NO_EXISTE: 'EX-17',
+  CODIGO_ACCESO_NO_EXISTE: GENERIC_ACCESS_ERROR,
   CODIGO_CONFIRMACION_INVALIDO: 'N-01',
   CODIGO_CONFIRMACION_VENCIDO: 'N-02',
   CODIGO_CONFIRMACION_INVALIDADO: 'N-03',
@@ -25,9 +30,9 @@ export const SERVER_CODE_MESSAGE_IDS: Readonly<Record<string, ErrorMessageId>> =
   VALIDACION_FALLIDA: 'N-11',
   CATALOGO_INVALIDO: 'N-11',
   USUARIO_YA_EXISTE: 'EX-03',
-  CREDENCIALES_INVALIDAS: 'EX-17',
-  CUENTA_POR_CONFIRMAR: 'EX-17',
-  USUARIO_NO_ENCONTRADO: 'EX-17',
+  CREDENCIALES_INVALIDAS: GENERIC_ACCESS_ERROR,
+  CUENTA_POR_CONFIRMAR: GENERIC_ACCESS_ERROR,
+  USUARIO_NO_ENCONTRADO: GENERIC_ACCESS_ERROR,
   CUENTA_DESACTIVADA: 'N-20',
   CUENTA_INACTIVA: 'N-20',
   CUENTA_NO_ACTIVA: 'N-20',
@@ -37,14 +42,18 @@ const APP_CODE_MESSAGE_IDS: Readonly<Partial<Record<AppErrorCode, ErrorMessageId
   timeout: 'EX-21',
   captcha: 'EX-18',
   'invalid-response': 'EX-20',
-  'account-pending': 'EX-17',
+  'account-pending': GENERIC_ACCESS_ERROR,
   'account-inactive': 'N-20',
   'account-disabled': 'N-20',
 };
 
 const SERVER_FAILURE_STATUS = 500;
 
-export type OfflineMessageId = Extract<ErrorMessageId, 'EX-05' | 'EX-19'>;
+export type OfflineMessageId = Extract<ErrorMessageId, 'EX-05' | 'EX-19' | 'N-29'>;
+
+// En la instalación inicial (todavía no hay usuario inscrito) sin red se explica que hace falta conexión.
+export const accessOfflineId = (isInitialInstall: boolean): OfflineMessageId =>
+  isInitialInstall ? 'N-29' : 'EX-19';
 
 const messageIdOf = (
   offlineId: OfflineMessageId,

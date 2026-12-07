@@ -1,0 +1,43 @@
+# HU-01 · CA-01.7
+# Sin conexión la atención se crea igual, queda «pendiente de enviar» y se ve en el inicio.
+# El modo avión se activa solo en Android (Maestro no lo controla en iOS): en iOS apague el
+# Wi-Fi del Mac o del teléfono ANTES de correr este flujo (ver README.md).
+appId: co.fvl.hpp
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - setAirplaneMode: enabled
+- runFlow: subflows/entrar-con-pin.yaml
+- tapOn:
+    id: 'start-attention-button'
+- tapOn:
+    id: 'level-medium-high'
+- tapOn:
+    id: 'new-attention-submit'
+# La primera pantalla de la atención es P-02: se capturan los datos de la paciente (HU-02).
+- runFlow: subflows/capturar-datos-paciente.yaml
+# Después de los datos se abre la evaluación clínica (HU-03): se sale de ella al resumen.
+- runFlow: subflows/omitir-evaluacion.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'attention-summary-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'header-code'
+# El estado de envío es visible, con texto: «Guardado» (aún no se ofreció al servidor) o «Pendiente
+# de enviar» (ya se intentó y no hubo red). Ninguno de los dos pierde datos ni bloquea el registro.
+- assertVisible:
+    id: 'sync-state-badge-(saved|pending)'
+# De vuelta en el inicio, la atención abierta aparece con «Continuar».
+- tapOn:
+    id: 'attention-summary-back'
+- assertVisible:
+    id: 'home-open-attentions'
+- assertVisible: 'Continuar'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - setAirplaneMode: disabled

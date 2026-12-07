@@ -30,7 +30,9 @@ EXPO_PUBLIC_APP_ENV=dev
 EXPO_PUBLIC_API_HOST=http://localhost:3000
 ```
 
-`EXPO_PUBLIC_HTTP_LOG` es **temporal y opcional**, solo para depurar contra el backend local: con `true` y `EXPO_PUBLIC_APP_ENV=dev` imprime en la consola de Metro una línea por petición HTTP (método, ruta, estado, duración y `error.codigo`), nunca cuerpos, cabeceras, tokens ni correos. Se retira antes de compilar para qas o prd.
+`EXPO_PUBLIC_HTTP_LOG` es **temporal y opcional**, solo para depurar contra el backend local: con `true` y `EXPO_PUBLIC_APP_ENV=dev` imprime en la consola de Metro una línea por petición HTTP (método, ruta, estado, duración y `error.codigo`), nunca cuerpos, cabeceras, tokens ni correos. Se retira antes de compilar para qas o prd (punto 1 de `docs/release-checklist.md`).
+
+`EXPO_PUBLIC_PADRINO_PHONE` es **opcional**: el teléfono del Hospital Padrino que marca el botón «Contactar Hospital Padrino» (HU-13). Lo entrega la Fundación; solo dígitos, espacios, guiones, paréntesis y un `+` inicial. No es un secreto (queda dentro del binario) y se cambia sin tocar código. Sin él, el botón indica consultar el directorio de la institución. Tras cambiarlo, reinicie Metro con `npx expo start -c`.
 
 ## Verificar
 
@@ -40,6 +42,20 @@ npm run lint
 npm run format:check
 npm test
 ```
+
+## Atención HPP (HU-01)
+
+Desde el inicio, **«Iniciar atención»** abre la pantalla de nivel de complejidad (`/atencion/nueva`): dos botones sin nada preseleccionado, fecha y hora de la visita de solo lectura y, sin nivel, el mensaje «Seleccione el nivel de complejidad del hospital para continuar.» sin crear nada. Con un nivel, la atención se guarda **en el dispositivo** (con o sin red), se pide una pasada de sincronización y se abre `/atencion/{id}` bajo la cabecera fija con el nivel y el código `HPP-XXXX-XXXX`. El nivel no se puede cambiar después. Las atenciones abiertas aparecen en el inicio con «Continuar».
+
+La app no pide ni guarda nombre, documento ni contacto de la paciente.
+
+## Pruebas de extremo a extremo
+
+Los flujos de Maestro están en `e2e/maestro/` y su instalación y uso, paso a paso desde cero, en `e2e/maestro/README.md`. La verificación manual en teléfono está en `aidlc-docs/construction/uow-hu-01/code/manual-verification-device.md` (carpeta hermana de esta app).
+
+## Salida a producción
+
+Antes de compilar para qas o prd o de publicar en una tienda, siga `docs/release-checklist.md`.
 
 ## Comandos
 

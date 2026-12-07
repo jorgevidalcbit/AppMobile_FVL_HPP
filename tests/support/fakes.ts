@@ -107,16 +107,25 @@ export const createFakeUserStore = (initial: EnrolledUser | null = null): FakeUs
 };
 
 export type FakePinStore = PinStore & {
-  readonly current: () => { readonly verifier: PinVerifier | null; readonly attempts: number };
+  readonly current: () => {
+    readonly verifier: PinVerifier | null;
+    readonly attempts: number;
+    readonly lockedUntil: number | null;
+  };
 };
 
 export const createFakePinStore = (
-  initial: { readonly verifier?: PinVerifier | null; readonly attempts?: number } = {},
+  initial: {
+    readonly verifier?: PinVerifier | null;
+    readonly attempts?: number;
+    readonly lockedUntil?: number | null;
+  } = {},
 ): FakePinStore => {
   let verifier = initial.verifier ?? null;
   let attempts = initial.attempts ?? 0;
+  let lockedUntil = initial.lockedUntil ?? null;
   return {
-    current: () => ({ verifier, attempts }),
+    current: () => ({ verifier, attempts, lockedUntil }),
     loadVerifier: async () => verifier,
     saveVerifier: async (next) => {
       verifier = next;
@@ -125,9 +134,14 @@ export const createFakePinStore = (
     saveFailedAttempts: async (next) => {
       attempts = next;
     },
+    loadLockedUntil: async () => lockedUntil,
+    saveLockedUntil: async (next) => {
+      lockedUntil = next;
+    },
     clear: async () => {
       verifier = null;
       attempts = 0;
+      lockedUntil = null;
     },
   };
 };
@@ -190,7 +204,9 @@ export type RecordedRequest = {
 
 export type Responder = (
   request: RecordedRequest,
-) => Promise<Pick<AxiosResponse, 'status' | 'data'>>;
+) => Promise<
+  Pick<AxiosResponse, 'status' | 'data'> & { readonly headers?: Record<string, string> }
+>;
 
 // Adaptador en memoria para axios real: se prueban interceptores y errores sin red.
 export const createRecordingAdapter = (
@@ -205,12 +221,12 @@ export const createRecordingAdapter = (
       data: typeof config.data === 'string' ? JSON.parse(config.data) : config.data,
     };
     requests.push(request);
-    const { status, data } = await respond(request);
+    const { status, data, headers = {} } = await respond(request);
     // status 0 simula que el servidor nunca respondió (sin red o timeout).
     if (status === 0) {
       throw new AxiosError('Network Error', 'ERR_NETWORK', config);
     }
-    const response: AxiosResponse = { status, data, statusText: '', headers: {}, config };
+    const response: AxiosResponse = { status, data, statusText: '', headers, config };
     if (status >= 400) {
       throw new AxiosError('Request failed', 'ERR_BAD_RESPONSE', config, null, response);
     }

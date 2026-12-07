@@ -104,7 +104,10 @@ describe('cold start with a saved PIN', () => {
     await coldStart(services);
     expect(screen.getByText('pantalla:pin')).toBeTruthy();
     expect(useAuthStore.getState()).toMatchObject({ status: 'locked', syncStatus: 'sync-ok' });
-    expect(await services.unlockWithPin('4831')).toEqual({ kind: 'unlocked' });
+    expect(await services.unlockWithPin('4831')).toEqual({
+      kind: 'unlocked',
+      requiresReauth: false,
+    });
   });
 
   it('shows the PIN screen without connection and the PIN still unlocks', async () => {
@@ -117,6 +120,9 @@ describe('cold start with a saved PIN', () => {
     expect(screen.getByText('pantalla:pin')).toBeTruthy();
     expect(screen.queryByText('pantalla:email-sign-in')).toBeNull();
     expect(screen.queryByText('pantalla:dashboard')).toBeNull();
-    expect(await services.unlockWithPin('4831')).toEqual({ kind: 'unlocked' });
+    expect(await services.unlockWithPin('4831')).toEqual({
+      kind: 'unlocked',
+      requiresReauth: false,
+    });
   });
 });

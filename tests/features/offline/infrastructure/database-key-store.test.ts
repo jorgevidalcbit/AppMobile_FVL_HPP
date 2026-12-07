@@ -2,13 +2,14 @@
  * Tests for the database encryption key kept in the secure store.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import {
   createDatabaseKeyStore,
   DATABASE_KEY_STORAGE_KEY,
   isValidDatabaseKey,
+  retiredKeyStorageKey,
 } from '../../../../src/features/offline/infrastructure/database-key-store';
 import { createFakeSecureStorage } from '../../../support/fakes';
 import { sequentialBytes } from '../../../support/offline-fakes';
@@ -47,5 +48,26 @@ describe('createDatabaseKeyStore', () => {
     await keys.loadOrCreate();
     await keys.clear();
     expect(storage.values.size).toBe(0);
+  });
+
+  it('retires the current key under a label and frees its place', async () => {
+    const storage = createFakeSecureStorage();
+    const keys = createDatabaseKeyStore(storage, sequentialBytes());
+    const key = await keys.loadOrCreate();
+    await keys.retire('1700');
+    expect(storage.values.get(retiredKeyStorageKey('1700'))).toBe(key);
+    expect(storage.values.has(DATABASE_KEY_STORAGE_KEY)).toBe(false);
+  });
+
+  it('retires nothing when the stored key is missing or damaged, but still frees the place', async () => {
+    const storage = createFakeSecureStorage({ [DATABASE_KEY_STORAGE_KEY]: 'not-a-key' });
+    await createDatabaseKeyStore(storage, sequentialBytes()).retire('9');
+    expect(storage.values.size).toBe(0);
+  });
+
+  it('rejects labels that are not safe as part of a storage name', async () => {
+    const keys = createDatabaseKeyStore(createFakeSecureStorage(), sequentialBytes());
+    await expect(keys.retire('con espacio')).rejects.toMatchObject({ code: 'invalid-input' });
+    await expect(keys.retire('')).rejects.toMatchObject({ code: 'invalid-input' });
   });
 });

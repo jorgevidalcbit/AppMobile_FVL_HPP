@@ -3,7 +3,7 @@
  * code or the PIN.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { router, useLocalSearchParams } from 'expo-router';
@@ -15,7 +15,7 @@ import { getAuthServices } from '../../infrastructure/auth-services';
 import { EMAIL_MESSAGES, PIN_MESSAGES, REAUTH_BANNER_MESSAGE } from '../auth-messages';
 import { useAuthStore, type LoginReason } from '../auth-store';
 import { CAPTCHA_CHALLENGE } from '../email-sign-in-config';
-import { toErrorMessage } from '../error-messages';
+import { accessOfflineId, toErrorMessage } from '../error-messages';
 
 const GENERIC_MESSAGE = errorMessage('N-12');
 
@@ -46,6 +46,8 @@ export const useEmailSignIn = (): EmailSignInController => {
   const login = useAuthStore((state) => state.login);
   const setStatus = useAuthStore((state) => state.setStatus);
   const finishLogin = useAuthStore((state) => state.finishLogin);
+  // Sin usuario inscrito es la instalación inicial: sin red hay que explicar que se necesita conexión.
+  const isInitialInstall = useAuthStore((state) => state.user === null);
   const [email, setEmailValue] = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -75,9 +77,11 @@ export const useEmailSignIn = (): EmailSignInController => {
           params: { email: normalizedEmail },
         });
       })
-      .catch((error: unknown) => setFormError(toErrorMessage(error, GENERIC_MESSAGE)))
+      .catch((error: unknown) =>
+        setFormError(toErrorMessage(error, GENERIC_MESSAGE, accessOfflineId(isInitialInstall))),
+      )
       .finally(() => setIsSubmitting(false));
-  }, [canSubmit, finishLogin, normalizedEmail]);
+  }, [canSubmit, finishLogin, isInitialInstall, normalizedEmail]);
 
   return {
     email,

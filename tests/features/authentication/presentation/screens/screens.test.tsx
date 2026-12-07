@@ -3,10 +3,10 @@
  * reauthentication notice.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 
 import { colors } from '../../../../../src/core/theme';
@@ -196,6 +196,93 @@ describe('PIN screens', () => {
     expect(screen.queryByLabelText('Usar usuario y contraseña')).toBeNull();
     expect(screen.queryByLabelText('Reestablecer PIN')).toBeNull();
     expect(screen.queryByLabelText('Guardar PIN')).toBeNull();
+  });
+});
+
+describe('PIN lock screen (CA-E05.4)', () => {
+  const LOCK_TEXT = 'Demasiados intentos. Espere 00:30 o entre con su correo.';
+  const SPOKEN_TEXT = 'Demasiados intentos. Espere 30 segundos o entre con su correo.';
+
+  const lockedServices = () => fakeServices({ pinLockRemaining: jest.fn(async () => 30_000) });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('shows the countdown with a fixed spoken text when it opens during a lock', async () => {
+    mockServices.current = lockedServices();
+    useAuthStore.setState({ status: 'locked', user: USER });
+    await renderScreen(<PinUnlockScreen />);
+    expect(screen.getByTestId('pin-lock-countdown')).toHaveTextContent(LOCK_TEXT);
+    const notice = screen.getByTestId('pin-lock-notice');
+    expect(notice.props.accessibilityLabel).toBe(SPOKEN_TEXT);
+    expect(notice.props.accessibilityRole).toBe('alert');
+    expect(notice.props.accessibilityLiveRegion).toBe('polite');
+  });
+
+  it('disables the keys while locked and keeps the email shortcut enabled', async () => {
+    mockServices.current = lockedServices();
+    useAuthStore.setState({ status: 'locked', user: USER });
+    await renderScreen(<PinUnlockScreen />);
+    expect(screen.getByTestId('pin-pad-digit-4')).toBeDisabled();
+    expect(screen.getByTestId('pin-pad-delete')).toBeDisabled();
+    expect(screen.getByTestId('pin-unlock-email-button')).toBeEnabled();
+    await fireEvent.press(screen.getByLabelText('Dígito 4'));
+    expect(screen.getByLabelText('0 de 4 dígitos ingresados')).toBeTruthy();
+  });
+
+  it('replaces the wrong PIN notice with the lock when the PIN gets locked', async () => {
+    mockServices.current = fakeServices({
+      unlockWithPin: jest.fn(async () => ({ kind: 'locked' as const, remainingMs: 30_000 })),
+    });
+    useAuthStore.setState({ status: 'locked', user: USER });
+    await renderScreen(<PinUnlockScreen />);
+    expect(screen.queryByTestId('pin-lock-notice')).toBeNull();
+    for (const digit of '0000') {
+      await fireEvent.press(screen.getByLabelText(`Dígito ${digit}`));
+    }
+    expect(screen.getByTestId('pin-lock-countdown')).toHaveTextContent(LOCK_TEXT);
+    expect(screen.queryByTestId('pin-wrong-notice')).toBeNull();
+    expect(useAuthStore.getState().status).toBe('locked');
+  });
+
+  it('changes the clock every second but not what the screen reader says', async () => {
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
+    mockServices.current = lockedServices();
+    useAuthStore.setState({ status: 'locked', user: USER });
+    await renderScreen(<PinUnlockScreen />);
+    await act(async () => {
+      jest.advanceTimersByTime(10_000);
+    });
+    expect(screen.getByTestId('pin-lock-countdown')).toHaveTextContent(
+      'Demasiados intentos. Espere 00:20 o entre con su correo.',
+    );
+    expect(screen.getByTestId('pin-lock-notice').props.accessibilityLabel).toBe(SPOKEN_TEXT);
+  });
+
+  it('announces that the PIN can be typed again, and enables the keys, when the lock ends', async () => {
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
+    mockServices.current = lockedServices();
+    useAuthStore.setState({ status: 'locked', user: USER });
+    await renderScreen(<PinUnlockScreen />);
+    await act(async () => {
+      jest.advanceTimersByTime(30_000);
+    });
+    expect(screen.queryByTestId('pin-lock-notice')).toBeNull();
+    expect(screen.getByTestId('pin-lock-ended-notice')).toHaveTextContent(
+      'Ya puede ingresar su PIN de nuevo.',
+    );
+    expect(screen.getByTestId('pin-pad-digit-4')).toBeEnabled();
+  });
+
+  it('never shows nor says the digits typed, only how many', async () => {
+    useAuthStore.setState({ status: 'locked', user: USER });
+    await renderScreen(<PinUnlockScreen />);
+    await fireEvent.press(screen.getByLabelText('Dígito 4'));
+    await fireEvent.press(screen.getByLabelText('Dígito 8'));
+    expect(screen.getByLabelText('2 de 4 dígitos ingresados')).toBeTruthy();
+    expect(screen.queryByText('48')).toBeNull();
+    expect(screen.queryByLabelText('48')).toBeNull();
   });
 });
 

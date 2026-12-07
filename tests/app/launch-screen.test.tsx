@@ -75,7 +75,7 @@ const wait = (ms: number) =>
     jest.advanceTimersByTime(ms);
   });
 
-const isLaunchVisible = (): boolean => screen.queryByText('Control Prenatal App') !== null;
+const isLaunchVisible = (): boolean => screen.queryByText('App HPP') !== null;
 
 const deferredBootstrap = () => {
   let resolve: (state: BootstrapState) => void = () => undefined;
@@ -105,7 +105,7 @@ describe('LaunchScreen', () => {
         <LaunchScreen />
       </SafeAreaProvider>,
     );
-    expect(screen.getByText('Control Prenatal App')).toBeTruthy();
+    expect(screen.getByText('App HPP')).toBeTruthy();
     expect(screen.getByText('Versión 1.2.3 (Beta)')).toBeTruthy();
     expect(screen.getByLabelText('Control Prenatal')).toBeTruthy();
     expect(screen.getByLabelText('Hospital Padrino')).toBeTruthy();
@@ -118,7 +118,7 @@ describe('LaunchScreen', () => {
         <LaunchScreen />
       </SafeAreaProvider>,
     );
-    await fireEvent(screen.getByLabelText('Control Prenatal App, cargando'), 'layout', {
+    await fireEvent(screen.getByLabelText('App HPP, cargando'), 'layout', {
       nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 844 } },
     });
     expect(SplashScreen.hideAsync).toHaveBeenCalled();

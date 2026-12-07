@@ -5,10 +5,13 @@
  * never more often than the minimum interval, to save battery.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
-export type SyncTriggerReason = 'network-restored' | 'app-foreground';
+import { createSyncRunner, SYNC_MIN_INTERVAL_MS, type SyncReason } from './sync-runner';
+
+// Lo que reporta el dispositivo; el resto de motivos (inicio, manual, tras guardar) los pide la app.
+export type SyncTriggerReason = Extract<SyncReason, 'network-restored' | 'app-foreground'>;
 
 export type SyncTriggerListener = (reason: SyncTriggerReason) => void;
 
@@ -16,8 +19,7 @@ export type SyncTriggerSource = {
   readonly subscribe: (listener: SyncTriggerListener) => () => void;
 };
 
-// Cambiar de red o de app genera ráfagas de eventos; 30 s entre intentos evita despertar la radio en cada uno.
-export const SYNC_TRIGGER_MIN_INTERVAL_MS = 30_000;
+export const SYNC_TRIGGER_MIN_INTERVAL_MS = SYNC_MIN_INTERVAL_MS;
 
 export type ThrottledSyncDeps = {
   readonly source: SyncTriggerSource;
@@ -32,18 +34,12 @@ export const startThrottledSync = ({
   now,
   minIntervalMs = SYNC_TRIGGER_MIN_INTERVAL_MS,
 }: ThrottledSyncDeps): (() => void) => {
-  let lastAttemptAt: number | null = null;
-  let running = false;
+  const runner = createSyncRunner({
+    run: (reason) => run(reason as SyncTriggerReason),
+    now,
+    minIntervalMs,
+  });
   return source.subscribe((reason) => {
-    if (running || (lastAttemptAt !== null && now() - lastAttemptAt < minIntervalMs)) {
-      return;
-    }
-    running = true;
-    lastAttemptAt = now();
-    void run(reason)
-      .catch(() => undefined)
-      .finally(() => {
-        running = false;
-      });
+    runner.request(reason);
   });
 };

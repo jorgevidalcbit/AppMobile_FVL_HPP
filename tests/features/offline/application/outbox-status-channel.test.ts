@@ -2,7 +2,7 @@
  * Tests for the outbox status channel.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { createOutboxStatusChannel } from '../../../../src/features/offline/application/outbox-status-channel';
@@ -14,7 +14,7 @@ describe('createOutboxStatusChannel', () => {
     expect(channel.current()).toEqual(EMPTY_OUTBOX_STATUS);
     const listener = jest.fn();
     const unsubscribe = channel.subscribe(listener);
-    const status = { pending: 2, sending: 0, failed: 1, isSyncing: false };
+    const status = { pending: 2, sending: 0, failed: 1, conflict: 0, isSyncing: false };
     channel.publish(status);
     expect(listener).toHaveBeenCalledWith(status);
     expect(channel.current()).toEqual(status);

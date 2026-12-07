@@ -4,7 +4,7 @@
  * gradient is built from the same palette.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 export const colors = {
@@ -37,6 +37,20 @@ export const colors = {
   emergencyDark: '#710207',
   emergencyRing: '#D8DCE0',
   emergencyRingDark: '#ADB5BD',
+  // PENDIENTE de confirmar con el manual de marca de FVL: estado de sincronización y estadio de la
+  // cabecera. Cada par (fondo, texto) supera 7:1 de contraste; el color nunca va solo, siempre con texto e ícono.
+  statusNeutral: '#E9ECEF',
+  statusNeutralText: '#343A40',
+  statusPending: '#FFF1CC',
+  statusPendingText: '#5C3F00',
+  statusSynced: '#DDF3E4',
+  statusSyncedText: '#14532D',
+  statusError: '#FBD9DE',
+  statusErrorText: '#7A0A1C',
+  stage1: '#FFE9A8',
+  stage2: '#FFC98A',
+  stage3: '#F7A1AC',
+  stageText: '#2B1B00',
 } as const;
 
 export const headerGradient = {

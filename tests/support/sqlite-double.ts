@@ -5,7 +5,7 @@
  * read with a different key. Files survive close/open until removed.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 /// <reference types="node" />
@@ -27,6 +27,8 @@ export type SqliteDoubleOptions = {
   readonly cipher?: boolean;
   // Permite inyectar fallos por sentencia (p. ej. una migración rota).
   readonly failOn?: (sql: string) => boolean;
+  // Texto del error inyectado (p. ej. «database or disk is full»); por defecto menciona la sentencia.
+  readonly failMessage?: string;
 };
 
 export type SqliteDouble = SqlDriver & {
@@ -36,6 +38,8 @@ export type SqliteDouble = SqlDriver & {
   // Simula un archivo cifrado con otra llave (llave perdida o archivo dañado).
   readonly corruptKey: (name: string) => void;
   readonly engineOf: (name: string) => DatabaseSync | undefined;
+  // Nombres de archivo que quedaron en cuarentena (con su contenido intacto).
+  readonly quarantined: () => string[];
 };
 
 const KEY_PRAGMA = /^PRAGMA key = "x'([0-9a-f]+)'"$/;
@@ -46,6 +50,7 @@ const toInput = (params: readonly SqlValue[]): SQLInputValue[] => [...params];
 export const createSqliteDouble = ({
   cipher = true,
   failOn = () => false,
+  failMessage,
 }: SqliteDoubleOptions = {}): SqliteDouble => {
   const files = new Map<string, SimulatedFile>();
   const statements: string[] = [];
@@ -61,7 +66,7 @@ export const createSqliteDouble = ({
         throw new Error('database is closed');
       }
       if (failOn(sql)) {
-        throw new Error(`forced failure: ${sql}`);
+        throw new Error(failMessage ?? `forced failure: ${sql}`);
       }
       const keyMatch = KEY_PRAGMA.exec(sql.trim());
       if (keyMatch) {
@@ -132,6 +137,16 @@ export const createSqliteDouble = ({
       }
     },
     engineOf: (name) => files.get(name)?.engine,
+    quarantined: () => [...files.keys()].filter((name) => name.includes('.quarantine-')),
+    quarantine: async (name, label) => {
+      const file = files.get(name);
+      const target = `${name}.quarantine-${label}`;
+      if (file) {
+        files.delete(name);
+        files.set(target, file);
+      }
+      return target;
+    },
     open: async (name) => {
       const file = files.get(name) ?? { engine: new DatabaseSync(':memory:'), key: null };
       files.set(name, file);

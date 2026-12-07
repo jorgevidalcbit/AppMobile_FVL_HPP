@@ -1,10 +1,12 @@
 /**
  * Exponential backoff with a cap for outbox entries that failed for a
  * temporary reason (server error, timeout, rate limit). Pure functions: the
- * random number for the jitter is received as a parameter.
+ * random number for the jitter is received as a parameter. A `Retry-After`
+ * from the server can only lengthen the wait, and no wait ever goes beyond the
+ * cap (BR-SYNC-05, RNF-06).
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 export type RetryPolicy = {
@@ -20,12 +22,31 @@ export const RETRY_POLICY: RetryPolicy = {
   maxAttempts: 8,
 };
 
-// `attempts` ya incluye el intento que acaba de fallar; `random` está en [0, 1).
-export const retryDelayMs = (attempts: number, random: number, policy: RetryPolicy): number => {
-  const exponential = policy.baseDelayMs * 2 ** Math.max(0, attempts - 1);
-  const capped = Math.min(policy.maxDelayMs, exponential);
+// Espera nominal (sin variación) después del intento `attempts`; `attempts` ya incluye el que falló.
+export const nominalDelayMs = (attempts: number, policy: RetryPolicy): number =>
+  Math.min(policy.maxDelayMs, policy.baseDelayMs * 2 ** Math.max(0, attempts - 1));
+
+// Un Retry-After válido son segundos enteros no negativos; cualquier otro valor se ignora.
+const retryAfterMs = (retryAfterSeconds: number | null | undefined): number =>
+  retryAfterSeconds !== null &&
+  retryAfterSeconds !== undefined &&
+  Number.isFinite(retryAfterSeconds) &&
+  retryAfterSeconds >= 0
+    ? retryAfterSeconds * 1_000
+    : 0;
+
+// `random` está en [0, 1). El resultado queda entre la mitad y el total de la espera nominal; si el
+// servidor pidió esperar más, se respeta, pero nunca más allá del tope (ahora + `maxDelayMs`).
+export const retryDelayMs = (
+  attempts: number,
+  random: number,
+  policy: RetryPolicy,
+  retryAfterSeconds?: number | null,
+): number => {
+  const nominal = nominalDelayMs(attempts, policy);
   // Jitter "equal": entre 50 % y 100 % de la espera, para que los teléfonos no reintenten a la vez tras una caída.
-  return Math.round(capped / 2 + (capped / 2) * random);
+  const jittered = Math.round(nominal / 2 + (nominal / 2) * random);
+  return Math.min(policy.maxDelayMs, Math.max(jittered, retryAfterMs(retryAfterSeconds)));
 };
 
 export const hasExhaustedAttempts = (attempts: number, policy: RetryPolicy): boolean =>

@@ -3,7 +3,7 @@
  * code, PIN, reopen, renewal, reinstall and sign out.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import {
@@ -101,7 +101,10 @@ describe('createAuthServices', () => {
     reopened.subscribeSyncStatus((status) => syncChanges.push(status));
     expect((await reopened.bootstrap()).status).toBe('locked');
     expect(await reopened.unlockWithPin('0000')).toEqual({ kind: 'wrong', remainingAttempts: 4 });
-    expect(await reopened.unlockWithPin('4831')).toEqual({ kind: 'unlocked' });
+    expect(await reopened.unlockWithPin('4831')).toEqual({
+      kind: 'unlocked',
+      requiresReauth: false,
+    });
     expect(await reopened.checkSync()).toBe('reauth-required');
     expect(s.storage.values.has('fvl.pin.verifier')).toBe(true);
 
@@ -196,6 +199,18 @@ describe('reinstall and reconnection', () => {
     });
   });
 
+  it('does not mark the session as lost while there is no network (clinical use goes on)', async () => {
+    const s = await signedIn();
+    s.backend.routes['/auth/refresh'] = () => ({ status: 0, data: null });
+    s.clock.now += HOUR;
+    expect(await s.services.syncSession('sync-ok')).toBe('unavailable');
+    expect(s.changes).toEqual([]);
+    // Al volver la red el servidor sí responde: recién ahí se pide ingresar de nuevo, sin bloquear lo local.
+    rejectEverything(s.backend);
+    expect(await s.services.syncSession('sync-ok')).toBe('rejected');
+    expect(s.changes).toEqual(['reauth-required']);
+  });
+
   it('keeps reauth-required when the renewal is rejected on reconnection', async () => {
     const s = await signedIn();
     rejectEverything(s.backend);
@@ -225,11 +240,20 @@ describe('email code session', () => {
     s.clock.now += 60 * DAY;
     const sameDay = s.build();
     expect((await sameDay.bootstrap()).status).toBe('locked');
-    expect(await sameDay.unlockWithPin('4831')).toEqual({ kind: 'unlocked' });
+    expect(await sameDay.unlockWithPin('4831')).toEqual({
+      kind: 'unlocked',
+      requiresReauth: false,
+    });
 
+    // Pasada la ventana sin red el PIN igual entra: solo se avisa que hay que ingresar de nuevo.
     s.clock.now += 1;
-    expect(await s.build().unlockWithPin('4831')).toEqual({ kind: 'offline-expired' });
+    const expired = s.build();
+    const changes: string[] = [];
+    expired.subscribeSyncStatus((status) => changes.push(status));
+    expect(await expired.unlockWithPin('4831')).toEqual({ kind: 'unlocked', requiresReauth: true });
+    expect(changes).toEqual(['reauth-required']);
     expect(s.storage.values.has('fvl.pin.verifier')).toBe(true);
+    expect(s.storage.values.has('fvl.auth.access-token')).toBe(true);
   });
 });
 
@@ -244,7 +268,7 @@ describe('simple PIN rule', () => {
   });
 });
 
-describe('PIN blocked, expired or replaced through the email shortcut', () => {
+describe('PIN locked, expired or replaced through the email shortcut', () => {
   const codeSession = async () => {
     const s = setup();
     await s.services.requestEmailCode('ana@ejemplo.test');
@@ -259,29 +283,51 @@ describe('PIN blocked, expired or replaced through the email shortcut', () => {
     return s.services.signInWithEmailCode({ email: 'ana@ejemplo.test', code: '123456' });
   };
 
-  it.each([
-    [
-      'blocked',
-      async (services: AuthServices) => {
-        for (let attempt = 0; attempt < MAX_PIN_ATTEMPTS; attempt += 1) {
-          await services.unlockWithPin('0000');
-        }
-      },
-    ],
-  ] as const)(
-    'discards PIN and session tokens when %s, and asks for a code and a new PIN',
-    async (_label, lose) => {
-      const s = await codeSession();
-      await lose(s.services);
-      expect(s.storage.values.has('fvl.pin.verifier')).toBe(false);
-      expect(s.storage.values.has('fvl.auth.access-token')).toBe(false);
-      expect(s.storage.values.has('fvl.auth.refresh-token')).toBe(false);
-      expect((await s.build().bootstrap()).status).toBe('unauthenticated');
-      expect(await signInAgain(s)).toMatchObject({ kind: 'signed-in' });
-      expect(await s.services.enrollPin('5927')).toEqual({ kind: 'enrolled' });
-      expect(await s.services.unlockWithPin('5927')).toEqual({ kind: 'unlocked' });
-    },
-  );
+  const failUntilLocked = async (services: AuthServices) => {
+    for (let attempt = 1; attempt < MAX_PIN_ATTEMPTS; attempt += 1) {
+      expect(await services.unlockWithPin('0000')).toMatchObject({ kind: 'wrong' });
+    }
+    return services.unlockWithPin('0000');
+  };
+
+  it('locks the PIN for 30 seconds after the free attempts, without deleting the PIN or the session', async () => {
+    const s = await codeSession();
+    expect(await failUntilLocked(s.services)).toEqual({ kind: 'locked', remainingMs: 30_000 });
+    expect(s.storage.values.has('fvl.pin.verifier')).toBe(true);
+    expect(s.storage.values.has('fvl.auth.access-token')).toBe(true);
+    expect(s.storage.values.has('fvl.auth.refresh-token')).toBe(true);
+    expect((await s.build().bootstrap()).status).toBe('locked');
+  });
+
+  it('keeps the lock after a restart and lifts it when the time is over', async () => {
+    const s = await codeSession();
+    await failUntilLocked(s.services);
+    s.clock.now += 10_000;
+    const restarted = s.build();
+    expect(await restarted.pinLockRemaining()).toBe(20_000);
+    expect(await restarted.unlockWithPin('4831')).toEqual({ kind: 'locked', remainingMs: 20_000 });
+    s.clock.now += 20_000;
+    expect(await restarted.pinLockRemaining()).toBe(0);
+    expect(await restarted.unlockWithPin('4831')).toEqual({
+      kind: 'unlocked',
+      requiresReauth: false,
+    });
+    expect(await restarted.pinLockRemaining()).toBe(0);
+  });
+
+  it('asks for the code again only if the user chooses the email, which resets the counter and the lock', async () => {
+    const s = await codeSession();
+    await failUntilLocked(s.services);
+    expect(s.storage.values.has('fvl.pin.locked-until')).toBe(true);
+    expect(await signInAgain(s)).toMatchObject({ kind: 'signed-in' });
+    expect(s.storage.values.has('fvl.pin.locked-until')).toBe(false);
+    expect(s.storage.values.get('fvl.pin.failed-attempts')).toBe('0');
+    expect(await s.services.pinLockRemaining()).toBe(0);
+    expect(await s.build().unlockWithPin('4831')).toEqual({
+      kind: 'unlocked',
+      requiresReauth: false,
+    });
+  });
 
   it('lets a different email in, replacing session and user, and asks for a new device PIN', async () => {
     const s = await codeSession();
@@ -303,24 +349,37 @@ describe('PIN blocked, expired or replaced through the email shortcut', () => {
     expect(await s.services.enrollPin('5927')).toEqual({ kind: 'enrolled' });
     expect(s.storage.values.get('fvl.pin.verifier')).not.toMatch(/ana@|otra@|simulado-/);
     expect(await s.services.unlockWithPin('4831')).toMatchObject({ kind: 'wrong' });
-    expect(await s.services.unlockWithPin('5927')).toEqual({ kind: 'unlocked' });
+    expect(await s.services.unlockWithPin('5927')).toEqual({
+      kind: 'unlocked',
+      requiresReauth: false,
+    });
   });
 
   it('keeps the PIN through the email shortcut until a new one is created', async () => {
     const s = await codeSession();
     expect(await signInAgain(s)).toMatchObject({ kind: 'signed-in' });
-    expect(await s.build().unlockWithPin('4831')).toEqual({ kind: 'unlocked' });
+    expect(await s.build().unlockWithPin('4831')).toEqual({
+      kind: 'unlocked',
+      requiresReauth: false,
+    });
     expect(await s.services.enrollPin('5927')).toEqual({ kind: 'enrolled' });
     expect(await s.services.unlockWithPin('4831')).toMatchObject({ kind: 'wrong' });
-    expect(await s.services.unlockWithPin('5927')).toEqual({ kind: 'unlocked' });
+    expect(await s.services.unlockWithPin('5927')).toEqual({
+      kind: 'unlocked',
+      requiresReauth: false,
+    });
   });
 
-  it('discards PIN and session tokens once the PIN validity ran out', async () => {
+  it('unlocks with an expired PIN, keeps everything and asks to sign in again', async () => {
     const s = await codeSession();
     s.clock.now += PIN_VALIDITY_DAYS_MS;
-    expect(await s.services.unlockWithPin('4831')).toEqual({ kind: 'pin-expired' });
-    expect(s.storage.values.has('fvl.pin.verifier')).toBe(false);
-    expect(s.storage.values.has('fvl.auth.access-token')).toBe(false);
+    expect(await s.services.unlockWithPin('4831')).toEqual({
+      kind: 'unlocked',
+      requiresReauth: true,
+    });
+    expect(s.changes).toContain('reauth-required');
+    expect(s.storage.values.has('fvl.pin.verifier')).toBe(true);
+    expect(s.storage.values.has('fvl.auth.access-token')).toBe(true);
   });
 });
 
@@ -339,7 +398,11 @@ describe('outbox connected to the session', () => {
 
   it('sends the outbox with the session token, the API key and the idempotency key', async () => {
     const s = await signedIn();
-    s.backend.routes['/notes'] = () => ({ status: 201, data: { ok: true } });
+    // El envío solo cuenta como recibido con una versión válida del servidor.
+    s.backend.routes['/notes'] = () => ({
+      status: 201,
+      data: { error: null, code: 0, data: { estado: 'APLICADA', version: 'AAAAAAAAAAE=' } },
+    });
     await s.offline.enqueue({ entity: 'note', operation: 'create', payload: { n: 1 } });
     expect(await s.services.syncOutbox()).toMatchObject({ sent: 1, stoppedBy: 'empty' });
     expect(s.backend.calls('/notes')[0]?.headers).toMatchObject({
@@ -375,6 +438,36 @@ describe('outbox connected to the session', () => {
   it('does not send anything without a session', async () => {
     const { services } = setup();
     expect(await services.syncOutbox()).toBeNull();
+  });
+});
+
+describe('sync requests', () => {
+  // El origen real escucha la red y la app: aquí no hay nada que escuchar.
+  const NO_DEVICE_EVENTS = { subscribe: () => () => undefined };
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  it('answers unavailable until a task is registered and unavailable again after unsubscribing', () => {
+    const { services } = setup({ syncTriggerSource: NO_DEVICE_EVENTS });
+    expect(services.requestSync('manual')).toBe('unavailable');
+    const stop = services.onSyncTrigger(async () => undefined);
+    expect(services.requestSync('manual')).toBe('started');
+    stop();
+    expect(services.requestSync('manual')).toBe('unavailable');
+  });
+
+  it('runs the registered task with the reason, skipping the wait for a manual request', async () => {
+    const { services } = setup({ syncTriggerSource: NO_DEVICE_EVENTS });
+    const reasons: string[] = [];
+    services.onSyncTrigger(async (reason) => {
+      reasons.push(reason);
+    });
+    expect(services.requestSync('app-start')).toBe('started');
+    await flush();
+    // Una automática inmediatamente después espera el intervalo mínimo; la manual no.
+    expect(services.requestSync('app-start')).toBe('throttled');
+    expect(services.requestSync('manual')).toBe('started');
+    await flush();
+    expect(reasons).toEqual(['app-start', 'manual']);
   });
 });
 

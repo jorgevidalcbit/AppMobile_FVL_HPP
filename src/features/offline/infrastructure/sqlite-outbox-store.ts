@@ -3,59 +3,42 @@
  * is atomic without explicit transactions, and every read has a LIMIT.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.3.0
  */
 
-import { createAppError } from '../../../core/errors/app-error';
-import { asStorageError } from '../../../core/storage/secure-storage';
 import type { OutboxCounts, OutboxStore } from '../application/outbox-store';
-import { isOutboxEntryStatus, isOutboxOperation, type OutboxEntry } from '../domain/outbox-entry';
+import { MAX_ATTEMPTS_REASON_PREFIX } from '../domain/outbox-entry';
+import {
+  entryToParams,
+  OUTBOX_COLUMNS,
+  OUTBOX_PLACEHOLDERS,
+  rowToEntry,
+  type OutboxRow,
+} from './outbox-rows';
 import type { SqlDatabase } from './sql-database';
+import { toStorageError } from './storage-errors';
 
-type OutboxRow = {
-  readonly id: string;
-  readonly entity: string;
-  readonly operation: string;
-  readonly payload: string;
-  readonly idempotency_key: string;
-  readonly status: string;
-  readonly attempts: number;
-  readonly last_error: string | null;
-  readonly created_at: number;
-  readonly next_attempt_at: number;
+// Por atención solo se ofrece su operación más antigua: la segunda espera a que la primera se resuelva,
+// porque la primera puede haber llegado al servidor sin que la app lo supiera (misma llave, mismo resultado).
+const firstPerAttention = (rows: readonly OutboxRow[]): readonly OutboxRow[] => {
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    if (row.attention_id === null) {
+      return true;
+    }
+    if (seen.has(row.attention_id)) {
+      return false;
+    }
+    seen.add(row.attention_id);
+    return true;
+  });
 };
 
-const COLUMNS =
-  'id, entity, operation, payload, idempotency_key, status, attempts, last_error, created_at, next_attempt_at';
-
-const parsePayload = (raw: string): unknown => {
-  try {
-    return JSON.parse(raw);
-  } catch {
-    // El handler recibe null y lo rechaza: la entrada queda como fallida en lugar de bloquear la cola.
-    return null;
-  }
-};
-
-const toEntry = (row: OutboxRow): OutboxEntry => {
-  const { operation, status } = row;
-  // Las restricciones CHECK lo impiden; si llega a pasar, la base está dañada.
-  if (!isOutboxOperation(operation) || !isOutboxEntryStatus(status)) {
-    throw createAppError('storage', 'Corrupted outbox row');
-  }
-  return {
-    id: row.id,
-    entity: row.entity,
-    operation,
-    payload: parsePayload(row.payload),
-    idempotencyKey: row.idempotency_key,
-    status,
-    attempts: row.attempts,
-    lastError: row.last_error,
-    createdAt: row.created_at,
-    nextAttemptAt: row.next_attempt_at,
-  };
-};
+// Hay otra operación `pending` de la misma atención: esta no puede volver a `pending` (índice único).
+const HAS_PENDING_SIBLING = `attention_id IS NOT NULL AND EXISTS (
+  SELECT 1 FROM outbox AS other
+  WHERE other.attention_id = outbox.attention_id AND other.status = 'pending' AND other.id <> outbox.id
+)`;
 
 // La cola se envía en orden: una entrada que todavía espera su reintento detiene a las siguientes.
 const duePrefix = (rows: readonly OutboxRow[], now: number): readonly OutboxRow[] => {
@@ -68,7 +51,7 @@ export const createSqliteOutboxStore = (getDatabase: () => Promise<SqlDatabase>)
     try {
       return await operation(await getDatabase());
     } catch (error) {
-      throw asStorageError(error);
+      throw toStorageError(error);
     }
   };
 
@@ -76,38 +59,37 @@ export const createSqliteOutboxStore = (getDatabase: () => Promise<SqlDatabase>)
     enqueue: (entry) =>
       withDatabase(async (database) => {
         await database.run(
-          `INSERT INTO outbox (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          [
-            entry.id,
-            entry.entity,
-            entry.operation,
-            JSON.stringify(entry.payload),
-            entry.idempotencyKey,
-            entry.status,
-            entry.attempts,
-            entry.lastError,
-            entry.createdAt,
-            entry.nextAttemptAt,
-          ],
+          `INSERT INTO outbox (${OUTBOX_COLUMNS}) VALUES (${OUTBOX_PLACEHOLDERS})`,
+          entryToParams(entry),
         );
       }),
     peekDue: (now, limit) =>
       withDatabase(async (database) => {
+        // `sending` aquí es lo que quedó de un ciclo interrumpido (no hay otro ciclo en curso).
+        // Una operación fallida por agotar sus intentos pudo haber llegado al servidor: lo posterior de esa
+        // atención espera a que se reintente a mano, porque partiría de una versión que no la incluye.
         const rows = await database.all<OutboxRow>(
-          `SELECT ${COLUMNS} FROM outbox WHERE status = 'pending' ORDER BY seq LIMIT ?`,
-          [limit],
+          `SELECT ${OUTBOX_COLUMNS} FROM outbox
+           WHERE status IN ('pending', 'sending')
+             AND NOT (attention_id IS NOT NULL AND EXISTS (
+               SELECT 1 FROM outbox AS blocker
+               WHERE blocker.attention_id = outbox.attention_id AND blocker.status = 'failed'
+                 AND blocker.last_error LIKE ? AND blocker.seq < outbox.seq
+             ))
+           ORDER BY seq LIMIT ?`,
+          [`${MAX_ATTEMPTS_REASON_PREFIX}%`, limit],
         );
-        return duePrefix(rows, now).map(toEntry);
+        return duePrefix(firstPerAttention(rows), now).map(rowToEntry);
       }),
-    markSending: (ids) =>
+    markSending: (ids, attemptedAt) =>
       withDatabase(async (database) => {
         if (ids.length === 0) {
           return;
         }
         const placeholders = ids.map(() => '?').join(', ');
         await database.run(
-          `UPDATE outbox SET status = 'sending' WHERE id IN (${placeholders})`,
-          ids,
+          `UPDATE outbox SET status = 'sending', last_attempt_at = ? WHERE id IN (${placeholders})`,
+          [attemptedAt, ...ids],
         );
       }),
     markSent: (id) =>
@@ -123,14 +105,21 @@ export const createSqliteOutboxStore = (getDatabase: () => Promise<SqlDatabase>)
       }),
     scheduleRetry: (id, { attempts, nextAttemptAt, lastError }) =>
       withDatabase(async (database) => {
+        // Con una `pending` más nueva de la misma atención, la operación sigue `sending` (pendiente de
+        // reenvío con su misma llave) para no repetir `pending`; el siguiente ciclo la ofrece primero.
         await database.run(
-          "UPDATE outbox SET status = 'pending', attempts = ?, next_attempt_at = ?, last_error = ? WHERE id = ?",
+          `UPDATE outbox SET
+             status = CASE WHEN ${HAS_PENDING_SIBLING} THEN 'sending' ELSE 'pending' END,
+             attempts = ?, next_attempt_at = ?, last_error = ?
+           WHERE id = ?`,
           [attempts, nextAttemptAt, lastError, id],
         );
       }),
     releaseSending: () =>
       withDatabase(async (database) => {
-        await database.run("UPDATE outbox SET status = 'pending' WHERE status = 'sending'");
+        await database.run(
+          `UPDATE outbox SET status = 'pending' WHERE status = 'sending' AND NOT (${HAS_PENDING_SIBLING})`,
+        );
       }),
     count: () =>
       withDatabase(async (database) => {
@@ -150,6 +139,7 @@ export const createSqliteOutboxStore = (getDatabase: () => Promise<SqlDatabase>)
           pending: totalOf('pending'),
           sending: totalOf('sending'),
           failed: totalOf('failed'),
+          conflict: totalOf('conflict'),
         };
         return counts;
       }),

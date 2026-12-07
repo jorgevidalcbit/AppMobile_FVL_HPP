@@ -4,7 +4,7 @@
  * native module.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 export type SqlValue = string | number | null;
@@ -27,4 +27,6 @@ export type SqlDriver = {
   readonly exists: (name: string) => Promise<boolean>;
   // Borra el archivo y sus auxiliares (-wal, -shm). La base debe estar cerrada.
   readonly remove: (name: string) => Promise<void>;
+  // Mueve el archivo y sus auxiliares a un nombre de cuarentena (no borra nada) y devuelve ese nombre.
+  readonly quarantine: (name: string, label: string) => Promise<string>;
 };

@@ -1,15 +1,25 @@
 /**
- * Sync engine: sends the outbox in small batches and in arrival order, one
- * entry at a time. Network errors and a definitive 401 stop the cycle without
- * consuming attempts or losing anything; validation errors move the entry to
- * 'failed' with the reason; temporary errors retry with exponential backoff.
- * Callers must not run two cycles at once (the composition uses singleFlight).
+ * Sync engine (F4): sends the outbox in small batches and in arrival order, one
+ * entry at a time, and leaves what to do with each answer to the outcome sink.
+ *
+ * - `200`/`201`: the operation leaves the queue and the attention records the
+ *   server version (all in one transaction, in the sink).
+ * - No answer or no network: nothing is lost or consumed; the cycle stops and
+ *   the operation goes back to `pending` with the same key.
+ * - `401`: the cycle stops, the operation stays `pending` with the reason
+ *   «reauth-required» and the session is asked to authenticate again.
+ * - `409`: both versions are kept and the operation becomes `conflict`.
+ * - Other 4xx: the operation becomes `failed` with a short reason.
+ * - Temporary failures: wait with backoff (and the server's Retry-After); at the
+ *   eighth failed attempt the operation becomes `failed`.
+ *
+ * Callers must not run two cycles at once (the composition keeps one in flight).
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 2.0.1
  */
 
-import type { OutboxEntry } from '../domain/outbox-entry';
+import { MAX_ATTEMPTS_REASON_PREFIX, type OutboxEntry } from '../domain/outbox-entry';
 import {
   hasExhaustedAttempts,
   RETRY_POLICY,
@@ -17,15 +27,18 @@ import {
   type RetryPolicy,
 } from '../domain/retry-policy';
 import type { SendOutcome } from '../domain/sync-contract';
-import type { ConflictResolver } from './conflict-resolver';
 import type { EntitySyncHandler, OutboxRequest } from './entity-sync-handler';
 import type { OutboxStore } from './outbox-store';
 import type { OutboxTransport } from './outbox-transport';
+import type { SyncOutcomeSink } from './sync-outcome';
 
 // Lotes pequeños: poca memoria en gama baja y poco trabajo perdido si el sistema suspende la app.
 export const OUTBOX_BATCH_SIZE = 10;
 // Tope por ciclo para no acaparar la red ni la batería; el siguiente disparo continúa.
 export const OUTBOX_MAX_BATCHES_PER_CYCLE = 50;
+
+// Motivo que queda en la operación cuando el envío espera una nueva autenticación.
+export const REAUTH_REASON = 'reauth-required';
 
 export type OutboxCycleStop =
   'empty' | 'offline' | 'reauth-required' | 'retry-later' | 'batch-limit';
@@ -33,7 +46,7 @@ export type OutboxCycleStop =
 export type OutboxCycleResult = {
   readonly sent: number;
   readonly failed: number;
-  readonly discarded: number;
+  readonly conflicts: number;
   readonly stoppedBy: OutboxCycleStop;
 };
 
@@ -41,7 +54,7 @@ export type ProcessOutboxDeps = {
   readonly store: OutboxStore;
   readonly transport: OutboxTransport;
   readonly handlers: readonly EntitySyncHandler[];
-  readonly resolver: ConflictResolver;
+  readonly sink: SyncOutcomeSink;
   readonly onUnauthorized: () => void;
   readonly now: () => number;
   readonly random: () => number;
@@ -53,17 +66,17 @@ export type ProcessOutboxDeps = {
 type EntryResult = {
   readonly sent: number;
   readonly failed: number;
-  readonly discarded: number;
+  readonly conflicts: number;
   readonly stop: OutboxCycleStop | null;
 };
 
-const SENT: EntryResult = { sent: 1, failed: 0, discarded: 0, stop: null };
-const FAILED: EntryResult = { sent: 0, failed: 1, discarded: 0, stop: null };
-const DISCARDED: EntryResult = { sent: 0, failed: 0, discarded: 1, stop: null };
+const SENT: EntryResult = { sent: 1, failed: 0, conflicts: 0, stop: null };
+const FAILED: EntryResult = { sent: 0, failed: 1, conflicts: 0, stop: null };
+const CONFLICTED: EntryResult = { sent: 0, failed: 0, conflicts: 1, stop: null };
 const stopWith = (stop: OutboxCycleStop): EntryResult => ({
   sent: 0,
   failed: 0,
-  discarded: 0,
+  conflicts: 0,
   stop,
 });
 
@@ -76,13 +89,16 @@ const sendSafely = async (
     return await transport.send(request, idempotencyKey);
   } catch {
     // El transporte no debería lanzar; si lo hace, se trata como temporal para no perder la entrada.
-    return { kind: 'transient', reason: 'unexpected-error' };
+    return { kind: 'transient', reason: 'unexpected-error', retryAfterSeconds: null };
   }
 };
 
-const buildRequest = (handler: EntitySyncHandler, entry: OutboxEntry): OutboxRequest | null => {
+const buildRequest = async (
+  handler: EntitySyncHandler,
+  entry: OutboxEntry,
+): Promise<OutboxRequest | null> => {
   try {
-    return handler.toRequest(entry);
+    return await handler.toRequest(entry);
   } catch {
     return null;
   }
@@ -92,7 +108,7 @@ export const processOutbox = (deps: ProcessOutboxDeps) => {
   const {
     store,
     transport,
-    resolver,
+    sink,
     onUnauthorized,
     now,
     random,
@@ -102,71 +118,72 @@ export const processOutbox = (deps: ProcessOutboxDeps) => {
   } = deps;
   const handlers = new Map(deps.handlers.map((handler) => [handler.entity, handler]));
 
-  const retryLater = async (entry: OutboxEntry, reason: string): Promise<EntryResult> => {
+  const retryLater = async (
+    entry: OutboxEntry,
+    reason: string,
+    retryAfterSeconds: number | null,
+  ): Promise<EntryResult> => {
     const attempts = entry.attempts + 1;
     if (hasExhaustedAttempts(attempts, policy)) {
-      await store.markFailed(entry.id, `max-attempts: ${reason}`);
+      await sink.failed(entry, `${MAX_ATTEMPTS_REASON_PREFIX} ${reason}`);
       return { ...FAILED, stop: 'retry-later' };
     }
     await store.scheduleRetry(entry.id, {
       attempts,
-      nextAttemptAt: now() + retryDelayMs(attempts, random(), policy),
+      nextAttemptAt: now() + retryDelayMs(attempts, random(), policy, retryAfterSeconds),
       lastError: reason,
     });
     // El servidor está fallando: el resto fallaría igual y seguir rompería el orden.
     return stopWith('retry-later');
   };
 
-  const resolveConflict = async (
-    handler: EntitySyncHandler,
-    entry: OutboxEntry,
-    server: unknown,
-  ): Promise<EntryResult> => {
-    if ((await resolver.resolve({ entry, server })) === 'manual') {
-      await store.markFailed(entry.id, 'conflict');
-      return FAILED;
-    }
-    await handler.applyServerVersion?.(entry, server);
-    await store.markSent(entry.id);
-    return DISCARDED;
+  const awaitReauthentication = async (entry: OutboxEntry): Promise<EntryResult> => {
+    onUnauthorized();
+    // Sigue pendiente, sin consumir intentos y con el motivo a la vista.
+    await store.scheduleRetry(entry.id, {
+      attempts: entry.attempts,
+      nextAttemptAt: entry.nextAttemptAt,
+      lastError: REAUTH_REASON,
+    });
+    return stopWith('reauth-required');
   };
 
   const processEntry = async (entry: OutboxEntry): Promise<EntryResult> => {
     const handler = handlers.get(entry.entity);
     if (!handler) {
       // Sin handler no se puede enviar, pero tampoco se borra: queda visible como fallida.
-      await store.markFailed(entry.id, 'no-handler');
+      await sink.failed(entry, 'no-handler');
       return FAILED;
     }
-    const request = buildRequest(handler, entry);
+    const request = await buildRequest(handler, entry);
     if (!request) {
-      await store.markFailed(entry.id, 'invalid-payload');
+      await sink.failed(entry, 'invalid-payload');
       return FAILED;
     }
     const outcome = await sendSafely(transport, request, entry.idempotencyKey);
     switch (outcome.kind) {
       case 'sent':
-        await store.markSent(entry.id);
+        await sink.sent(entry, { status: outcome.status, version: outcome.version });
         return SENT;
       case 'network':
         return stopWith('offline');
       case 'unauthorized':
-        onUnauthorized();
-        return stopWith('reauth-required');
+        return awaitReauthentication(entry);
       case 'conflict':
-        return resolveConflict(handler, entry, outcome.server);
+        await sink.conflict(entry, outcome.server);
+        return CONFLICTED;
       case 'rejected':
-        await store.markFailed(entry.id, outcome.reason);
+        await sink.failed(entry, outcome.reason);
         return FAILED;
       case 'transient':
-        return retryLater(entry, outcome.reason);
+        return retryLater(entry, outcome.reason, outcome.retryAfterSeconds);
     }
   };
 
   const add = (totals: OutboxCycleResult, result: EntryResult): OutboxCycleResult => ({
     sent: totals.sent + result.sent,
     failed: totals.failed + result.failed,
-    discarded: totals.discarded + result.discarded,
+    conflicts: totals.conflicts + result.conflicts,
     stoppedBy: result.stop ?? totals.stoppedBy,
   });
 
@@ -188,21 +205,21 @@ export const processOutbox = (deps: ProcessOutboxDeps) => {
     totals: OutboxCycleResult,
   ): Promise<OutboxCycleResult> => {
     if (remaining === 0) {
-      return { ...totals, stoppedBy: 'batch-limit' };
+      // Se alcanzó el tope de lotes: solo es 'batch-limit' si todavía queda algo listo para enviar.
+      const left = await store.peekDue(now(), 1);
+      return { ...totals, stoppedBy: left.length === 0 ? 'empty' : 'batch-limit' };
     }
     const batch = await store.peekDue(now(), batchSize);
     if (batch.length === 0) {
       return { ...totals, stoppedBy: 'empty' };
     }
-    await store.markSending(batch.map((entry) => entry.id));
+    await store.markSending(
+      batch.map((entry) => entry.id),
+      now(),
+    );
     const { totals: next, stopped } = await processEntries(batch, totals);
-    if (stopped) {
-      return next;
-    }
-    // Un lote incompleto significa que no quedaba nada listo: se evita otra consulta.
-    return batch.length < batchSize
-      ? { ...next, stoppedBy: 'empty' }
-      : processBatches(remaining - 1, next);
+    // Un lote corto no significa cola vacía: la segunda operación de una atención espera a la primera.
+    return stopped ? next : processBatches(remaining - 1, next);
   };
 
   return async (): Promise<OutboxCycleResult> => {
@@ -212,7 +229,7 @@ export const processOutbox = (deps: ProcessOutboxDeps) => {
       return await processBatches(maxBatches, {
         sent: 0,
         failed: 0,
-        discarded: 0,
+        conflicts: 0,
         stoppedBy: 'empty',
       });
     } finally {

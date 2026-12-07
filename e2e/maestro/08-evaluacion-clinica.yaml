@@ -1,0 +1,178 @@
+# HU-03 · CA-03.1 a CA-03.13
+# P-03 «Evaluación clínica» y P-04 «Resumen antes de confirmar»: campos obligatorios (MSG-02),
+# TAD menor que TAS (MSG-05), valor fuera de rango con «Corregir» y «Confirmar» (MSG-04), IC en
+# tiempo real, hemoglobina con casillas excluyentes, resumen, «Corregir datos» que conserva lo
+# escrito, «Confirmar», el resultado P-05 sobre el resumen y el resumen con la evaluación registrada.
+appId: co.fvl.hpp
+---
+- runFlow: subflows/entrar-con-pin.yaml
+- tapOn:
+    id: 'start-attention-button'
+- tapOn:
+    id: 'level-low'
+- tapOn:
+    id: 'new-attention-submit'
+- runFlow: subflows/capturar-datos-paciente.yaml
+# Tras guardar los datos de la paciente se abre la evaluación bajo la misma cabecera (D3-19).
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'header-level'
+- assertVisible:
+    id: 'header-code'
+- assertVisible: 'Evaluación clínica'
+# Los tres bloques y los datos obligatorios; no hay frecuencia respiratoria (CA-03.8).
+- assertVisible:
+    id: 'evaluation-bleeding-ml'
+- assertNotVisible: 'respiratoria'
+# Sin datos: MSG-02 con los campos que faltan y la pantalla no avanza (CA-03.3).
+- tapOn:
+    id: 'evaluation-review'
+- assertVisible: 'Complete los campos obligatorios: .*'
+- assertVisible:
+    id: 'evaluation-screen'
+# TAD igual o mayor que la TAS: MSG-05 y la pantalla no avanza (CA-03.4).
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '600'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '100'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '120'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '110'
+# El IC se calcula en tiempo real con la FC y la TAS (CA-03.2): 110 / 100 = 1,10.
+- assertVisible:
+    id: 'shock-index-value'
+    text: '1,10'
+- tapOn:
+    id: 'evaluation-review'
+- assertVisible: 'La presión diastólica debe ser menor que la sistólica. Revise los valores.'
+- assertVisible:
+    id: 'evaluation-screen'
+# Se corrige la TAD y el IC sigue igual.
+- tapOn:
+    id: 'evaluation-diastolic'
+- eraseText: 3
+- inputText: '60'
+# Un volumen fuera del rango esperado pide confirmación; «Corregir» vuelve al campo (CA-03.5, CA-03.6).
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-ml'
+    direction: UP
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- eraseText: 3
+- inputText: '3500'
+- tapOn:
+    id: 'evaluation-review'
+- assertVisible:
+    id: 'range-warnings'
+- assertVisible: 'El valor 3500 mL está fuera del rango esperado.*'
+- tapOn:
+    id: 'range-correct'
+- assertNotVisible:
+    id: 'range-warnings'
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- eraseText: 4
+- inputText: '600'
+# La hemoglobina con valor exacto marca sola «Menor de 10» y bloquea las casillas (CA-03.7).
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-hemoglobin'
+- tapOn:
+    id: 'evaluation-hemoglobin'
+- inputText: '9.5'
+- assertVisible:
+    id: 'hemoglobin-under-10'
+    checked: true
+- assertVisible:
+    id: 'hemoglobin-not-available'
+    checked: false
+# Revisar y confirmar lleva al resumen con lo escrito (CA-03.9).
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'header-code'
+- assertVisible: 'Resumen de la evaluación'
+- assertVisible: '600 mL'
+- assertVisible: '100 mmHg'
+- assertVisible: '60 mmHg'
+- assertVisible: '110 lpm'
+- assertVisible:
+    id: 'shock-index-value'
+    text: '1,10'
+# «Corregir datos» vuelve a P-03 con todo lo escrito (CA-03.10).
+- tapOn:
+    id: 'evaluation-summary-correct'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'evaluation-bleeding-ml'
+    text: '600'
+- assertVisible:
+    id: 'evaluation-heart-rate'
+    text: '110'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+# «Confirmar» guarda la medición y el motor decide P-05: el resultado se abre sobre el resumen de la
+# atención (CA-03.11, CA-03.12, HU-04). 600 mL con IC 1,10: hemorragia confirmada.
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'diagnosis-title'
+    text: 'Hemorragia confirmada'
+# No se vuelve a P-04 ni a P-03: «Volver al resumen» lleva al resumen, que ya tiene la evaluación.
+- tapOn:
+    id: 'diagnosis-back'
+- extendedWaitUntil:
+    visible:
+      id: 'attention-summary-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'header-code'
+- assertVisible:
+    id: 'summary-evaluation-bleeding'
+- assertVisible: 'Sangrado: 600 mL'
+- assertVisible: 'Presión arterial: 100/60 mmHg'
+- assertVisible: 'Frecuencia cardíaca: 110 lpm'
+- assertVisible: 'Índice de choque: 1,10'
+# Ya hay una evaluación: no se ofrece la primera y no se vuelve a P-04 con «atrás».
+- assertNotVisible:
+    id: 'attention-summary-start-evaluation'
+- assertNotVisible:
+    id: 'evaluation-summary-screen'

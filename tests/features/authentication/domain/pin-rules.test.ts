@@ -1,8 +1,8 @@
 /**
- * Tests for the PIN rules: format, attempts and constant-time comparison.
+ * Tests for the PIN rules: format, attempts, the growing temporary lock and constant-time comparison.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import {
@@ -10,6 +10,8 @@ import {
   isPinExpired,
   isPinFormatValid,
   isSimplePin,
+  lockDuration,
+  lockRemainingMs,
   PIN_LENGTH,
   remainingAttempts,
 } from '../../../../src/features/authentication/domain/pin-rules';
@@ -100,5 +102,54 @@ describe('isPinExpired', () => {
 
   it('never expires with the rule disabled', () => {
     expect(isPinExpired(0, 10_000 * DAY, null)).toBe(false);
+  });
+});
+
+describe('lockDuration', () => {
+  const policy = {
+    maxPinAttempts: 5,
+    pinLockStepsMs: [30_000, 60_000, 300_000, 900_000, 1_800_000],
+  };
+
+  it.each([0, 1, 4])('is 0 with %i failures: the free attempts are not over', (failures) => {
+    expect(lockDuration(failures, policy)).toBe(0);
+  });
+
+  it.each([
+    [5, 30_000],
+    [6, 60_000],
+    [7, 300_000],
+    [8, 900_000],
+    [9, 1_800_000],
+    [10, 1_800_000],
+    [500, 1_800_000],
+  ])('is the step for %i failures: %i ms, never above the cap', (failures, expected) => {
+    expect(lockDuration(failures, policy)).toBe(expected);
+  });
+
+  it('never locks when the policy has no steps', () => {
+    expect(lockDuration(50, { maxPinAttempts: 5, pinLockStepsMs: [] })).toBe(0);
+  });
+
+  it('starts at the configured number of free attempts', () => {
+    expect(lockDuration(2, { maxPinAttempts: 3, pinLockStepsMs: [10] })).toBe(0);
+    expect(lockDuration(3, { maxPinAttempts: 3, pinLockStepsMs: [10] })).toBe(10);
+  });
+
+  it('uses the current policy by default', () => {
+    expect(lockDuration(4)).toBe(0);
+    expect(lockDuration(5)).toBe(30_000);
+  });
+});
+
+describe('lockRemainingMs', () => {
+  it('is 0 without lock', () => {
+    expect(lockRemainingMs(null, 1_000)).toBe(0);
+  });
+
+  it('counts down until the lock time and stops at 0', () => {
+    expect(lockRemainingMs(31_000, 1_000)).toBe(30_000);
+    expect(lockRemainingMs(31_000, 31_000)).toBe(0);
+    expect(lockRemainingMs(31_000, 99_000)).toBe(0);
   });
 });

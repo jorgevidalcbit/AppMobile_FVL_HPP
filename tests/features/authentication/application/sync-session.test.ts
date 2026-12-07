@@ -1,8 +1,9 @@
 /**
- * Tests for renewing the session on a sync trigger only when it is needed.
+ * Tests for renewing the session on a sync trigger only when it is needed, and for what an expired
+ * session without network means (CA-E04.7): nothing is blocked, and the renewal is retried later.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import type { RefreshOutcome } from '../../../../src/features/authentication/application/refresh-session';
@@ -53,5 +54,26 @@ describe('syncSessionIfNeeded', () => {
     });
     expect(await run('reauth-required')).toBe('skipped');
     expect(refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe('expired session without network (CA-E04.7)', () => {
+  it('tries to renew an expired token and reports unavailable instead of failing', async () => {
+    const { run, refresh } = setup(tokens({ expiresAt: EXPIRES_AT }), 'unavailable');
+    await expect(run(EXPIRES_AT + 60 * 60_000)('sync-ok')).resolves.toBe('unavailable');
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('tries again at the next trigger and asks to sign in only when the server rejects the renewal', async () => {
+    const outcomes: RefreshOutcome[] = ['unavailable', 'unavailable', 'rejected'];
+    const refresh = jest.fn(async (): Promise<RefreshOutcome> => outcomes.shift() ?? 'rejected');
+    const run = syncSessionIfNeeded({
+      tokenStore: createFakeTokenStore(tokens({ expiresAt: EXPIRES_AT })),
+      refresh,
+      now: () => EXPIRES_AT + 60 * 60_000,
+    });
+    const results = [await run('sync-ok'), await run('sync-ok'), await run('sync-ok')];
+    expect(results).toEqual(['unavailable', 'unavailable', 'rejected']);
+    expect(refresh).toHaveBeenCalledTimes(3);
   });
 });

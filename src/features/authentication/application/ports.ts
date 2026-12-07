@@ -42,6 +42,9 @@ export type PinStore = {
   readonly saveVerifier: (verifier: PinVerifier) => Promise<void>;
   readonly loadFailedAttempts: () => Promise<number>;
   readonly saveFailedAttempts: (attempts: number) => Promise<void>;
+  // Hora (milisegundos UTC) hasta la que el PIN está bloqueado; vacío si no hay bloqueo.
+  readonly loadLockedUntil: () => Promise<number | null>;
+  readonly saveLockedUntil: (lockedUntil: number | null) => Promise<void>;
   readonly clear: () => Promise<void>;
 };
 

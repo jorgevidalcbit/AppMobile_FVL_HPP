@@ -42,6 +42,8 @@ jest.mock('../../src/features/offline/infrastructure/offline-services', () => ({
     currentStatus: mockChannel.current,
     subscribeStatus: mockChannel.subscribe,
     refreshStatus: async () => mockChannel.current(),
+    retryFailed: async () => 0,
+    takeRecoveryNotice: () => false,
   }),
 }));
 
@@ -174,12 +176,12 @@ describe('route guards', () => {
       await fireEvent.press(screen.getByLabelText(`Dígito ${digit}`));
     }
     expect(screen.getByText('Confirma tu PIN')).toBeTruthy();
-    expect(screen.queryByText('Control Prenatal App')).toBeNull();
+    expect(screen.queryByText('App HPP')).toBeNull();
     for (const digit of '4831') {
       await fireEvent.press(screen.getByLabelText(`Dígito ${digit}`));
     }
     expect(useAuthStore.getState().status).toBe('authenticated');
-    expect(screen.getByText('Control Prenatal App')).toBeTruthy();
+    expect(screen.getByText('App HPP')).toBeTruthy();
     expect(screen.getByLabelText('Inicio')).toBeTruthy();
     expect(screen).toHavePathname('/dashboard');
   });

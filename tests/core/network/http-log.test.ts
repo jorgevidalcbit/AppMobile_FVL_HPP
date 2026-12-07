@@ -1,8 +1,9 @@
 /**
- * Tests for the temporary HTTP log: gating, line format, events and no sensitive data.
+ * Tests for the temporary HTTP log: gating (including the release build), line format, events and
+ * no sensitive data.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
@@ -78,6 +79,23 @@ describe('isHttpLogEnabled', () => {
   });
 });
 
+describe('isHttpLogEnabled in a release build', () => {
+  it.each([
+    [{ EXPO_PUBLIC_APP_ENV: 'dev', EXPO_PUBLIC_HTTP_LOG: 'true' }],
+    [{ EXPO_PUBLIC_APP_ENV: 'qas', EXPO_PUBLIC_HTTP_LOG: 'true' }],
+    [{ EXPO_PUBLIC_APP_ENV: 'prd', EXPO_PUBLIC_HTTP_LOG: 'true' }],
+    [{}],
+  ])('is off with %j when __DEV__ is false', (environment) => {
+    expect(isHttpLogEnabled(environment, false)).toBe(false);
+  });
+
+  it('follows __DEV__ by default (the test runtime is a development build)', () => {
+    expect(isHttpLogEnabled({ EXPO_PUBLIC_APP_ENV: 'dev', EXPO_PUBLIC_HTTP_LOG: 'true' })).toBe(
+      __DEV__,
+    );
+  });
+});
+
 describe('HTTP log', () => {
   let consoleLog: jest.SpyInstance;
 
@@ -89,10 +107,10 @@ describe('HTTP log', () => {
     consoleLog.mockRestore();
   });
 
-  const consoleClient = (environment: Parameters<typeof isHttpLogEnabled>[0]) =>
+  const consoleClient = (environment: Parameters<typeof isHttpLogEnabled>[0], devBuild = true) =>
     client(
       async () => ({ status: 200, data: LOGIN_CODE_RESPONSE }),
-      createHttpLog({ enabled: isHttpLogEnabled(environment) }),
+      createHttpLog({ enabled: isHttpLogEnabled(environment, devBuild) }),
     );
 
   it.each([
@@ -100,6 +118,13 @@ describe('HTTP log', () => {
     ['outside dev', { EXPO_PUBLIC_APP_ENV: 'qas', EXPO_PUBLIC_HTTP_LOG: 'true' }],
   ])('prints nothing %s', async (_label, environment) => {
     await login(consoleClient(environment));
+    expect(consoleLog).not.toHaveBeenCalled();
+  });
+
+  it('prints nothing in a release build even in dev with the variable (production mode)', async () => {
+    const http = consoleClient({ EXPO_PUBLIC_APP_ENV: 'dev', EXPO_PUBLIC_HTTP_LOG: 'true' }, false);
+    await login(http);
+    await http.get('/catalog/get-roles').catch(() => undefined);
     expect(consoleLog).not.toHaveBeenCalled();
   });
 

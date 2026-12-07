@@ -1,0 +1,171 @@
+# Capturas de pantalla del recorrido HU-01 a HU-04 y HU-07 (no es una prueba: no verifica textos).
+# Recorre la app como lo hace 10-estadio-hemorragia.yaml (atención de 600 mL con IC 1,10: estadio II)
+# y guarda una imagen PNG en cada pantalla. Se corre con:
+#   bash probar-hpp.sh capturas SU_PIN
+# Las imágenes quedan en la carpeta «capturas-hpp» (junto a probar-hpp.sh), con el número de orden
+# en el nombre. Requiere la app instalada con sesión iniciada y PIN creado, y un solo dispositivo.
+# Cada corrida crea una atención de prueba en el equipo.
+# Si «hideKeyboard» falla en su dispositivo, borre esas líneas: las capturas saldrán con el teclado.
+appId: co.fvl.hpp
+---
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: 'pin-pad-digit-1'
+    timeout: 30000
+- takeScreenshot: 01-pin
+- tapOn:
+    id: 'pin-pad-digit-${PIN_1}'
+- tapOn:
+    id: 'pin-pad-digit-${PIN_2}'
+- tapOn:
+    id: 'pin-pad-digit-${PIN_3}'
+- tapOn:
+    id: 'pin-pad-digit-${PIN_4}'
+- extendedWaitUntil:
+    visible:
+      id: 'start-attention-button'
+    timeout: 15000
+- takeScreenshot: 02-inicio
+
+# ── P-01 · Nivel de complejidad ─────────────────────────────────────────────────────────────
+- tapOn:
+    id: 'start-attention-button'
+- extendedWaitUntil:
+    visible:
+      id: 'new-attention-screen'
+    timeout: 10000
+- takeScreenshot: 03-p01-nivel-sin-elegir
+- tapOn:
+    id: 'level-low'
+- takeScreenshot: 04-p01-nivel-elegido
+- tapOn:
+    id: 'new-attention-submit'
+
+# ── P-02 · Datos de la paciente ─────────────────────────────────────────────────────────────
+- extendedWaitUntil:
+    visible:
+      id: 'patient-data-screen'
+    timeout: 10000
+- takeScreenshot: 05-p02-datos-vacio
+- tapOn:
+    id: 'birth-day'
+- inputText: '15'
+- tapOn:
+    id: 'birth-month'
+- inputText: '03'
+- tapOn:
+    id: 'birth-year'
+- inputText: '1995'
+- tapOn:
+    id: 'patient-weight'
+- inputText: '65.5'
+- hideKeyboard
+- takeScreenshot: 06-p02-datos-lleno
+- tapOn:
+    id: 'patient-data-submit'
+
+# ── P-03 · Evaluación clínica ───────────────────────────────────────────────────────────────
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- takeScreenshot: 07-p03-evaluacion-vacia
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '600'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '100'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '60'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '110'
+- hideKeyboard
+- takeScreenshot: 08-p03-evaluacion-signos
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- takeScreenshot: 09-p03-evaluacion-final
+- tapOn:
+    id: 'evaluation-review'
+
+# ── Resumen de la evaluación, resultado (P-05) y severidad y estadio (P-06) ───────────────────
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- takeScreenshot: 10-resumen-evaluacion
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+- takeScreenshot: 11-p05-resultado
+- tapOn:
+    id: 'diagnosis-view-severity'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- takeScreenshot: 12-p06-severidad-estadio
+- tapOn:
+    id: 'severity-start-management'
+- extendedWaitUntil:
+    visible:
+      id: 'management-screen'
+    timeout: 10000
+- takeScreenshot: 13-p07-manejo-inmediato
+# La línea de tiempo del cronómetro y los ajustes de los avisos (HU-12).
+- scrollUntilVisible:
+    element:
+      id: 'milestone-timeline'
+- takeScreenshot: 14-p07-linea-de-tiempo
+- scrollUntilVisible:
+    element:
+      id: 'timeline-settings'
+- tapOn:
+    id: 'timeline-settings'
+- extendedWaitUntil:
+    visible:
+      id: 'alert-settings-screen'
+    timeout: 10000
+- takeScreenshot: 15-avisos-del-cronometro
+- tapOn:
+    id: 'alert-settings-back'
+- extendedWaitUntil:
+    visible:
+      id: 'management-screen'
+    timeout: 10000
+- tapOn:
+    id: 'management-back'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- tapOn:
+    id: 'severity-back'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+- tapOn:
+    id: 'diagnosis-back'
+- extendedWaitUntil:
+    visible:
+      id: 'attention-summary-screen'
+    timeout: 10000
+- takeScreenshot: 16-resumen-atencion

@@ -1,9 +1,10 @@
 /**
  * Numeric keypad and digit boxes of the PIN screens; the PIN is checked on the fourth
- * digit, with no confirm key.
+ * digit, with no confirm key. Every key is a labelled button of at least 64 dp, the typed count is
+ * announced as it changes (never the digits) and each control has a testID.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -25,18 +26,20 @@ type PinPadProps = {
 
 type KeyProps = {
   readonly label: string;
+  readonly testID: string;
   readonly onPress: () => void;
   readonly disabled: boolean;
   readonly children: ReactElement;
 };
 
-const Key = ({ label, onPress, disabled, children }: KeyProps): ReactElement => (
+const Key = ({ label, testID, onPress, disabled, children }: KeyProps): ReactElement => (
   <Pressable
     onPress={onPress}
     disabled={disabled}
     accessibilityRole="button"
     accessibilityLabel={label}
     accessibilityState={{ disabled }}
+    testID={testID}
     style={({ pressed }) => [
       styles.key,
       pressed && styles.keyPressed,
@@ -56,7 +59,12 @@ const DigitKey = ({
   readonly onDigit: (digit: string) => void;
   readonly disabled: boolean;
 }): ReactElement => (
-  <Key label={AUTH_TEXTS.digitKey(digit)} onPress={() => onDigit(digit)} disabled={disabled}>
+  <Key
+    label={AUTH_TEXTS.digitKey(digit)}
+    testID={`pin-pad-digit-${digit}`}
+    onPress={() => onDigit(digit)}
+    disabled={disabled}
+  >
     <Text style={styles.keyLabel}>{digit}</Text>
   </Key>
 );
@@ -71,6 +79,8 @@ export const PinBoxes = ({ filled, error = false }: PinBoxesProps): ReactElement
     style={styles.boxes}
     accessible
     accessibilityLabel={`${filled} de ${PIN_LENGTH} dígitos ingresados`}
+    accessibilityLiveRegion="polite"
+    testID="pin-boxes"
   >
     {Array.from({ length: PIN_LENGTH }, (_, index) => (
       <View key={index} style={[styles.box, error && styles.boxError]}>
@@ -85,7 +95,12 @@ export const PinPad = ({ onDigit, onDelete, disabled }: PinPadProps): ReactEleme
     {DIGIT_ROWS.map((digit) => (
       <DigitKey key={digit} digit={digit} onDigit={onDigit} disabled={disabled} />
     ))}
-    <Key label={AUTH_TEXTS.deleteDigit} onPress={onDelete} disabled={disabled}>
+    <Key
+      label={AUTH_TEXTS.deleteDigit}
+      testID="pin-pad-delete"
+      onPress={onDelete}
+      disabled={disabled}
+    >
       <MaterialCommunityIcons name="backspace-outline" size={34} color={colors.authText} />
     </Key>
     <DigitKey digit="0" onDigit={onDigit} disabled={disabled} />
@@ -94,8 +109,9 @@ export const PinPad = ({ onDigit, onDelete, disabled }: PinPadProps): ReactEleme
 );
 
 // PENDIENTE: medidas estimadas de las pantallas de PIN del Figma (1 px del marco ≈ 1 pt); confirmar con el Figma.
-const KEY_WIDTH = 104;
-const KEY_HEIGHT = 68;
+export const KEY_WIDTH = 104;
+// Blanco táctil de al menos 64 dp (CA-E05.7); la prueba lo comprueba.
+export const KEY_HEIGHT = 68;
 const KEY_GAP = 12;
 const KEYS_PER_ROW = 3;
 const BOX_WIDTH = 52;

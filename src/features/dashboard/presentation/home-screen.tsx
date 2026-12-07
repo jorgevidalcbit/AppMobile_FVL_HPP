@@ -1,22 +1,26 @@
 /**
- * Home tab of the main menu: emergency button and new patient. Neither has a
- * destination screen yet, so both show a brief "Próximamente" notice instead
- * of navigating. The session and outbox notices stay below them.
+ * Home tab of the main menu: the emergency button and, always visible below the scrolling
+ * content, the primary "Iniciar atención" button (one tap, CA-E05.8). The emergency button has no
+ * destination screen yet, so it shows a brief "Próximamente" notice. The session and outbox
+ * notices stay above the start button. The open attentions of the user are offered below the
+ * emergency button, with «Continuar» on each one.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 2.1.0
  */
 
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useState, type ReactElement } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Snackbar, Text } from 'react-native-paper';
+import { Snackbar, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { brand, colors } from '../../../core/theme';
-import { ReauthBanner } from '../../authentication';
-import { OutboxStatusPanel } from '../../offline';
+import { ReauthBanner, useRequestSync } from '../../authentication';
+import { OutboxStatusPanel, RecoveryNotice } from '../../offline';
+import { OpenAttentionsList } from './open-attentions-list';
+import { StartAttentionButton } from './start-attention-button';
 
 export const UPCOMING_MESSAGE = 'Próximamente';
 const NOTICE_DURATION_MS = 2000;
@@ -56,12 +60,14 @@ export const HomeScreen = (): ReactElement => {
   const [isNoticeVisible, setNoticeVisible] = useState(false);
   const showUpcoming = useCallback((): void => setNoticeVisible(true), []);
   const hideUpcoming = useCallback((): void => setNoticeVisible(false), []);
+  const requestSync = useRequestSync('manual');
 
   return (
     <View style={styles.root}>
       <ScrollView
         contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 24 }]}
         bounces={false}
+        testID="home-scroll"
       >
         <Text style={styles.title} accessibilityRole="header">
           {brand.title}
@@ -73,28 +79,18 @@ export const HomeScreen = (): ReactElement => {
           <EmergencyButton onPress={showUpcoming} />
         </View>
 
+        <OpenAttentionsList onSyncNow={requestSync} />
+
         <View style={styles.banners}>
           <ReauthBanner />
-          <OutboxStatusPanel />
+          <RecoveryNotice />
+          <OutboxStatusPanel onSyncNow={requestSync} />
         </View>
-
-        <Button
-          mode="contained"
-          onPress={showUpcoming}
-          icon={({ size, color }) => (
-            <MaterialCommunityIcons name="plus-circle-outline" size={size} color={color} />
-          )}
-          buttonColor={colors.authAction}
-          textColor={colors.authOnAction}
-          style={styles.button}
-          contentStyle={styles.buttonContent}
-          labelStyle={styles.buttonLabel}
-          accessibilityRole="button"
-          accessibilityLabel="Nuevo paciente"
-        >
-          Nuevo paciente
-        </Button>
       </ScrollView>
+      {/* Fuera del área desplazable: se ve siempre, aunque haya avisos o el texto esté ampliado. */}
+      <View style={styles.startArea}>
+        <StartAttentionButton />
+      </View>
       <Snackbar
         visible={isNoticeVisible}
         onDismiss={hideUpcoming}
@@ -174,17 +170,11 @@ const styles = StyleSheet.create({
   banners: {
     gap: 12,
   },
-  button: {
-    borderRadius: 26,
-  },
-  buttonContent: {
-    minHeight: 48,
-    flexDirection: 'row-reverse',
-  },
-  buttonLabel: {
-    fontSize: 15,
-    fontWeight: '500',
-    letterSpacing: 0,
+  startArea: {
+    paddingHorizontal: 24,
+    paddingTop: 8,
+    paddingBottom: 16,
+    backgroundColor: colors.authBackground,
   },
   snackbar: {
     backgroundColor: colors.authText,

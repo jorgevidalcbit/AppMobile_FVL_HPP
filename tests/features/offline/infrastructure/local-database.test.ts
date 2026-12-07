@@ -1,14 +1,15 @@
 /**
  * Tests for the encrypted connection lifecycle: SQLCipher check, raw key,
- * WAL, migrations, recreating an unreadable database and erasing everything.
+ * WAL, migrations, quarantining an unreadable database and erasing everything.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import {
   createDatabaseKeyStore,
   DATABASE_KEY_STORAGE_KEY,
+  retiredKeyStorageKey,
 } from '../../../../src/features/offline/infrastructure/database-key-store';
 import {
   createLocalDatabase,
@@ -37,11 +38,12 @@ describe('createLocalDatabase', () => {
     const [first, second] = await Promise.all([s.database.get(), s.database.get()]);
     expect(first).toBe(second);
     const key = s.storage.values.get(DATABASE_KEY_STORAGE_KEY);
-    expect(s.double.statements.slice(0, 5)).toEqual([
+    expect(s.double.statements.slice(0, 6)).toEqual([
       'PRAGMA cipher_version',
       `PRAGMA key = "x'${key}'"`,
       'SELECT count(*) AS total FROM sqlite_master',
       'PRAGMA journal_mode = WAL',
+      'PRAGMA synchronous = FULL',
       'PRAGMA foreign_keys = ON',
     ]);
     expect(s.double.fileKey(LOCAL_DATABASE_NAME)).toBe(key);
@@ -58,7 +60,7 @@ describe('createLocalDatabase', () => {
     expect(s.double.openConnections()).toBe(0);
   });
 
-  it('recreates an empty database with a new key when the stored key does not open it', async () => {
+  it('quarantines an unreadable database, keeps its key and starts an empty one', async () => {
     const s = setup();
     const database = await s.database.get();
     await database.run(
@@ -68,15 +70,43 @@ describe('createLocalDatabase', () => {
     await database.close();
     s.double.corruptKey(LOCAL_DATABASE_NAME);
 
+    const recoveries: string[] = [];
     const reopened = createLocalDatabase({
       driver: s.double,
       keyStore: createDatabaseKeyStore(s.storage, sequentialBytes(50)),
       migrations: OFFLINE_MIGRATIONS,
-      now: () => 1,
+      now: () => 1_700,
+      onRecovered: ({ quarantinedAs }) => recoveries.push(quarantinedAs),
     });
     const fresh = await reopened.get();
     expect(await fresh.first('SELECT COUNT(*) AS total FROM outbox')).toEqual({ total: 0 });
     expect(s.storage.values.get(DATABASE_KEY_STORAGE_KEY)).not.toBe(oldKey);
+    // El archivo anterior se movió, no se borró, y su llave quedó apartada con la misma etiqueta.
+    expect(s.double.quarantined()).toEqual([`${LOCAL_DATABASE_NAME}.quarantine-1700`]);
+    expect(recoveries).toEqual([`${LOCAL_DATABASE_NAME}.quarantine-1700`]);
+    expect(s.storage.values.get(retiredKeyStorageKey('1700'))).toBe(oldKey);
+  });
+
+  it('leaves the unreadable file and its key untouched when it cannot be quarantined', async () => {
+    const s = setup();
+    const database = await s.database.get();
+    const oldKey = s.storage.values.get(DATABASE_KEY_STORAGE_KEY);
+    await database.close();
+    s.double.corruptKey(LOCAL_DATABASE_NAME);
+    const reopened = createLocalDatabase({
+      driver: {
+        ...s.double,
+        quarantine: async () => {
+          throw new Error('sin espacio');
+        },
+      },
+      keyStore: createDatabaseKeyStore(s.storage, sequentialBytes(50)),
+      migrations: OFFLINE_MIGRATIONS,
+      now: () => 1,
+    });
+    await expect(reopened.get()).rejects.toMatchObject({ code: 'storage' });
+    expect(await s.double.exists(LOCAL_DATABASE_NAME)).toBe(true);
+    expect(s.storage.values.get(DATABASE_KEY_STORAGE_KEY)).toBe(oldKey);
   });
 
   it('fails when even a recreated database cannot be read', async () => {

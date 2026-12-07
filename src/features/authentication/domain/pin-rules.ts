@@ -1,11 +1,12 @@
 /**
- * Pure rules of the local PIN: format, remaining attempts and a constant-time
- * comparison of verifiers.
+ * Pure rules of the local PIN: format, remaining attempts, the growing temporary lock and a
+ * constant-time comparison of verifiers.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
+import { securityPolicy, type SecurityPolicy } from './security-policy';
 import { MS_PER_DAY } from './time-units';
 
 export const PIN_LENGTH = 4;
@@ -36,6 +37,24 @@ export const isPinExpired = (
 
 export const remainingAttempts = (failedAttempts: number, maxAttempts: number): number =>
   Math.max(0, maxAttempts - failedAttempts);
+
+// Cuánto dura el bloqueo tras `failedAttempts` fallos seguidos: 0 mientras queden intentos libres y,
+// desde el primer fallo que bloquea, un valor que no decrece y nunca supera el tope de la política.
+export const lockDuration = (
+  failedAttempts: number,
+  policy: Pick<SecurityPolicy, 'maxPinAttempts' | 'pinLockStepsMs'> = securityPolicy,
+): number => {
+  const { maxPinAttempts, pinLockStepsMs } = policy;
+  if (failedAttempts < maxPinAttempts || pinLockStepsMs.length === 0) {
+    return 0;
+  }
+  const step = Math.min(failedAttempts - maxPinAttempts, pinLockStepsMs.length - 1);
+  return pinLockStepsMs[step] ?? 0;
+};
+
+// Tiempo que falta para poder intentar de nuevo; 0 si no hay bloqueo o ya terminó.
+export const lockRemainingMs = (lockedUntil: number | null, now: number): number =>
+  lockedUntil === null ? 0 : Math.max(0, lockedUntil - now);
 
 // Recorre siempre ambos textos completos: el tiempo no revela cuántos caracteres coinciden.
 export const constantTimeEqual = (left: string, right: string): boolean => {

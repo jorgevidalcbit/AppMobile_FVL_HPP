@@ -1,9 +1,11 @@
 /**
  * PIN screen shown while the app is locked; the PIN is checked on the fourth digit and the
- * link below the pad leads to the email sign in.
+ * link below the pad leads to the email sign in. After too many wrong PINs it shows the countdown
+ * of the temporary lock: the screen reader reads the lock once, not every second, and again when
+ * it ends.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import type { ReactElement } from 'react';
@@ -24,12 +26,31 @@ export const PinUnlockScreen = (): ReactElement => {
     <PinScreenLayout title={AUTH_TEXTS.enterPin} topSpacing={56}>
       {/* El rojo se quita en cuanto se teclea el siguiente intento. */}
       <PinBoxes filled={pin.length} error={pin.isWrongPin && pin.length === 0} />
-      {pin.isWrongPin && pin.remainingAttempts !== null ? (
+      {pin.isLocked && pin.lockMessage !== null ? (
+        // El grupo se lee con la frase fija; el reloj de adentro cambia sin repetirse en el lector.
         <View
           style={styles.wrongPin}
           accessible
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
+          accessibilityLabel={pin.lockAnnouncement ?? pin.lockMessage}
+          testID="pin-lock-notice"
+        >
+          <Text style={styles.wrongPinTitle} testID="pin-lock-countdown">
+            {pin.lockMessage}
+          </Text>
+        </View>
+      ) : pin.unlockedAgainMessage ? (
+        <View testID="pin-lock-ended-notice">
+          <PinMessage message={pin.unlockedAgainMessage} />
+        </View>
+      ) : pin.isWrongPin && pin.remainingAttempts !== null ? (
+        <View
+          style={styles.wrongPin}
+          accessible
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          testID="pin-wrong-notice"
         >
           <Text style={styles.wrongPinTitle}>{WRONG_PIN_TITLE}</Text>
           <Text style={styles.wrongPinDetail}>
@@ -39,13 +60,18 @@ export const PinUnlockScreen = (): ReactElement => {
       ) : pin.message ? (
         <PinMessage message={pin.message} />
       ) : null}
-      <PinPad onDigit={pin.pressDigit} onDelete={pin.deleteDigit} disabled={pin.isVerifying} />
+      <PinPad
+        onDigit={pin.pressDigit}
+        onDelete={pin.deleteDigit}
+        disabled={pin.isVerifying || pin.isLocked}
+      />
       <Pressable
         onPress={pin.useEmail}
         disabled={pin.isVerifying}
         style={styles.linkButton}
         accessibilityRole="button"
         accessibilityLabel={AUTH_TEXTS.useEmail}
+        testID="pin-unlock-email-button"
       >
         <Text style={styles.link}>{AUTH_TEXTS.useEmail}</Text>
       </Pressable>

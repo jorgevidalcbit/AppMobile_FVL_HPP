@@ -1,9 +1,11 @@
 /**
  * Lifecycle of the single encrypted connection: opens it lazily (key, SQLCipher
- * check, WAL, migrations) and erases the database together with its key.
+ * check, WAL, migrations). A database the key cannot open is moved to
+ * quarantine (never deleted) and an empty one takes its place; `clearAll`
+ * erases the database together with its key.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { createAppError } from '../../../core/errors/app-error';
@@ -19,12 +21,19 @@ export type LocalDatabase = {
   readonly clearAll: () => Promise<void>;
 };
 
+export type DatabaseRecovery = {
+  // Nombre con el que quedó el archivo anterior; no contiene datos clínicos.
+  readonly quarantinedAs: string;
+};
+
 export type LocalDatabaseDeps = {
   readonly driver: SqlDriver;
   readonly keyStore: DatabaseKeyStore;
   readonly migrations: readonly Migration[];
   readonly now: () => number;
   readonly name?: string;
+  // Se avisa cuando se creó una base nueva por no poder abrir la anterior.
+  readonly onRecovered?: (recovery: DatabaseRecovery) => void;
 };
 
 const closeQuietly = (database: SqlDatabase): Promise<void> =>
@@ -61,6 +70,7 @@ export const createLocalDatabase = ({
   migrations,
   now,
   name = LOCAL_DATABASE_NAME,
+  onRecovered,
 }: LocalDatabaseDeps): LocalDatabase => {
   let opening: Promise<SqlDatabase> | null = null;
 
@@ -80,14 +90,16 @@ export const createLocalDatabase = ({
     return null;
   };
 
-  // PENDIENTE (arquitecto): una base que la llave no abre es irrecuperable; se recrea vacía para seguir trabajando.
+  // La llave no abre la base: se conserva el archivo (y su llave) para soporte y se sigue con una vacía.
   const recreate = async (): Promise<SqlDatabase> => {
-    await driver.remove(name);
-    await keyStore.clear();
+    const label = String(now());
+    const quarantinedAs = await driver.quarantine(name, label);
+    await keyStore.retire(label);
     const fresh = await unlock();
     if (!fresh) {
       throw createAppError('storage', 'The local database could not be opened');
     }
+    onRecovered?.({ quarantinedAs });
     return fresh;
   };
 
@@ -95,6 +107,8 @@ export const createLocalDatabase = ({
     const database = (await unlock()) ?? (await recreate());
     try {
       await database.exec('PRAGMA journal_mode = WAL');
+      // FULL: cada COMMIT llega al disco antes de confirmar el guardado (CA-E02.2).
+      await database.exec('PRAGMA synchronous = FULL');
       await database.exec('PRAGMA foreign_keys = ON');
       await runMigrations(database, migrations, now);
       return database;

@@ -1,0 +1,208 @@
+# HU-13 · CA-13.1, CA-13.2, CA-13.5, CA-13.6, CA-13.8
+# Contacto con el Hospital Padrino. Atención 1 (baja complejidad, 600 mL, IC 1,10 = estadio II): P-05
+# muestra MSG-34 y el botón «Hecho»; «Hecho» registra el contacto («Contacto registrado a las HH:MM») y
+# el botón pasa a «Registrar otro contacto»; P-07 muestra el aviso del estadio (MSG-16) con su propio
+# «Hecho». La cabecera ofrece «Contactar Hospital Padrino» (aquí solo se comprueba que está: tocarlo
+# abre el marcador del teléfono y saca a la app del primer plano; eso se prueba a mano, P102).
+# Atención 2 (mediana/alta): P-05 muestra MSG-34 y P-07 no muestra ningún aviso de contacto (CA-13.8).
+# Maestro compara el texto completo del elemento como expresión regular: por eso los signos van escapados.
+appId: co.fvl.hpp
+---
+- runFlow: subflows/entrar-con-pin.yaml
+# ── Atención 1: baja complejidad, estadio II ──────────────────────────────────────────────────
+- tapOn:
+    id: 'start-attention-button'
+- tapOn:
+    id: 'level-low'
+- tapOn:
+    id: 'new-attention-submit'
+- runFlow: subflows/capturar-datos-paciente.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '600'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '100'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '60'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '110'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+# P-05: el aviso MSG-34 es persistente, el botón «Hecho» está y todavía no hay contacto (CA-13.1).
+- assertVisible:
+    id: 'diagnosis-contact-notice-MSG-34'
+    text: 'Comuníquese con el Hospital Padrino\.'
+- assertVisible:
+    id: 'diagnosis-contact-notice-done'
+- assertNotVisible:
+    id: 'diagnosis-contact-notice-done-at'
+# La cabecera ofrece el botón de contacto en cualquier pantalla de la atención (CA-13.2).
+- assertVisible:
+    id: 'header-action-contact-padrino'
+# «Hecho» registra el contacto y el botón pasa a «Registrar otro contacto» (CA-13.5).
+- tapOn:
+    id: 'diagnosis-contact-notice-done'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-contact-notice-done-at'
+    timeout: 10000
+- assertVisible: 'Contacto registrado a las [0-9]{2}:[0-9]{2}.*'
+- assertVisible: 'Registrar otro contacto'
+# El aviso no bloquea el avance: se pasa a P-06 y a P-07 (CA-13.1).
+- scrollUntilVisible:
+    element:
+      id: 'diagnosis-view-severity'
+- tapOn:
+    id: 'diagnosis-view-severity'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- tapOn:
+    id: 'severity-start-management'
+- extendedWaitUntil:
+    visible:
+      id: 'management-screen'
+    timeout: 10000
+# P-07, baja complejidad y estadio II: aviso MSG-16, todavía sin contacto del estadio (CA-13.6).
+- assertVisible:
+    id: 'management-contact-MSG-16'
+    text: 'Tan pronto pueda establezca contacto con Hospital Padrino\.'
+- assertNotVisible:
+    id: 'management-contact-done-at'
+- assertVisible:
+    id: 'header-action-contact-padrino'
+- tapOn:
+    id: 'management-contact-done'
+- extendedWaitUntil:
+    visible:
+      id: 'management-contact-done-at'
+    timeout: 10000
+- assertVisible: 'Contacto registrado a las [0-9]{2}:[0-9]{2}.*'
+# Volver hasta el inicio.
+- tapOn:
+    id: 'management-back'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- tapOn:
+    id: 'severity-back'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+# Al volver a P-05 el contacto registrado sigue ahí (CA-13.5).
+- assertVisible: 'Contacto registrado a las [0-9]{2}:[0-9]{2}.*'
+- scrollUntilVisible:
+    element:
+      id: 'diagnosis-back'
+- tapOn:
+    id: 'diagnosis-back'
+- extendedWaitUntil:
+    visible:
+      id: 'attention-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'attention-summary-back'
+- extendedWaitUntil:
+    visible:
+      id: 'start-attention-button'
+    timeout: 10000
+# ── Atención 2: mediana/alta ──────────────────────────────────────────────────────────────────
+- tapOn:
+    id: 'start-attention-button'
+- tapOn:
+    id: 'level-medium-high'
+- tapOn:
+    id: 'new-attention-submit'
+- runFlow: subflows/capturar-datos-paciente.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '600'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '100'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '60'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '110'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+# En cualquier nivel la HPP confirmada pide el contacto en P-05 (CA-13.1).
+- assertVisible:
+    id: 'diagnosis-contact-notice-MSG-34'
+    text: 'Comuníquese con el Hospital Padrino\.'
+- scrollUntilVisible:
+    element:
+      id: 'diagnosis-view-severity'
+- tapOn:
+    id: 'diagnosis-view-severity'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- tapOn:
+    id: 'severity-start-management'
+- extendedWaitUntil:
+    visible:
+      id: 'management-screen'
+    timeout: 10000
+# En mediana y alta no hay aviso de contacto durante el estadio (CA-13.8).
+- assertNotVisible:
+    id: 'management-contact'

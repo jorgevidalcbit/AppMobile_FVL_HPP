@@ -10,6 +10,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import { createAppError } from '../../../../../src/core/errors/app-error';
+import type { SyncReason } from '../../../../../src/core/sync/sync-runner';
 import type { AuthServices } from '../../../../../src/features/authentication/infrastructure/auth-services';
 import { useAuthStore } from '../../../../../src/features/authentication/presentation/auth-store';
 import { useBackgroundLock } from '../../../../../src/features/authentication/presentation/hooks/use-background-lock';
@@ -100,8 +101,7 @@ describe('useLogout failures', () => {
 
 describe('useSessionSync', () => {
   it('renews the session with the current sync status on each trigger and stops on unmount', async () => {
-    let trigger: (reason: 'network-restored' | 'app-foreground') => Promise<unknown> = async () =>
-      undefined;
+    let trigger: (reason: SyncReason) => Promise<unknown> = async () => undefined;
     const unsubscribe = jest.fn();
     mockServices.current = fakeServices({
       onSyncTrigger: jest.fn((task) => {
@@ -122,6 +122,15 @@ describe('useSessionSync', () => {
     );
     await unmount();
     expect(unsubscribe).toHaveBeenCalled();
+  });
+
+  it('asks for a pass when the app opens, after registering the task', async () => {
+    mockServices.current = fakeServices();
+    await renderHook(() => useSessionSync());
+    expect(mockServices.current.requestSync).toHaveBeenCalledWith('app-start');
+    expect(
+      jest.mocked(mockServices.current.onSyncTrigger).mock.invocationCallOrder[0],
+    ).toBeLessThan(jest.mocked(mockServices.current.requestSync).mock.invocationCallOrder[0] ?? 0);
   });
 
   it('does nothing when the configuration is invalid', async () => {

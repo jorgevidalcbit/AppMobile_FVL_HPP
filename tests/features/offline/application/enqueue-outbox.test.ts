@@ -2,7 +2,7 @@
  * Tests for enqueueing local changes.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { enqueueOutbox } from '../../../../src/features/offline/application/enqueue-outbox';
@@ -40,6 +40,10 @@ describe('enqueueOutbox', () => {
       lastError: null,
       createdAt: 5_000,
       nextAttemptAt: 5_000,
+      attentionId: null,
+      payloadRevision: 1,
+      fingerprint: null,
+      lastAttemptAt: null,
     });
     expect(s.saved).toEqual([entry]);
   });

@@ -1,0 +1,290 @@
+# HU-14 · CA-14.1 a CA-14.4, CA-14.6, CA-14.8, CA-14.9, CA-14.10, CA-14.13, CA-14.16
+# P-08 «ABCDE». Atención 1 (baja complejidad, 600 mL, IC 1,10 = estadio II): se ven A, B y C en ese
+# orden con «Estadio II», la indicación del oxígeno con su imagen, la dosis de cada uterotónico y el masaje
+# uterino; «Hecho» en la vía aérea guarda la hora y la dice con texto («Hecho a las HH:MM»); la oxitocina
+# se registra como dosis 1 y se corrige con una segunda pulsación («Sí, quitar el registro»); el
+# misoprostol pide la vía con dos botones; la metilergonovina muestra MSG-18 con el texto de las reglas;
+# «Continuar» abre la pantalla siguiente (provisional hasta HU-18) y al volver todo sigue marcado.
+# Atención 2 (mediana/alta, mismo estadio): «Continuar» sin marcar nada abre la pantalla siguiente (CA-14.8).
+# Maestro compara el texto completo del elemento como expresión regular: por eso los signos van escapados.
+# No se prueba aquí el recordatorio MSG-17 (30 minutos después del ácido tranexámico): se prueba a mano, P115.
+appId: co.fvl.hpp
+---
+- runFlow: subflows/entrar-con-pin.yaml
+# ── Atención 1: baja complejidad, estadio II ──────────────────────────────────────────────────
+- tapOn:
+    id: 'start-attention-button'
+- tapOn:
+    id: 'level-low'
+- tapOn:
+    id: 'new-attention-submit'
+- runFlow: subflows/capturar-datos-paciente.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '600'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '100'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '60'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '110'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+- tapOn:
+    id: 'diagnosis-view-severity'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- tapOn:
+    id: 'severity-start-management'
+- extendedWaitUntil:
+    visible:
+      id: 'management-screen'
+    timeout: 10000
+- tapOn:
+    id: 'management-start-abcde'
+- extendedWaitUntil:
+    visible:
+      id: 'abcde-screen'
+    timeout: 10000
+# A, B y C en ese orden, con el estadio (CA-14.1).
+- assertVisible:
+    id: 'abcde-stage'
+    text: 'Estadio II'
+- assertVisible: 'A · Vía aérea'
+- assertVisible: 'B · Respiración'
+- assertVisible:
+    id: 'abcde-detail-VENTILATION'
+    text: 'Administre oxígeno por máscara con bolsa reservorio a 10 litros por minuto'
+- assertVisible:
+    id: 'abcde-oxygen-image'
+# «Hecho» en la vía aérea guarda la hora sin digitarla y la dice con texto (CA-14.2, CA-14.16).
+- tapOn:
+    id: 'abcde-mark-AIRWAY'
+- extendedWaitUntil:
+    visible:
+      id: 'abcde-marked-AIRWAY-0'
+    timeout: 10000
+- assertVisible: 'Hecho a las [0-9]{2}:[0-9]{2}'
+- assertNotVisible:
+    id: 'abcde-mark-AIRWAY'
+# Paso C: el bolo único de 500 cc y la dosis de la oxitocina (CA-14.4, CA-14.11).
+- scrollUntilVisible:
+    element:
+      id: 'abcde-detail-FLUID_BOLUS'
+- assertVisible:
+    id: 'abcde-detail-FLUID_BOLUS'
+    text: 'Bolo único precalentado de 500 cc de cristaloides\.'
+- scrollUntilVisible:
+    element:
+      id: 'abcde-mark-OXYTOCIN'
+- assertVisible: 'Dosis: 40 unidades en 500 cc de solución salina a 60 cc/hora por bomba de infusión\.'
+- tapOn:
+    id: 'abcde-mark-OXYTOCIN'
+- extendedWaitUntil:
+    visible:
+      id: 'abcde-marked-OXYTOCIN-0'
+    timeout: 10000
+- assertVisible: 'Dosis 1 · hecha a las [0-9]{2}:[0-9]{2}'
+# Una dosis equivocada se corrige con una segunda pulsación y no se borra (CA-14.13).
+- tapOn:
+    id: 'abcde-correct-OXYTOCIN-0'
+- assertVisible:
+    id: 'abcde-void-confirm-OXYTOCIN'
+- tapOn:
+    id: 'abcde-void-yes-OXYTOCIN'
+- extendedWaitUntil:
+    notVisible:
+      id: 'abcde-marked-OXYTOCIN-0'
+    timeout: 10000
+- assertVisible:
+    id: 'abcde-mark-OXYTOCIN'
+# Metilergonovina: al registrarla las reglas muestran MSG-18 (CA-14.5).
+- scrollUntilVisible:
+    element:
+      id: 'abcde-mark-METHYLERGONOVINE'
+- tapOn:
+    id: 'abcde-mark-METHYLERGONOVINE'
+- extendedWaitUntil:
+    visible:
+      id: 'abcde-notice-MSG-18'
+    timeout: 10000
+- assertVisible: 'Metilergonovina: cada 20 minutos las dos primeras dosis, luego cada 4 horas\. Máximo 5 dosis\.'
+# Misoprostol: pide la vía con dos botones y registra la que se toca (CA-14.6).
+- scrollUntilVisible:
+    element:
+      id: 'abcde-routes-MISOPROSTOL'
+- assertVisible:
+    id: 'abcde-mark-MISOPROSTOL-SUBLINGUAL'
+- assertVisible:
+    id: 'abcde-mark-MISOPROSTOL-INTRARRECTAL'
+- tapOn:
+    id: 'abcde-mark-MISOPROSTOL-SUBLINGUAL'
+- extendedWaitUntil:
+    visible:
+      id: 'abcde-marked-MISOPROSTOL-0'
+    timeout: 10000
+- assertVisible: 'Dosis 1 · sublingual · hecha a las [0-9]{2}:[0-9]{2}'
+# Paraclínicos y masaje uterino: el masaje aparece en estadio II (CA-14.9, CA-14.12).
+- scrollUntilVisible:
+    element:
+      id: 'abcde-row-UTERINE_MASSAGE'
+- assertVisible:
+    id: 'abcde-detail-LAB_REQUEST'
+    text: 'Solicite hemograma, PTT, INR y fibrinógeno \(si disponible\)\.'
+- tapOn:
+    id: 'abcde-mark-LAB_REQUEST'
+- extendedWaitUntil:
+    visible:
+      id: 'abcde-marked-LAB_REQUEST-0'
+    timeout: 10000
+# «Continuar» nunca espera a los pasos; al volver todo sigue marcado.
+- tapOn:
+    id: 'abcde-continue'
+- extendedWaitUntil:
+    visible:
+      id: 'control-pending-screen'
+    timeout: 10000
+- assertVisible: 'El control del sangrado y la remisión llegan con la historia HU-18\.'
+- tapOn:
+    id: 'control-pending-back'
+- extendedWaitUntil:
+    visible:
+      id: 'abcde-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'abcde-marked-AIRWAY-0'
+- tapOn:
+    id: 'abcde-back'
+- extendedWaitUntil:
+    visible:
+      id: 'management-screen'
+    timeout: 10000
+# Volver al inicio para la segunda atención.
+- tapOn:
+    id: 'management-back'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- tapOn:
+    id: 'severity-back'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+- tapOn:
+    id: 'diagnosis-back'
+- extendedWaitUntil:
+    visible:
+      id: 'attention-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'attention-summary-back'
+- extendedWaitUntil:
+    visible:
+      id: 'start-attention-button'
+    timeout: 10000
+# ── Atención 2: mediana/alta, estadio II ──────────────────────────────────────────────────────
+- tapOn:
+    id: 'start-attention-button'
+- tapOn:
+    id: 'level-medium-high'
+- tapOn:
+    id: 'new-attention-submit'
+- runFlow: subflows/capturar-datos-paciente.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '600'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '100'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '60'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '110'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+- tapOn:
+    id: 'diagnosis-view-severity'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- tapOn:
+    id: 'severity-start-management'
+- extendedWaitUntil:
+    visible:
+      id: 'management-screen'
+    timeout: 10000
+- tapOn:
+    id: 'management-start-abcde'
+- extendedWaitUntil:
+    visible:
+      id: 'abcde-screen'
+    timeout: 10000
+# Nada marcado: «Continuar» avanza igual (CA-14.8).
+- assertNotVisible:
+    id: 'abcde-marked-AIRWAY-0'
+- tapOn:
+    id: 'abcde-continue'
+- extendedWaitUntil:
+    visible:
+      id: 'control-pending-screen'
+    timeout: 10000

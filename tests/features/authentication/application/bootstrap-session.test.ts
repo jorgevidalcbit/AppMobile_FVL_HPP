@@ -2,7 +2,7 @@
  * Tests for the launch decision made only from what is stored on the device.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { bootstrapSession } from '../../../../src/features/authentication/application/bootstrap-session';
@@ -33,6 +33,31 @@ describe('bootstrapSession', () => {
       pinStore: createFakePinStore({ verifier: verifierFor('4831') }),
     });
     expect(await run()).toEqual({ status: 'locked', user: USER });
+  });
+
+  it('opens on the PIN screen while the PIN is locked, keeping the PIN, the session and the counter', async () => {
+    const pinStore = createFakePinStore({
+      verifier: verifierFor('4831'),
+      attempts: 6,
+      lockedUntil: 99_000,
+    });
+    const tokenStore = createFakeTokenStore(tokens());
+    const run = bootstrapSession({
+      marker: createFakeMarker(),
+      localData: createFakeLocalData(),
+      legacyCredential: createFakeLegacyCredential(),
+      installationKey: createFakeInstallationKey(),
+      tokenStore,
+      userStore: createFakeUserStore(enrolled),
+      pinStore,
+    });
+    expect(await run()).toEqual({ status: 'locked', user: USER });
+    expect(pinStore.current()).toEqual({
+      verifier: verifierFor('4831'),
+      attempts: 6,
+      lockedUntil: 99_000,
+    });
+    expect(tokenStore.current()).toEqual(tokens());
   });
 
   it('is unauthenticated without PIN but keeps the known user for the login', async () => {

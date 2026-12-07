@@ -2,7 +2,7 @@
  * Render tests for the email sign in and email code screens.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
@@ -183,18 +183,14 @@ describe('EmailSignInScreen with login errors while requesting the code', () => 
     [
       'CREDENCIALES_INVALIDAS',
       createAppError('unauthorized', 'x', 401, 'CREDENCIALES_INVALIDAS'),
-      'EX-17',
+      'N-31',
     ],
     [
       'CUENTA_POR_CONFIRMAR',
       createAppError('account-pending', 'x', 403, 'CUENTA_POR_CONFIRMAR'),
-      'EX-17',
+      'N-31',
     ],
-    [
-      'USUARIO_NO_ENCONTRADO',
-      createAppError('unknown', 'x', 404, 'USUARIO_NO_ENCONTRADO'),
-      'EX-17',
-    ],
+    ['USUARIO_NO_ENCONTRADO', createAppError('unknown', 'x', 404, 'USUARIO_NO_ENCONTRADO'), 'N-31'],
     [
       'CUENTA_DESACTIVADA',
       createAppError('account-disabled', 'x', 403, 'CUENTA_DESACTIVADA'),
@@ -205,7 +201,7 @@ describe('EmailSignInScreen with login errors while requesting the code', () => 
       createAppError('rate-limited', 'x', 429, 'RATE_LIMIT_EXCEDIDO'),
       'N-04',
     ],
-    ['a network failure', createAppError('network', 'x'), 'EX-19'],
+    ['a network failure on the initial installation', createAppError('network', 'x'), 'N-29'],
     ['a timeout', createAppError('timeout', 'x'), 'EX-21'],
     ['ERROR_INTERNO', createAppError('unknown', 'x', 500, 'ERROR_INTERNO'), 'EX-20'],
   ] as const)('shows %s on the email screen and stays there', async (_label, error, id) => {
@@ -217,6 +213,33 @@ describe('EmailSignInScreen with login errors while requesting the code', () => 
     await fireEvent.press(screen.getByLabelText('Enviar código'));
     expect(await screen.findByText(errorMessage(id))).toBeTruthy();
     expect(mockRouter.push).not.toHaveBeenCalled();
+  });
+});
+
+describe('EmailSignInScreen without network', () => {
+  const submitOffline = async () => {
+    mockServices.current = fakeServices({
+      startEmailSignIn: jest.fn(async () => Promise.reject(createAppError('network', 'x'))),
+    });
+    await renderScreen(<EmailSignInScreen />);
+    await fireEvent.changeText(screen.getByLabelText('Correo electrónico'), 'ana@ejemplo.test');
+    await fireEvent.press(screen.getByLabelText('Enviar código'));
+  };
+
+  it('explains that the initial installation needs a connection and lets the user retry', async () => {
+    await submitOffline();
+    expect(await screen.findByText(errorMessage('N-29'))).toBeTruthy();
+    expect(mockRouter.push).not.toHaveBeenCalled();
+    expect(isDisabled('Enviar código')).toBe(false);
+    await fireEvent.press(screen.getByLabelText('Enviar código'));
+    await waitFor(() => expect(mockServices.current.startEmailSignIn).toHaveBeenCalledTimes(2));
+  });
+
+  it('shows the plain offline message when the installation already has a user', async () => {
+    useAuthStore.setState({ user: USER });
+    await submitOffline();
+    expect(await screen.findByText(errorMessage('EX-19'))).toBeTruthy();
+    expect(screen.queryByText(errorMessage('N-29'))).toBeNull();
   });
 });
 
@@ -238,7 +261,7 @@ describe('EmailSignInScreen email validation', () => {
 });
 
 describe('EmailSignInScreen registered email check', () => {
-  it('shows EX-17 and stays on the email screen when the email is not registered', async () => {
+  it('shows the generic N-31 and stays on the email screen when the email is not registered', async () => {
     mockServices.current = fakeServices({
       startEmailSignIn: jest.fn(async () =>
         Promise.reject(createAppError('unauthorized', 'x', 401, 'CODIGO_ACCESO_NO_EXISTE')),
@@ -247,7 +270,8 @@ describe('EmailSignInScreen registered email check', () => {
     await renderScreen(<EmailSignInScreen />);
     await fireEvent.changeText(screen.getByLabelText('Correo electrónico'), 'nadie@ejemplo.test');
     await fireEvent.press(screen.getByLabelText('Enviar código'));
-    expect(await screen.findByText('Usuario no registrado.')).toBeTruthy();
+    expect(await screen.findByText(errorMessage('N-31'))).toBeTruthy();
+    expect(screen.queryByText('Usuario no registrado.')).toBeNull();
     expect(mockRouter.push).not.toHaveBeenCalled();
   });
 
@@ -335,7 +359,7 @@ describe('EmailCodeScreen in register mode', () => {
 
   it.each([
     ['register', 'EX-05', 'Confirmar', 'confirmEmail'],
-    ['sign-in', 'EX-19', 'Ingresar', 'signInWithEmailCode'],
+    ['sign-in', 'N-29', 'Ingresar', 'signInWithEmailCode'],
   ] as const)('shows the offline message of the %s mode', async (mode, id, button, service) => {
     mockParams.current = { email: 'ana@ejemplo.test', mode };
     mockServices.current = fakeServices({
@@ -345,6 +369,18 @@ describe('EmailCodeScreen in register mode', () => {
     await fireEvent.changeText(screen.getByLabelText('Código'), '123456');
     await fireEvent.press(screen.getByLabelText(button));
     expect(await screen.findByText(errorMessage(id))).toBeTruthy();
+  });
+
+  it('shows the plain offline message when the installation already has a user', async () => {
+    useAuthStore.setState({ user: USER });
+    mockParams.current = { email: 'ana@ejemplo.test', mode: 'sign-in' };
+    mockServices.current = fakeServices({
+      signInWithEmailCode: jest.fn(async () => Promise.reject(createAppError('network', 'x'))),
+    });
+    await renderScreen(<EmailCodeScreen />);
+    await fireEvent.changeText(screen.getByLabelText('Código'), '123456');
+    await fireEvent.press(screen.getByLabelText('Ingresar'));
+    expect(await screen.findByText(errorMessage('EX-19'))).toBeTruthy();
   });
 
   it('shows no EX-07 in the sign in mode', async () => {
@@ -459,8 +495,8 @@ describe('EmailCodeScreen', () => {
       'Superó el número de intentos. Solicite un código nuevo.',
     ],
     ['VALIDACION_FALLIDA', 'invalid-input', 'Revise los datos e intente de nuevo.'],
-    ['CODIGO_ACCESO_NO_EXISTE', 'unauthorized', 'Usuario no registrado.'],
-    ['CUENTA_POR_CONFIRMAR', 'account-pending', 'Usuario no registrado.'],
+    ['CODIGO_ACCESO_NO_EXISTE', 'unauthorized', errorMessage('N-31')],
+    ['CUENTA_POR_CONFIRMAR', 'account-pending', errorMessage('N-31')],
     [
       'CUENTA_DESACTIVADA',
       'account-disabled',

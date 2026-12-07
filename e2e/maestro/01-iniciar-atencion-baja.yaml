@@ -1,0 +1,59 @@
+# HU-01 · CA-01.1, CA-01.3, CA-01.5, CA-01.6, CA-01.7 (y paso por P-02 de HU-02 y P-03 de HU-03)
+# Iniciar una atención de baja complejidad: solo aparecen las ayudas de severidad.
+appId: co.fvl.hpp
+---
+- runFlow: subflows/entrar-con-pin.yaml
+- tapOn:
+    id: 'start-attention-button'
+- assertVisible:
+    id: 'new-attention-screen'
+# El nivel es el primer dato y no viene preseleccionado.
+- assertVisible:
+    id: 'level-selector'
+- assertVisible:
+    id: 'level-low'
+- assertVisible:
+    id: 'level-medium-high'
+# La fecha y hora de la visita se muestran y no se pueden editar.
+- assertVisible:
+    id: 'visit-date-time'
+- tapOn:
+    id: 'level-low'
+- tapOn:
+    id: 'new-attention-submit'
+# La atención se creó y abre P-02 bajo la cabecera, con el nivel y el código ya visibles.
+- extendedWaitUntil:
+    visible:
+      id: 'patient-data-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'header-level'
+- assertVisible:
+    id: 'header-code'
+- runFlow: subflows/capturar-datos-paciente.yaml
+# Con los datos guardados se abre la evaluación clínica (HU-03); aquí se sale de ella.
+- runFlow: subflows/omitir-evaluacion.yaml
+# Con los datos guardados se muestra el resumen bajo la misma cabecera.
+- extendedWaitUntil:
+    visible:
+      id: 'attention-summary-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'header-level'
+- assertVisible: 'Hospital de baja complejidad'
+- assertVisible:
+    id: 'header-code'
+# Carril de baja complejidad: solo ayudas de severidad.
+- assertVisible:
+    id: 'lane-action-severity-aids'
+- assertNotVisible:
+    id: 'lane-action-arterial-gases'
+- assertNotVisible:
+    id: 'lane-action-tamponade-test'
+- assertNotVisible:
+    id: 'lane-action-surgical-control'
+- assertNotVisible:
+    id: 'lane-action-massive-transfusion-package'
+# El nivel no se puede cambiar desde esta pantalla.
+- assertNotVisible:
+    id: 'level-selector'

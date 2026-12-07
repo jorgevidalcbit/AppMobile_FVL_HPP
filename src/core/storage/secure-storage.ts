@@ -1,9 +1,12 @@
 /**
  * Thin adapter over the system secure store (Keychain on iOS, Keystore on Android).
- * Every failure is reported as an AppError with code 'storage'.
+ * Every failure is reported as an AppError with code 'storage'. Two variants:
+ * the general one (available after the first unlock, so background refreshes
+ * work) and the strict one for the database key (only while the device is
+ * unlocked).
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import * as SecureStore from 'expo-secure-store';
@@ -17,9 +20,9 @@ export type SecureStorage = {
 };
 
 // THIS_DEVICE_ONLY evita que los valores viajen a otro equipo al restaurar un respaldo.
-const OPTIONS: SecureStore.SecureStoreOptions = {
-  keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
-};
+const optionsFor = (
+  keychainAccessible: SecureStore.KeychainAccessibilityConstant,
+): SecureStore.SecureStoreOptions => ({ keychainAccessible });
 
 export const asStorageError = (error: unknown): AppError =>
   isAppError(error) ? error : createAppError('storage', 'Secure storage failed');
@@ -32,8 +35,17 @@ const guarded = async <T>(operation: () => Promise<T>): Promise<T> => {
   }
 };
 
-export const secureStorage: SecureStorage = {
-  getItem: (key) => guarded(() => SecureStore.getItemAsync(key, OPTIONS)),
-  setItem: (key, value) => guarded(() => SecureStore.setItemAsync(key, value, OPTIONS)),
-  deleteItem: (key) => guarded(() => SecureStore.deleteItemAsync(key, OPTIONS)),
-};
+const createSecureStorage = (options: SecureStore.SecureStoreOptions): SecureStorage => ({
+  getItem: (key) => guarded(() => SecureStore.getItemAsync(key, options)),
+  setItem: (key, value) => guarded(() => SecureStore.setItemAsync(key, value, options)),
+  deleteItem: (key) => guarded(() => SecureStore.deleteItemAsync(key, options)),
+});
+
+export const secureStorage: SecureStorage = createSecureStorage(
+  optionsFor(SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY),
+);
+
+// Para la llave de la base: con el equipo bloqueado la lectura falla (no devuelve vacío), así que nunca dispara la cuarentena.
+export const strictSecureStorage: SecureStorage = createSecureStorage(
+  optionsFor(SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY),
+);

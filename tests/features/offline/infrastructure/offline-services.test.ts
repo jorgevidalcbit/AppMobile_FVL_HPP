@@ -1,20 +1,75 @@
 /**
  * Tests for the offline composition: enqueue publishes the status, a single
- * sync cycle at a time, erasing everything, and the lazy default instance.
+ * sync cycle at a time, erasing everything, the all-or-nothing save with its
+ * pending operation, the recovery notice and the lazy default instance.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import type { OutboxStatus } from '../../../../src/features/offline/domain/outbox-entry';
 import { getOfflineServices } from '../../../../src/features/offline/infrastructure/offline-services';
 import { createRecordingTransport, createTestOffline } from '../../../support/offline-fakes';
 import { createSqliteDouble } from '../../../support/sqlite-double';
+import { LOCAL_DATABASE_NAME } from '../../../../src/features/offline/infrastructure/local-database';
 
 jest.mock('expo-sqlite', () => ({
   openDatabaseAsync: jest.fn(),
   deleteDatabaseAsync: jest.fn(),
 }));
+
+const ATTENTION_SQL = `INSERT INTO attention (attention_id, visit_id, user_id, opened_at, opened_offset_min, visit_state, current_step)
+  VALUES ('a1', 'v1', 'u1', 1000, -300, 'OPEN', 'P01')`;
+
+describe('createOfflineServices: save with its pending operation', () => {
+  const change = {
+    entity: 'hpp-attention',
+    attentionId: 'a1',
+    operation: 'create',
+    payload: { nivel: 'LOW' },
+    payloadRevision: 1,
+    fingerprint: 'fp',
+  } as const;
+
+  it('writes the attention and its pending operation together', async () => {
+    const { services } = createTestOffline();
+    await services.unitOfWork.run(async (tx) => {
+      await tx.exec(ATTENTION_SQL);
+      await services.recordChange(tx, change);
+    });
+    expect(await services.countPending()).toBe(1);
+    const database = await services.readDatabase();
+    expect(await database.first('SELECT COUNT(*) AS total FROM attention')).toEqual({ total: 1 });
+  });
+
+  it('leaves neither of them when the unit fails after registering the operation', async () => {
+    const { services } = createTestOffline();
+    await expect(
+      services.unitOfWork.run(async (tx) => {
+        await tx.exec(ATTENTION_SQL);
+        await services.recordChange(tx, change);
+        throw new Error('falla posterior');
+      }),
+    ).rejects.toMatchObject({ code: 'storage' });
+    expect(await services.countPending()).toBe(0);
+    const database = await services.readDatabase();
+    expect(await database.first('SELECT COUNT(*) AS total FROM attention')).toEqual({ total: 0 });
+  });
+});
+
+describe('createOfflineServices: recovery notice', () => {
+  it('reports once that a new database replaced an unreadable one, keeping the old file', async () => {
+    const first = createTestOffline();
+    await (await first.services.readDatabase()).close();
+    first.double.corruptKey(LOCAL_DATABASE_NAME);
+    const second = createTestOffline({ double: first.double, storage: first.storage });
+    expect(second.services.takeRecoveryNotice()).toBe(false);
+    await second.services.readDatabase();
+    expect(second.services.takeRecoveryNotice()).toBe(true);
+    expect(second.services.takeRecoveryNotice()).toBe(false);
+    expect(first.double.quarantined()).toHaveLength(1);
+  });
+});
 
 describe('createOfflineServices', () => {
   it('publishes the counts after enqueueing and after a cycle', async () => {
@@ -27,6 +82,7 @@ describe('createOfflineServices', () => {
       pending: 2,
       sending: 0,
       failed: 0,
+      conflict: 0,
       isSyncing: false,
     });
     expect(await services.countPending()).toBe(2);
@@ -34,11 +90,18 @@ describe('createOfflineServices', () => {
     const { transport } = createRecordingTransport();
     const result = await services.sync({ transport, onUnauthorized: jest.fn() });
     expect(result).toMatchObject({ sent: 1, failed: 1, stoppedBy: 'empty' });
-    expect(seen).toContainEqual({ pending: 2, sending: 0, failed: 0, isSyncing: true });
+    expect(seen).toContainEqual({
+      pending: 2,
+      sending: 0,
+      failed: 0,
+      conflict: 0,
+      isSyncing: true,
+    });
     expect(services.currentStatus()).toEqual({
       pending: 0,
       sending: 0,
       failed: 1,
+      conflict: 0,
       isSyncing: false,
     });
   });
@@ -72,6 +135,7 @@ describe('createOfflineServices', () => {
       pending: 0,
       sending: 0,
       failed: 0,
+      conflict: 0,
       isSyncing: false,
     });
     expect(await storage.getItem('fvl.offline.db-key')).toBeNull();

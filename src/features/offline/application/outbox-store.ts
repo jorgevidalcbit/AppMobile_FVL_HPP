@@ -3,7 +3,7 @@
  * long queue never ends up whole in memory on low-end devices.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import type { OutboxEntry, OutboxStatus } from '../domain/outbox-entry';
@@ -20,7 +20,8 @@ export type OutboxStore = {
   readonly enqueue: (entry: OutboxEntry) => Promise<void>;
   // Prefijo de la cola (en orden de llegada) listo para enviar: se detiene en la primera entrada que aún espera.
   readonly peekDue: (now: number, limit: number) => Promise<readonly OutboxEntry[]>;
-  readonly markSending: (ids: readonly string[]) => Promise<void>;
+  // `attemptedAt` queda como última vez que se ofreció al envío (lo usa el estado visible).
+  readonly markSending: (ids: readonly string[], attemptedAt: number) => Promise<void>;
   // Enviada con éxito: sale de la cola.
   readonly markSent: (id: string) => Promise<void>;
   readonly markFailed: (id: string, reason: string) => Promise<void>;

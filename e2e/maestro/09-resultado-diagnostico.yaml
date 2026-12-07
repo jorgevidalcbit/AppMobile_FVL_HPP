@@ -1,0 +1,216 @@
+# HU-04 · CA-04.2, CA-04.7 a CA-04.9, CA-04.12
+# P-05 «Resultado del diagnóstico» con las dos atenciones posibles. Atención 1: ningún criterio
+# («No cumple con la definición»), «Reevaluar» abre una medición nueva y vacía, «Cerrar atención»
+# pide MSG-31, «Cancelar» la deja abierta y «Cerrar» la cierra y vuelve al inicio sin ella en la
+# lista (Maestro compara el texto completo del elemento como expresión regular: por eso los signos «?» y «.»
+# van escapados). Atención 2: criterio B (350 mL con la TAS en 95) confirma la hemorragia, con el aviso del
+# Hospital Padrino, la hora, «Ver severidad» (P-06, que cubre el flujo 10) y un resumen que dice el
+# resultado.
+appId: co.fvl.hpp
+---
+- runFlow: subflows/entrar-con-pin.yaml
+# ── Atención 1: no cumple con la definición ──────────────────────────────────────────────────────
+- tapOn:
+    id: 'start-attention-button'
+- tapOn:
+    id: 'level-low'
+- tapOn:
+    id: 'new-attention-submit'
+- runFlow: subflows/capturar-datos-paciente.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+# 100 mL, 120/80, FC 80: ni criterio A ni criterio B (CA-04.7).
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '100'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '120'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '80'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '80'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'diagnosis-title'
+    text: 'No cumple con la definición'
+- assertVisible: '.*Continúe la vigilancia clínica\.'
+# Sin criterio, sin aviso del Hospital Padrino, sin hora y sin «Ver severidad».
+- assertNotVisible:
+    id: 'diagnosis-criterion'
+- assertNotVisible:
+    id: 'diagnosis-contact-notice'
+- assertNotVisible:
+    id: 'diagnosis-confirmed-at'
+- assertNotVisible:
+    id: 'diagnosis-view-severity'
+# Sin hemorragia confirmada no hay estadio: la cabecera no lo muestra (CA-07.7).
+- assertNotVisible:
+    id: 'header-stage'
+- assertVisible:
+    id: 'diagnosis-reevaluate'
+- assertVisible:
+    id: 'diagnosis-close'
+# «Reevaluar» abre una medición nueva con el borrador vacío (CA-04.8).
+- tapOn:
+    id: 'diagnosis-reevaluate'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- assertNotVisible:
+    id: 'evaluation-bleeding-ml'
+    text: '100'
+- tapOn:
+    id: 'evaluation-cancel'
+- extendedWaitUntil:
+    visible:
+      id: 'attention-summary-screen'
+    timeout: 10000
+# El resumen dice el resultado y lo abre con «Ver resultado».
+- assertVisible:
+    id: 'summary-diagnosis'
+    text: 'No cumple con la definición'
+- tapOn:
+    id: 'attention-summary-view-diagnosis'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+# «Cerrar atención» pide MSG-31; «Cancelar» deja la atención abierta (CA-04.12).
+- copyTextFrom:
+    id: 'header-code'
+- tapOn:
+    id: 'diagnosis-close'
+- assertVisible: '¿Confirma el cierre de la atención\?'
+- tapOn:
+    id: 'diagnosis-close-cancel'
+- assertNotVisible: '¿Confirma el cierre de la atención\?'
+- assertVisible:
+    id: 'diagnosis-close'
+# «Cerrar» guarda el cierre y vuelve al inicio, sin la atención en la lista de abiertas (CA-04.12).
+- tapOn:
+    id: 'diagnosis-close'
+- tapOn:
+    id: 'diagnosis-close-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'start-attention-button'
+    timeout: 10000
+- assertNotVisible: '${maestro.copiedText}'
+# ── Atención 2: criterio B ───────────────────────────────────────────────────────────────────────
+- tapOn:
+    id: 'start-attention-button'
+- tapOn:
+    id: 'level-low'
+- tapOn:
+    id: 'new-attention-submit'
+- runFlow: subflows/capturar-datos-paciente.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+# 350 mL con la TAS en 95: criterio B por la TAS menor de 100 (CA-04.2).
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '350'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '95'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '70'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '80'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'diagnosis-title'
+    text: 'Hemorragia confirmada'
+- assertVisible: 'Hemorragia posparto confirmada \(B\)\. Determine la severidad\.'
+- assertVisible: 'Criterio B: volumen de 300 mL o más con al menos un signo anormal: TAS <100\.'
+- assertVisible: 'Comuníquese con el Hospital Padrino\.'
+- assertVisible: 'Hora de confirmación: .*'
+# Con la hemorragia confirmada solo se ofrece «Ver severidad»: no se reevalúa ni se cierra (CA-04.9).
+- assertVisible:
+    id: 'diagnosis-view-severity'
+- assertNotVisible:
+    id: 'diagnosis-reevaluate'
+- assertNotVisible:
+    id: 'diagnosis-close'
+# «Ver severidad» abre P-06 (HU-07, con el estadio I por IC 0,84 y sin estadio por 350 mL) y
+# «Volver al resultado» regresa a P-05.
+- tapOn:
+    id: 'diagnosis-view-severity'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'severity-stage'
+    text: 'Estadio I'
+- assertVisible: 'Por volumen: sin estadio \(350 mL\)'
+- tapOn:
+    id: 'severity-back'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+# El resumen dice el resultado con el criterio de la primera confirmación.
+- tapOn:
+    id: 'diagnosis-back'
+- extendedWaitUntil:
+    visible:
+      id: 'attention-summary-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'summary-diagnosis'
+    text: 'Hemorragia confirmada \(criterio B\)'

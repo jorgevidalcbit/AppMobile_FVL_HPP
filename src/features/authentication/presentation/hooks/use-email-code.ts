@@ -3,7 +3,7 @@
  * messages.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { router } from 'expo-router';
@@ -21,15 +21,23 @@ import { MS_PER_SECOND, SECONDS_PER_MINUTE } from '../../domain/time-units';
 import { getAuthServices } from '../../infrastructure/auth-services';
 import { useAuthStore } from '../auth-store';
 import { CAPTCHA_CHALLENGE } from '../email-sign-in-config';
-import { toErrorMessage } from '../error-messages';
+import { accessOfflineId, toErrorMessage } from '../error-messages';
 
 const VERIFY_MESSAGE = errorMessage('N-13');
 const TOO_MANY_ATTEMPTS_MESSAGE = errorMessage('N-03');
 
-const verifyErrorMessage = (cause: unknown, mode: EmailCodeMode): string =>
+const verifyErrorMessage = (
+  cause: unknown,
+  mode: EmailCodeMode,
+  isInitialInstall: boolean,
+): string =>
   mode === 'sign-in' && isAppError(cause) && cause.serverCode === 'RATE_LIMIT_EXCEDIDO'
     ? TOO_MANY_ATTEMPTS_MESSAGE
-    : toErrorMessage(cause, VERIFY_MESSAGE, mode === 'register' ? 'EX-05' : 'EX-19');
+    : toErrorMessage(
+        cause,
+        VERIFY_MESSAGE,
+        mode === 'register' ? 'EX-05' : accessOfflineId(isInitialInstall),
+      );
 const RESEND_MESSAGE = errorMessage('N-14');
 
 const RESENT_MESSAGE = errorMessage('N-21');
@@ -69,6 +77,7 @@ export const useEmailCode = (
 ): EmailCodeController => {
   const policy = EMAIL_CODE_POLICY;
   const finishLogin = useAuthStore((state) => state.finishLogin);
+  const isInitialInstall = useAuthStore((state) => state.user === null);
   const [code, setCodeValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(
@@ -129,10 +138,10 @@ export const useEmailCode = (
       .then(verify)
       .catch((cause: unknown) => {
         setCodeValue('');
-        setError(verifyErrorMessage(cause, mode));
+        setError(verifyErrorMessage(cause, mode, isInitialInstall));
       })
       .finally(() => setIsSubmitting(false));
-  }, [applyOutcome, canSubmit, code, email, mode]);
+  }, [applyOutcome, canSubmit, code, email, isInitialInstall, mode]);
 
   const resend = useCallback((): void => {
     if (mode === 'register' || resendInSeconds > 0 || isResending) {

@@ -2,7 +2,7 @@
  * Tests for the email code sign in use case.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { createAppError } from '../../../../src/core/errors/app-error';
@@ -48,6 +48,7 @@ const setup = (
   const pinStore = createFakePinStore({
     verifier: options.withPin ? verifierFor('4831') : null,
     attempts: 3,
+    lockedUntil: 99_000,
   });
   const run = signInWithEmailCode({
     emailCodes: { verifyCode },
@@ -76,12 +77,26 @@ describe('signInWithEmailCode', () => {
     expect(tokenStore.current()).toEqual(tokens());
     expect(userStore.current()).toEqual({ user: USER, lastServerValidationAt: NOW });
     expect(pinStore.current().attempts).toBe(0);
+    expect(pinStore.current().lockedUntil).toBeNull();
   });
 
   it('always asks for a new PIN, even when the device has one', async () => {
     const { run, pinStore } = setup({ enrolledUser: USER, withPin: true });
     expect(await run({ email: 'ana@ejemplo.test', code: '123456' })).toMatchObject({});
     expect(pinStore.current().attempts).toBe(0);
+  });
+
+  it('lifts the PIN lock: signing in with the email is how a locked user gets back in (CA-E05.4)', async () => {
+    const { run, pinStore } = setup({ enrolledUser: USER, withPin: true });
+    expect(pinStore.current()).toMatchObject({ attempts: 3, lockedUntil: 99_000 });
+    await run({ email: 'ana@ejemplo.test', code: '123456' });
+    expect(pinStore.current()).toMatchObject({ attempts: 0, lockedUntil: null });
+  });
+
+  it('keeps the PIN verifier: only the counter and the lock are reset', async () => {
+    const { run, pinStore } = setup({ enrolledUser: USER, withPin: true });
+    await run({ email: 'ana@ejemplo.test', code: '123456' });
+    expect(pinStore.current().verifier).toEqual(verifierFor('4831'));
   });
 
   it('never stores a password', async () => {
@@ -100,7 +115,7 @@ describe('signInWithEmailCode', () => {
     });
     expect(tokenStore.current()).toEqual(tokens());
     expect(userStore.current()).toEqual({ user: USER, lastServerValidationAt: NOW });
-    expect(pinStore.current().attempts).toBe(0);
+    expect(pinStore.current()).toMatchObject({ attempts: 0, lockedUntil: null });
   });
 
   it.each([

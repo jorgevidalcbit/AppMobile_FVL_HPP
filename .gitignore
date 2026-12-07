@@ -42,6 +42,9 @@ yarn-error.*
 
 # secretos locales (valores de la Fundación)
 .env
+.env.*
+!.env.example
+*.asc
 
 # reportes de cobertura de Jest
 coverage/
@@ -57,3 +60,6 @@ ANEXO-CODIGO.md
 
 # grafo de conocimiento generado por graphify
 graphify-out/
+
+# Archivos de ejemplo que crea la prueba de límites de arquitectura (se borran al terminar)
+src/features/*/__architecture__/

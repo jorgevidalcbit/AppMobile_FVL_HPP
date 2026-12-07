@@ -1,0 +1,51 @@
+# E-05 · el PIN funciona sin conexión; un PIN incorrecto lo avisa y no entra.
+# Variables: PIN_1..PIN_4 (su PIN) y BAD_1..BAD_4 (cuatro dígitos que NO sean su PIN).
+# Android: el flujo activa el modo avión. iOS: apague el Wi-Fi antes de correrlo (ver README.md).
+appId: co.fvl.hpp
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - setAirplaneMode: enabled
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: 'pin-pad-digit-1'
+    timeout: 30000
+# PIN incorrecto: se avisa, se cuenta el intento y no se entra.
+- tapOn:
+    id: 'pin-pad-digit-${BAD_1}'
+- tapOn:
+    id: 'pin-pad-digit-${BAD_2}'
+- tapOn:
+    id: 'pin-pad-digit-${BAD_3}'
+- tapOn:
+    id: 'pin-pad-digit-${BAD_4}'
+- extendedWaitUntil:
+    visible:
+      id: 'pin-wrong-notice'
+    timeout: 10000
+- assertVisible: 'PIN incorrecto'
+- assertNotVisible:
+    id: 'start-attention-button'
+# PIN correcto, sin red: se entra al inicio.
+- tapOn:
+    id: 'pin-pad-digit-${PIN_1}'
+- tapOn:
+    id: 'pin-pad-digit-${PIN_2}'
+- tapOn:
+    id: 'pin-pad-digit-${PIN_3}'
+- tapOn:
+    id: 'pin-pad-digit-${PIN_4}'
+- extendedWaitUntil:
+    visible:
+      id: 'start-attention-button'
+    timeout: 15000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - setAirplaneMode: disabled

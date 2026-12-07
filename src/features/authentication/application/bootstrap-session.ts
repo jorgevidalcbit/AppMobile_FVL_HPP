@@ -3,10 +3,11 @@
  * the app starts locked, even offline.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import type { AuthUser } from '../domain/auth-types';
+import { decideStartScreen } from '../domain/local-access-policy';
 import {
   discardStaleInstallation,
   type DiscardStaleInstallationDeps,
@@ -25,5 +26,11 @@ export const bootstrapSession =
     await discardStaleInstallation(deps)();
     const [enrolled, verifier] = await Promise.all([userStore.load(), pinStore.loadVerifier()]);
     const user = enrolled?.user ?? null;
-    return { status: user && verifier ? 'locked' : 'unauthenticated', user };
+    return {
+      status: decideStartScreen({
+        hasEnrolledUser: user !== null,
+        hasPinVerifier: verifier !== null,
+      }),
+      user,
+    };
   };

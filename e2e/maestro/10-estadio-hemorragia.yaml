@@ -1,0 +1,182 @@
+# HU-07 · CA-07.1 a CA-07.4, CA-07.7, CA-07.9, D7-13
+# P-06 «Severidad y estadio» con dos atenciones. Atención 1: 600 mL con 100/60 y FC 110 (IC 1,10):
+# el IC da estadio II y el volumen estadio I, y gana el mayor. «Iniciar manejo inmediato» abre la
+# pantalla provisional del manejo (HU-11) y «Volver» regresa a P-06; la cabecera fija muestra el
+# estadio. Atención 2: 400 mL con la TAD en 59 (criterio B) y FC 85 (IC 0,85): estadio I por IC y
+# «sin estadio» por volumen. Maestro compara el texto completo del elemento como expresión regular:
+# por eso los signos «.», «(» y «)» van escapados.
+appId: co.fvl.hpp
+---
+- runFlow: subflows/entrar-con-pin.yaml
+# ── Atención 1: estadio II por IC ────────────────────────────────────────────────────────────────
+- tapOn:
+    id: 'start-attention-button'
+- tapOn:
+    id: 'level-low'
+- tapOn:
+    id: 'new-attention-submit'
+- runFlow: subflows/capturar-datos-paciente.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '600'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '100'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '60'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '110'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'diagnosis-title'
+    text: 'Hemorragia confirmada'
+# La cabecera ya muestra el estadio que dan las reglas, aunque aún no se haya abierto P-06 (D7-13).
+- assertVisible:
+    id: 'header-stage'
+    text: 'Estadio II'
+- tapOn:
+    id: 'diagnosis-view-severity'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+# El estadio y el aviso de las reglas (MSG-11), con el IC y el volumen de donde sale (CA-07.1, 07.3).
+- assertVisible:
+    id: 'severity-stage'
+    text: 'Estadio II'
+- assertVisible: 'Estadio II\. Inicie manejo inmediato\.'
+- assertVisible: 'Por IC: Estadio II \(IC 1,10\)'
+- assertVisible: 'Por volumen: Estadio I \(600 mL\)'
+# No se escribió ningún hallazgo clínico: el bloque no aparece.
+- assertNotVisible:
+    id: 'severity-findings'
+- assertVisible:
+    id: 'header-stage'
+    text: 'Estadio II'
+# «Iniciar manejo inmediato» abre P-07 (HU-11) y «Volver al estadio» regresa a P-06.
+- tapOn:
+    id: 'severity-start-management'
+- extendedWaitUntil:
+    visible:
+      id: 'management-screen'
+    timeout: 10000
+- assertVisible: 'Defina el Líder y establezca las posiciones'
+- tapOn:
+    id: 'management-back'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'severity-stage'
+    text: 'Estadio II'
+# «Volver al resultado» regresa a P-05 y «Volver al resumen» al resumen, con el estadio en la cabecera.
+- tapOn:
+    id: 'severity-back'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+- tapOn:
+    id: 'diagnosis-back'
+- extendedWaitUntil:
+    visible:
+      id: 'attention-summary-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'header-stage'
+    text: 'Estadio II'
+# ── Atención 2: estadio I y volumen sin estadio ──────────────────────────────────────────────────
+- tapOn:
+    id: 'attention-summary-back'
+- extendedWaitUntil:
+    visible:
+      id: 'start-attention-button'
+    timeout: 10000
+- tapOn:
+    id: 'start-attention-button'
+- tapOn:
+    id: 'level-low'
+- tapOn:
+    id: 'new-attention-submit'
+- runFlow: subflows/capturar-datos-paciente.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+# 400 mL con la TAD en 59: criterio B; el IC de 0,85 da estadio I y 400 mL no dan estadio (CA-07.4).
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '400'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '100'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '59'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '85'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+- tapOn:
+    id: 'diagnosis-view-severity'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'severity-stage'
+    text: 'Estadio I'
+- assertVisible: 'Estadio I\. Inicie manejo inmediato\.'
+- assertVisible: 'Por IC: Estadio I \(IC 0,85\)'
+- assertVisible: 'Por volumen: sin estadio \(400 mL\)'

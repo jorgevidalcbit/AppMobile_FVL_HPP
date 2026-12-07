@@ -1,0 +1,200 @@
+# HU-10 · CA-10.1, CA-10.3, CA-10.6 a CA-10.8, CA-10.11
+# Marca de hemorragia masiva. Atención 1 (baja complejidad): 2.100 mL con 100/60 y FC 110: la cabecera
+# y P-06 muestran el banner «Hemorragia masiva» con el aviso de baja (solo la marca, sin el protocolo
+# de transfusión masiva, V-13). Atención 2 (mediana/alta): 2.000 mL con FC 170 (IC 1,70) no marca; la
+# reevaluación con 2.001 mL sí marca y el aviso nombra el protocolo de la institución. Maestro compara
+# el texto completo del elemento como expresión regular: por eso los signos van escapados.
+appId: co.fvl.hpp
+---
+- runFlow: subflows/entrar-con-pin.yaml
+# ── Atención 1: baja complejidad con 2.100 mL ─────────────────────────────────────────────────
+- tapOn:
+    id: 'start-attention-button'
+- tapOn:
+    id: 'level-low'
+- tapOn:
+    id: 'new-attention-submit'
+- runFlow: subflows/capturar-datos-paciente.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '2100'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '100'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '60'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '110'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+# La cabecera marca la hemorragia masiva aunque aún no se haya abierto P-06 (CA-10.6).
+- assertVisible:
+    id: 'header-massive'
+    text: 'Hemorragia masiva'
+- tapOn:
+    id: 'diagnosis-view-severity'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'severity-massive-title'
+    text: 'Hemorragia masiva'
+# Baja complejidad: solo la marca, sin el protocolo de transfusión masiva (CA-10.8, V-13).
+- assertVisible:
+    id: 'severity-massive-message'
+    text: 'Hemorragia masiva \(sangrado >2\.000 mL o IC >1,7\)\.'
+- assertNotVisible: '.*transfusión.*'
+- tapOn:
+    id: 'severity-back'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+- tapOn:
+    id: 'diagnosis-back'
+- extendedWaitUntil:
+    visible:
+      id: 'attention-summary-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'header-massive'
+# ── Atención 2: mediana/alta, el límite exacto no marca ───────────────────────────────────────
+- tapOn:
+    id: 'attention-summary-back'
+- extendedWaitUntil:
+    visible:
+      id: 'start-attention-button'
+    timeout: 10000
+- tapOn:
+    id: 'start-attention-button'
+- tapOn:
+    id: 'level-medium-high'
+- tapOn:
+    id: 'new-attention-submit'
+- runFlow: subflows/capturar-datos-paciente.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '2000'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '100'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '60'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '170'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+# 2.000 mL e IC 1,70 son el límite: no se marca (CA-10.3).
+- assertNotVisible:
+    id: 'header-massive'
+- tapOn:
+    id: 'diagnosis-view-severity'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- assertNotVisible:
+    id: 'severity-massive'
+# Reevaluación desde la cabecera con 2.001 mL: el estadio se mantiene y se vuelve a P-06 con la marca.
+- tapOn:
+    id: 'header-action-reevaluate'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '2001'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '100'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '60'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '170'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'header-massive'
+    text: 'Hemorragia masiva'
+- assertVisible:
+    id: 'severity-massive-message'
+    text: 'Hemorragia masiva \(sangrado >2\.000 mL o IC >1,7\)\. Utilice el protocolo de transfusión masiva de su institución\.'

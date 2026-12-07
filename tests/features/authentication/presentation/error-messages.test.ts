@@ -2,11 +2,12 @@
  * Tests for the error to message mapping.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.2.0
  */
 
 import { createAppError, type AppErrorCode } from '../../../../src/core/errors/app-error';
 import {
+  accessOfflineId,
   SERVER_CODE_MESSAGE_IDS,
   toErrorMessage,
 } from '../../../../src/features/authentication/presentation/error-messages';
@@ -58,9 +59,9 @@ describe('toErrorMessage', () => {
   });
 
   it.each([
-    ['CREDENCIALES_INVALIDAS', 'unauthorized', 401, 'EX-17'],
-    ['CUENTA_POR_CONFIRMAR', 'account-pending', 403, 'EX-17'],
-    ['USUARIO_NO_ENCONTRADO', 'unknown', 404, 'EX-17'],
+    ['CREDENCIALES_INVALIDAS', 'unauthorized', 401, 'N-31'],
+    ['CUENTA_POR_CONFIRMAR', 'account-pending', 403, 'N-31'],
+    ['USUARIO_NO_ENCONTRADO', 'unknown', 404, 'N-31'],
     ['CUENTA_DESACTIVADA', 'account-disabled', 403, 'N-20'],
     ['CUENTA_INACTIVA', 'account-inactive', 403, 'N-20'],
     ['RATE_LIMIT_EXCEDIDO', 'rate-limited', 429, 'N-04'],
@@ -71,7 +72,7 @@ describe('toErrorMessage', () => {
   });
 
   it.each([
-    ['account-pending', 'EX-17'],
+    ['account-pending', 'N-31'],
     ['account-inactive', 'N-20'],
     ['account-disabled', 'N-20'],
   ] as const)('shows the message of a local %s account issue', (code, id) => {
@@ -118,5 +119,56 @@ describe('toErrorMessage', () => {
     expect(
       Object.keys(SERVER_CODE_MESSAGE_IDS).filter((codigo) => !(codigo in SERVER_ERROR_STATUS)),
     ).toEqual([]);
+  });
+});
+
+describe('generic access errors (CA-E05.6)', () => {
+  const ACCESS_ERRORS = [
+    createAppError('unauthorized', 'x', 401, 'CODIGO_ACCESO_NO_EXISTE'),
+    createAppError('unauthorized', 'x', 401, 'CREDENCIALES_INVALIDAS'),
+    createAppError('account-pending', 'x', 403, 'CUENTA_POR_CONFIRMAR'),
+    createAppError('unknown', 'x', 404, 'USUARIO_NO_ENCONTRADO'),
+    createAppError('account-pending', 'x'),
+  ];
+
+  it('shows one same message whether the email exists or not', () => {
+    const messages = new Set(ACCESS_ERRORS.map((error) => toErrorMessage(error, FALLBACK)));
+    expect(messages).toEqual(new Set([errorMessage('N-31')]));
+  });
+
+  it('does not say that the user is registered or not', () => {
+    const text = errorMessage('N-31').toLowerCase();
+    expect(text).not.toContain('registrad');
+    expect(text).not.toContain('existe');
+    expect(text).not.toContain('no se encontr');
+  });
+
+  it('never uses the old «Usuario no registrado» text for the access', () => {
+    ACCESS_ERRORS.forEach((error) =>
+      expect(toErrorMessage(error, FALLBACK)).not.toBe(errorMessage('EX-17')),
+    );
+  });
+});
+
+describe('access without network (CA-E05.2)', () => {
+  const OFFLINE = createAppError('network', 'offline');
+
+  it('asks for a connection on the initial install, where there is no enrolled user yet', () => {
+    expect(accessOfflineId(true)).toBe('N-29');
+    expect(toErrorMessage(OFFLINE, FALLBACK, accessOfflineId(true))).toBe(errorMessage('N-29'));
+  });
+
+  it('keeps the usual offline message once a user is enrolled on the device', () => {
+    expect(accessOfflineId(false)).toBe('EX-19');
+    expect(toErrorMessage(OFFLINE, FALLBACK, accessOfflineId(false))).toBe(errorMessage('EX-19'));
+  });
+
+  it('uses EX-19 when no offline id is given', () => {
+    expect(toErrorMessage(OFFLINE, FALLBACK)).toBe(errorMessage('EX-19'));
+  });
+
+  it('does not change a message that is not about the network', () => {
+    const error = createAppError('unauthorized', 'x', 401, 'CODIGO_ACCESO_INVALIDO');
+    expect(toErrorMessage(error, FALLBACK, 'N-29')).toBe(errorMessage('N-01'));
   });
 });

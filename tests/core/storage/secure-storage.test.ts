@@ -1,6 +1,7 @@
 /**
  * Tests for the secure store adapter: every call must use the
- * THIS_DEVICE_ONLY accessibility so values never travel in backups.
+ * THIS_DEVICE_ONLY accessibility so values never travel in backups, and the
+ * strict variant (database key) must be readable only while unlocked.
  *
  * @author Juan David Romero
  * @version 1.0.0
@@ -9,10 +10,11 @@
 import * as SecureStore from 'expo-secure-store';
 
 import { createAppError } from '../../../src/core/errors/app-error';
-import { secureStorage } from '../../../src/core/storage/secure-storage';
+import { secureStorage, strictSecureStorage } from '../../../src/core/storage/secure-storage';
 
 jest.mock('expo-secure-store', () => ({
   AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 'after-first-unlock-this-device-only',
+  WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'when-unlocked-this-device-only',
   getItemAsync: jest.fn(async () => 'stored'),
   setItemAsync: jest.fn(async () => undefined),
   deleteItemAsync: jest.fn(async () => undefined),
@@ -50,5 +52,15 @@ describe('secureStorage', () => {
   it('deletes with the device-only option', async () => {
     await secureStorage.deleteItem('k');
     expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('k', OPTIONS);
+  });
+
+  it('uses the unlocked-only option in the strict variant', async () => {
+    const strict = { keychainAccessible: 'when-unlocked-this-device-only' };
+    await strictSecureStorage.getItem('k');
+    await strictSecureStorage.setItem('k', 'v');
+    await strictSecureStorage.deleteItem('k');
+    expect(SecureStore.getItemAsync).toHaveBeenLastCalledWith('k', strict);
+    expect(SecureStore.setItemAsync).toHaveBeenLastCalledWith('k', 'v', strict);
+    expect(SecureStore.deleteItemAsync).toHaveBeenLastCalledWith('k', strict);
   });
 });

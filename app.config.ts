@@ -33,10 +33,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    // Avisos de hitos del cronómetro (HU-12): notificaciones locales y vibración.
+    permissions: ['android.permission.POST_NOTIFICATIONS', 'android.permission.VIBRATE'],
   },
   plugins: [
     'expo-router',
     'expo-secure-store',
+    // Avisos de hitos del cronómetro (HU-12): notificaciones locales con su sonido (CA-12.7).
+    ['expo-notifications', { sounds: ['./assets/sounds/milestone.wav'] }],
+    'expo-audio',
     // Cifra la base local (SQLCipher); sin esto la app se niega a abrirla en lugar de guardar en claro.
     ['expo-sqlite', { useSQLCipher: true }],
     [

@@ -1,0 +1,11 @@
+# Subflujo: sale de P-03 «Evaluación clínica» con «Volver» (descarta el borrador) y espera el resumen
+# de la atención. Lo usan los flujos que solo necesitan el resumen: tras guardar los datos de la
+# paciente la app abre la evaluación (HU-03, D3-19).
+appId: co.fvl.hpp
+---
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-cancel'

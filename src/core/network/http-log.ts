@@ -1,9 +1,11 @@
 /**
- * Temporary debug log of HTTP requests (dev and EXPO_PUBLIC_HTTP_LOG only): method, path,
- * status and duration, never bodies or headers.
+ * Temporary debug log of HTTP requests: only in a development build (`__DEV__`), in the dev
+ * environment and with EXPO_PUBLIC_HTTP_LOG on. It writes method, path, status and duration,
+ * never bodies or headers (RNF-11). In a release build it is inert whatever the variables say.
+ * The file is removed before going to production (production checklist).
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import type { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
@@ -34,8 +36,14 @@ const startedAt = new WeakMap<object, number>();
 
 const HOST = /^[a-z][a-z0-9+.-]*:\/\/[^/]+/i;
 
-export const isHttpLogEnabled = (environment: HttpLogEnvironment): boolean =>
-  environment.EXPO_PUBLIC_APP_ENV === 'dev' && environment.EXPO_PUBLIC_HTTP_LOG === 'true';
+// `devBuild` es `__DEV__`: un build de publicación nunca registra, aunque las variables lo pidan.
+export const isHttpLogEnabled = (
+  environment: HttpLogEnvironment,
+  devBuild: boolean = __DEV__,
+): boolean =>
+  devBuild &&
+  environment.EXPO_PUBLIC_APP_ENV === 'dev' &&
+  environment.EXPO_PUBLIC_HTTP_LOG === 'true';
 
 const pathOf = (config: InternalAxiosRequestConfig | undefined): string => {
   const url = (config?.url ?? '').split('?')[0] ?? '';

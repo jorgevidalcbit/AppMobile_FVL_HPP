@@ -1,0 +1,28 @@
+# HU-01 · CA-01.2
+# Sin nivel seleccionado no se crea la atención: se muestra MSG-01 y la pantalla no avanza.
+appId: co.fvl.hpp
+---
+- runFlow: subflows/entrar-con-pin.yaml
+- tapOn:
+    id: 'start-attention-button'
+- assertVisible:
+    id: 'new-attention-screen'
+- tapOn:
+    id: 'new-attention-submit'
+- assertVisible:
+    id: 'level-error'
+- assertVisible: 'Seleccione el nivel de complejidad del hospital para continuar.'
+- assertVisible:
+    id: 'new-attention-screen'
+- assertNotVisible:
+    id: 'attention-summary-screen'
+# Al elegir un nivel, el mensaje desaparece.
+- tapOn:
+    id: 'level-low'
+- assertNotVisible:
+    id: 'level-error'
+# Salir sin crear nada: se vuelve al inicio.
+- tapOn:
+    id: 'new-attention-cancel'
+- assertVisible:
+    id: 'start-attention-button'

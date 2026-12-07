@@ -3,7 +3,7 @@
  * code, storing the session in both cases.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { createAppError, type AppErrorCode } from '../../../core/errors/app-error';
@@ -63,7 +63,8 @@ const completeSignIn = async (
   }
   await tokenStore.save(result.tokens);
   await userStore.save({ user: result.user, lastServerValidationAt: now() });
-  await pinStore.saveFailedAttempts(0);
+  // Entrar con correo y código repone el acceso: el contador de fallos y el bloqueo del PIN vuelven a cero.
+  await Promise.all([pinStore.saveFailedAttempts(0), pinStore.saveLockedUntil(null)]);
   return { kind: 'signed-in', user: result.user };
 };
 

@@ -1,0 +1,25 @@
+# Subflujo: llena P-02 «Datos de la paciente» con una fecha de nacimiento y un peso de prueba y
+# pulsa «Continuar». Se usa después de elegir el nivel: ahora esa es la primera pantalla de la atención.
+# Datos de prueba: nacimiento 15/03/1995 y 65,5 kg (dentro de los rangos esperados, sin MSG-04).
+# Al guardar, la app sigue a P-03 «Evaluación clínica» (HU-03); los flujos que solo necesitan el
+# resumen de la atención llaman después a `omitir-evaluacion.yaml`.
+appId: co.fvl.hpp
+---
+- extendedWaitUntil:
+    visible:
+      id: 'patient-data-screen'
+    timeout: 10000
+- tapOn:
+    id: 'birth-day'
+- inputText: '15'
+- tapOn:
+    id: 'birth-month'
+- inputText: '03'
+- tapOn:
+    id: 'birth-year'
+- inputText: '1995'
+- tapOn:
+    id: 'patient-weight'
+- inputText: '65.5'
+- tapOn:
+    id: 'patient-data-submit'

@@ -3,7 +3,7 @@
  * reveal whether an email is registered.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { isAppError } from '../../../core/errors/app-error';
@@ -33,6 +33,11 @@ export const wrongPinMessage = (remaining: number): string =>
 
 export const remainingAttemptsMessage = (remaining: number): string =>
   wrongPinMessage(remaining).replace(`${WRONG_PIN_TITLE}. `, '');
+
+// Bloqueo temporal del PIN: el mismo texto con el reloj (pantalla) o con el tiempo hablado (lector).
+export const lockedPinMessage = (time: string): string => errorMessage('N-30', { time });
+
+export const PIN_UNLOCKED_AGAIN_MESSAGE = errorMessage('N-32');
 
 export const REAUTH_BANNER_MESSAGE = errorMessage('N-05');
 

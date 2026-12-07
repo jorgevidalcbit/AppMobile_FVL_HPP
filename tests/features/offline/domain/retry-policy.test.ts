@@ -38,6 +38,21 @@ describe('retryDelayMs', () => {
   });
 });
 
+describe('retryDelayMs with Retry-After', () => {
+  it('waits for the server when it asks for more than the backoff', () => {
+    expect(retryDelayMs(1, 0, policy, 5)).toBe(5_000);
+  });
+
+  it('keeps the backoff when the server asks for less', () => {
+    expect(retryDelayMs(3, 0, policy, 1)).toBe(2_000);
+  });
+
+  it('never waits past the cap, whatever the server asks', () => {
+    expect(retryDelayMs(1, 0, policy, 3_600)).toBe(10_000);
+    expect(retryDelayMs(1, 0, RETRY_POLICY, 3_600)).toBe(30 * 60_000);
+  });
+});
+
 describe('hasExhaustedAttempts', () => {
   it('is true from maxAttempts on', () => {
     expect(hasExhaustedAttempts(2, policy)).toBe(false);

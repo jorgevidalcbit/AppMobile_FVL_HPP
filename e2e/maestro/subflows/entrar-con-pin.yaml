@@ -1,0 +1,24 @@
+# Subflujo: abre la app SIN borrar su estado y entra con el PIN de 4 dígitos.
+# Requiere las variables PIN_1, PIN_2, PIN_3 y PIN_4 (un dígito cada una).
+# La app debe tener ya una sesión iniciada y un PIN creado en este equipo (ver README.md).
+appId: co.fvl.hpp
+---
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: 'pin-pad-digit-1'
+    timeout: 30000
+- tapOn:
+    id: 'pin-pad-digit-${PIN_1}'
+- tapOn:
+    id: 'pin-pad-digit-${PIN_2}'
+- tapOn:
+    id: 'pin-pad-digit-${PIN_3}'
+- tapOn:
+    id: 'pin-pad-digit-${PIN_4}'
+- extendedWaitUntil:
+    visible:
+      id: 'start-attention-button'
+    timeout: 15000

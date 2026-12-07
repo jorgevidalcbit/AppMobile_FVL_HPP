@@ -2,7 +2,7 @@
  * Catalog of user messages by ID (EX-xx from the approved FVL file, N-xx pending approval).
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.2.0
  */
 
 import { SUPPORT_CONTACT } from '../config/support';
@@ -50,6 +50,14 @@ const TEMPLATES = {
   'N-23': 'Seleccione su departamento.',
   'N-24': 'Seleccione su municipio.',
   'N-25': 'Para usar la aplicación debe autorizar el tratamiento de sus datos personales.',
+  'N-26': 'No se pudo guardar. Revise el espacio del equipo e intente de nuevo.',
+  'N-27': 'No hay espacio suficiente para guardar. Libere espacio en el equipo e intente de nuevo.',
+  'N-28': 'Se creó una base nueva; los datos anteriores se conservan para soporte.',
+  'N-29':
+    'Se necesita conexión para la instalación inicial. Conéctese a internet e intente de nuevo.',
+  'N-30': 'Demasiados intentos. Espere {time} o entre con su correo.',
+  'N-31': 'No fue posible ingresar con esos datos. Revise su correo e intente de nuevo.',
+  'N-32': 'Ya puede ingresar su PIN de nuevo.',
 } as const;
 
 export type ErrorMessageId = keyof typeof TEMPLATES;
@@ -58,6 +66,8 @@ export const ERROR_MESSAGE_IDS = Object.keys(TEMPLATES) as ErrorMessageId[];
 
 export type ErrorMessageParams = {
   readonly attempts?: number;
+  // Tiempo ya escrito para leerse («mm:ss» o «30 segundos»), para los mensajes con cuenta regresiva.
+  readonly time?: string;
   readonly supportContact?: string | null;
 };
 
@@ -68,5 +78,6 @@ export const errorMessage = (id: ErrorMessageId, params: ErrorMessageParams = {}
   }
   return TEMPLATES[id]
     .replace('{attempts}', String(params.attempts ?? ''))
+    .replace('{time}', params.time ?? '')
     .replace('{contact}', contact ? ` ${contact}` : '');
 };

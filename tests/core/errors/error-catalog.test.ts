@@ -2,7 +2,7 @@
  * Tests for the message catalog: IDs and texts approved, adapted and pending.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.2.0
  */
 
 import { ERROR_MESSAGE_IDS, errorMessage } from '../../../src/core/errors/error-catalog';
@@ -49,6 +49,13 @@ describe('error catalog', () => {
         'N-23',
         'N-24',
         'N-25',
+        'N-26',
+        'N-27',
+        'N-28',
+        'N-29',
+        'N-30',
+        'N-31',
+        'N-32',
       ].sort(),
     );
     expect(errorMessage('EX-19')).not.toBe(errorMessage('EX-05'));
@@ -106,12 +113,30 @@ describe('error catalog', () => {
     ['N-23', 'Seleccione su departamento.'],
     ['N-24', 'Seleccione su municipio.'],
     ['N-25', 'Para usar la aplicación debe autorizar el tratamiento de sus datos personales.'],
+    ['N-26', 'No se pudo guardar. Revise el espacio del equipo e intente de nuevo.'],
+    [
+      'N-27',
+      'No hay espacio suficiente para guardar. Libere espacio en el equipo e intente de nuevo.',
+    ],
+    ['N-28', 'Se creó una base nueva; los datos anteriores se conservan para soporte.'],
+    [
+      'N-29',
+      'Se necesita conexión para la instalación inicial. Conéctese a internet e intente de nuevo.',
+    ],
+    ['N-31', 'No fue posible ingresar con esos datos. Revise su correo e intente de nuevo.'],
+    ['N-32', 'Ya puede ingresar su PIN de nuevo.'],
   ] as const)('keeps the usted text of %s', (id, text) => {
     expect(errorMessage(id)).toBe(text);
   });
 
   it('fills the remaining attempts of EX-13', () => {
     expect(errorMessage('EX-13', { attempts: 3 })).toBe('PIN incorrecto. Le quedan 3 intentos.');
+  });
+
+  it('fills the time of N-30, the temporary PIN lock', () => {
+    expect(errorMessage('N-30', { time: '00:30' })).toBe(
+      'Demasiados intentos. Espere 00:30 o entre con su correo.',
+    );
   });
 
   it('uses the singular in EX-13 with 1 attempt left', () => {

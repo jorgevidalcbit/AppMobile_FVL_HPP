@@ -1,0 +1,38 @@
+# E-06 / HU-01 · CA-01.5
+# La cabecera (nivel y código) queda fija aunque se desplace el contenido de la atención.
+appId: co.fvl.hpp
+---
+- runFlow: subflows/entrar-con-pin.yaml
+- tapOn:
+    id: 'start-attention-button'
+- tapOn:
+    id: 'level-medium-high'
+- tapOn:
+    id: 'new-attention-submit'
+# La primera pantalla de la atención es P-02: se capturan los datos de la paciente (HU-02).
+- runFlow: subflows/capturar-datos-paciente.yaml
+# Después de los datos se abre la evaluación clínica (HU-03): se sale de ella al resumen.
+- runFlow: subflows/omitir-evaluacion.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'attention-summary-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'header-level'
+- assertVisible:
+    id: 'header-code'
+- scroll
+- scroll
+- assertVisible:
+    id: 'header-level'
+- assertVisible:
+    id: 'header-code'
+- scrollUntilVisible:
+    element:
+      id: 'lane-action-massive-transfusion-package'
+    direction: DOWN
+    timeout: 10000
+- assertVisible:
+    id: 'header-level'
+- assertVisible:
+    id: 'header-code'

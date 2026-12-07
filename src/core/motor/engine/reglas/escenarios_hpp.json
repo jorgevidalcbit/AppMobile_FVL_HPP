@@ -1,0 +1,4124 @@
+{
+ "aviso": "DEMO · escenarios con datos FICTICIOS; no son pacientes reales ni una herramienta de diagnóstico. Las expectativas de cada paso salen del flujograma (PDF) y de los supuestos marcados en reglas_hpp.json.",
+ "escenarios": [
+  {
+   "id": "E01",
+   "nombre": "Baja complejidad · Estadio I · control del sangrado → remitir → cierre",
+   "descripcion": "Camino normal del carril de baja complejidad: criterio A (600 mL), IC 0,82 → Estadio I; con control se remite a un centro de mayor complejidad y se cierra.",
+   "tipo": "camino_normal",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-01",
+    "HU-02",
+    "HU-03",
+    "HU-04",
+    "HU-07",
+    "HU-11",
+    "HU-14",
+    "HU-18",
+    "HU-19"
+   ],
+   "reglas": [
+    "R-NIV-01",
+    "R-NAV-01",
+    "R-NAV-02",
+    "R-ME-01",
+    "R-DX-02",
+    "R-ES-01",
+    "R-CR-00",
+    "R-DX-04",
+    "R-PD-01",
+    "R-DX-07",
+    "R-ES-04",
+    "R-NAV-04",
+    "R-NAV-05",
+    "R-NAV-07",
+    "R-CT-01",
+    "R-CT-12",
+    "R-MC-01",
+    "R-TX-01",
+    "R-VI-02"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "baja"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 600,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 110,
+      "tad": 70,
+      "fc": 90,
+      "tono_uterino_anormal": false,
+      "metodo_medicion": "estimacion_visual"
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "variante": "A",
+      "estadio": 1,
+      "masiva": false,
+      "alertas": [
+       "MSG-08",
+       "MSG-34"
+      ],
+      "reglas": [
+       "R-ME-01",
+       "R-PA-01",
+       "R-CR-00",
+       "R-DX-02",
+       "R-ES-01",
+       "R-DX-04",
+       "R-PD-01"
+      ],
+      "mediciones": 1,
+      "derivadas": {
+       "criterio_a": true,
+       "criterio_b": false,
+       "ic": 0.82
+      }
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "mostrar",
+     "esperado": {
+      "alertas": [
+       "MSG-06"
+      ],
+      "reglas": [
+       "R-MC-01"
+      ]
+     },
+     "nota": "Antes de confirmar, la estimación visual muestra MSG-06 en P-03 (se ve al elegir el método)."
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06",
+      "alertas": [
+       "MSG-11"
+      ],
+      "reglas": [
+       "R-DX-07",
+       "R-ES-04"
+      ],
+      "ocultos": [
+       "gases_arteriales"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "t": 1,
+     "esperado": {
+      "siguiente": "P-07",
+      "reglas": [
+       "R-NAV-04"
+      ],
+      "sin": [
+       "MSG-15",
+       "MSG-16"
+      ],
+      "ocultos": [
+       "contacto_padrino_estadio"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "datos": {
+      "lider_posiciones": true
+     },
+     "t": 2,
+     "esperado": {
+      "siguiente": "P-08",
+      "reglas": [
+       "R-NAV-05",
+       "R-VI-02"
+      ],
+      "visibles": [
+       "masaje_uterino"
+      ],
+      "ocultos": [
+       "boton_no_hay_control"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "mostrar",
+     "datos": {
+      "via_aerea": true,
+      "oxitocina": true,
+      "metilergonovina": true
+     },
+     "t": 4,
+     "esperado": {
+      "alertas": [
+       "MSG-18"
+      ],
+      "reglas": [
+       "R-TX-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "continuar",
+     "t": 4,
+     "esperado": {
+      "siguiente": "P-12",
+      "reglas": [
+       "R-NAV-07"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "mostrar",
+     "datos": {
+      "control_hemorragia": true
+     },
+     "t": 8,
+     "esperado": {
+      "remisiones": [
+       "MSG-30/remitir"
+      ],
+      "reglas": [
+       "R-CT-01"
+      ],
+      "sin": [
+       "MSG-30/continuar_II"
+      ],
+      "visibles": [
+       "traslado_remision"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "cerrar_atencion",
+     "t": 9,
+     "esperado": {
+      "siguiente": "FIN-CIERRE",
+      "bloqueado": false,
+      "reglas": [
+       "R-CT-12"
+      ],
+      "sesion": {
+       "cerrada": true,
+       "resultado_cierre": "cerrada"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "E02",
+   "nombre": "Mediana/alta complejidad · Estadio I · control → evite la hipotermia",
+   "descripcion": "Carril de mediana/alta: 550 mL con IC 0,77 (Estadio I). Con control del sangrado el flujograma indica evitar la hipotermia.",
+   "tipo": "camino_normal",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-01",
+    "HU-04",
+    "HU-07",
+    "HU-14",
+    "HU-16",
+    "HU-18"
+   ],
+   "reglas": [
+    "R-NIV-02",
+    "R-DX-02",
+    "R-ES-01",
+    "R-NAV-07",
+    "R-CT-05",
+    "R-CT-12",
+    "R-VI-03",
+    "R-VI-11"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "mediana_alta"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 550,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 115,
+      "tad": 70,
+      "fc": 88
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "variante": "A",
+      "estadio": 1,
+      "alertas": [
+       "MSG-08",
+       "MSG-34"
+      ],
+      "reglas": [
+       "R-DX-02",
+       "R-ES-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06",
+      "alertas": [
+       "MSG-11"
+      ],
+      "visibles": [
+       "gases_arteriales"
+      ],
+      "reglas": [
+       "R-VI-11"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "esperado": {
+      "siguiente": "P-07",
+      "sin": [
+       "MSG-15",
+       "MSG-16"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "t": 2,
+     "esperado": {
+      "siguiente": "P-08"
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "mostrar",
+     "datos": {
+      "via_aerea": true
+     },
+     "t": 3,
+     "esperado": {
+      "visibles": [
+       "boton_no_hay_control",
+       "masaje_uterino"
+      ],
+      "reglas": [
+       "R-VI-03",
+       "R-VI-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "continuar",
+     "t": 4,
+     "esperado": {
+      "siguiente": "P-12",
+      "reglas": [
+       "R-NAV-07"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "mostrar",
+     "datos": {
+      "control_hemorragia": true
+     },
+     "t": 6,
+     "esperado": {
+      "conductas": [
+       "MSG-30/evite_hipotermia"
+      ],
+      "reglas": [
+       "R-CT-05"
+      ],
+      "ocultos": [
+       "traslado_remision"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "cerrar_atencion",
+     "t": 7,
+     "esperado": {
+      "siguiente": "FIN-CIERRE",
+      "reglas": [
+       "R-CT-12"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E03",
+   "nombre": "Baja complejidad · escalamiento Estadio I → II → III sin control",
+   "descripcion": "Sin control del sangrado en baja complejidad el flujograma continúa con la reanimación del estadio siguiente; al llegar al III aparece la remisión como urgencia vital.",
+   "tipo": "remision",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-11",
+    "HU-13",
+    "HU-18",
+    "HU-19"
+   ],
+   "reglas": [
+    "R-CT-03",
+    "R-CT-04",
+    "R-CT-09",
+    "R-CT-10",
+    "R-PD-02",
+    "R-RM-01",
+    "R-NAV-07",
+    "R-ES-01"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "baja"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 600,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 110,
+      "tad": 70,
+      "fc": 90,
+      "tono_uterino_anormal": false
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "estadio": 1
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06"
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "esperado": {
+      "siguiente": "P-07"
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "datos": {
+      "via_aerea": true
+     },
+     "t": 2,
+     "esperado": {
+      "siguiente": "P-08"
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "continuar",
+     "t": 5,
+     "esperado": {
+      "siguiente": "P-12"
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "mostrar",
+     "datos": {
+      "control_hemorragia": false
+     },
+     "t": 6,
+     "esperado": {
+      "alertas": [
+       "MSG-30/continuar_II"
+      ],
+      "reglas": [
+       "R-CT-03"
+      ],
+      "sin": [
+       "MSG-30/remitir"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "continuar_estadio_siguiente",
+     "t": 6,
+     "esperado": {
+      "siguiente": "P-07",
+      "estadio": 2,
+      "archivoManejo": 1,
+      "reglas": [
+       "R-CT-09"
+      ],
+      "alertas": [
+       "MSG-16"
+      ]
+     },
+     "nota": "Estadio II en baja: se habilita el contacto con el Hospital Padrino (MSG-16)."
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "datos": {
+      "control_hemorragia": null
+     },
+     "t": 7,
+     "esperado": {
+      "siguiente": "P-08"
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "continuar",
+     "t": 10,
+     "esperado": {
+      "siguiente": "P-12",
+      "reglas": [
+       "R-NAV-07"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "mostrar",
+     "datos": {
+      "control_hemorragia": false
+     },
+     "t": 11,
+     "esperado": {
+      "alertas": [
+       "MSG-30/continuar_III"
+      ],
+      "reglas": [
+       "R-CT-04"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "continuar_estadio_siguiente",
+     "t": 11,
+     "esperado": {
+      "siguiente": "P-07",
+      "estadio": 3,
+      "archivoManejo": 2,
+      "reglas": [
+       "R-CT-10"
+      ],
+      "remisiones": [
+       "MSG-15"
+      ],
+      "alertas": [
+       "MSG-16"
+      ]
+     },
+     "nota": "Estadio III en baja: remisión como Urgencia Vital (MSG-15)."
+    }
+   ]
+  },
+  {
+   "id": "E04",
+   "nombre": "Mediana/alta complejidad · Estadio II · prueba de taponamiento POSITIVA",
+   "descripcion": "1.100 mL (Estadio II). Sin control → segunda línea. Con el balón se registran 100 mL en 10 min (≤250 mL = prueba positiva) → mantener balón y pasar a P-12.",
+   "tipo": "camino_normal",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-16",
+    "HU-17",
+    "HU-18"
+   ],
+   "reglas": [
+    "R-NAV-06",
+    "R-VI-04",
+    "R-VI-05",
+    "R-VI-06",
+    "R-TP-10",
+    "R-TP-03",
+    "R-TP-09",
+    "R-ES-02"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "mediana_alta"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 1100,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 105,
+      "tad": 65,
+      "fc": 95,
+      "tono_uterino_anormal": false
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "variante": "A",
+      "estadio": 2,
+      "alertas": [
+       "MSG-08",
+       "MSG-34"
+      ],
+      "reglas": [
+       "R-ES-02"
+      ],
+      "derivadas": {
+       "estadio_volumen": 2,
+       "estadio_ic": 1,
+       "estadio_calculado": 2
+      }
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06",
+      "alertas": [
+       "MSG-11"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "esperado": {
+      "siguiente": "P-07"
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "t": 2,
+     "esperado": {
+      "siguiente": "P-08"
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "no_hay_control",
+     "datos": {
+      "via_aerea": true,
+      "oxitocina": true
+     },
+     "t": 8,
+     "esperado": {
+      "siguiente": "P-09",
+      "reglas": [
+       "R-NAV-06"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "mostrar",
+     "datos": {
+      "balon_hemostatico": true
+     },
+     "t": 14,
+     "esperado": {
+      "visibles": [
+       "tann_aorta",
+       "balon_hemostatico",
+       "prueba_taponamiento"
+      ],
+      "reglas": [
+       "R-VI-04",
+       "R-VI-05",
+       "R-VI-06"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "mostrar",
+     "t": 25,
+     "esperado": {
+      "alertas": [
+       "MSG-20"
+      ],
+      "reglas": [
+       "R-TP-10"
+      ]
+     },
+     "nota": "Pasaron 10 minutos desde el balón y no hay volumen registrado."
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "mostrar",
+     "datos": {
+      "volumen_prueba_taponamiento": 100
+     },
+     "t": 26,
+     "esperado": {
+      "alertas": [
+       "MSG-23"
+      ],
+      "reglas": [
+       "R-TP-09"
+      ],
+      "sin": [
+       "MSG-22",
+       "MSG-22/estadio_II"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "siguiente_paso",
+     "t": 26,
+     "esperado": {
+      "siguiente": "P-12",
+      "reglas": [
+       "R-TP-03"
+      ],
+      "estadio": 2
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "mostrar",
+     "datos": {
+      "control_hemorragia": true
+     },
+     "t": 30,
+     "esperado": {
+      "sin": [
+       "SYS-05",
+       "MSG-30/remitir"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "cerrar_atencion",
+     "t": 31,
+     "esperado": {
+      "siguiente": "FIN-CIERRE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "E05",
+   "nombre": "Mediana/alta complejidad · Estadio II · prueba NEGATIVA → pasa a Estadio III",
+   "descripcion": "Con 400 mL en 10 min (>250 mL = prueba negativa) el flujograma pasa al esquema de Estadio III: transfusión de 2 U y nueva lista de manejo desde P-07.",
+   "tipo": "alerta",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-17",
+    "HU-18",
+    "HU-16"
+   ],
+   "reglas": [
+    "R-TP-07",
+    "R-TP-01",
+    "R-ES-02"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "mediana_alta"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 1100,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 105,
+      "tad": 65,
+      "fc": 95,
+      "tono_uterino_anormal": false
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "variante": "A",
+      "estadio": 2,
+      "alertas": [
+       "MSG-08",
+       "MSG-34"
+      ],
+      "reglas": [
+       "R-ES-02"
+      ],
+      "derivadas": {
+       "estadio_volumen": 2,
+       "estadio_ic": 1,
+       "estadio_calculado": 2
+      }
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06",
+      "alertas": [
+       "MSG-11"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "esperado": {
+      "siguiente": "P-07"
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "t": 2,
+     "esperado": {
+      "siguiente": "P-08"
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "no_hay_control",
+     "datos": {
+      "via_aerea": true,
+      "oxitocina": true
+     },
+     "t": 8,
+     "esperado": {
+      "siguiente": "P-09",
+      "reglas": [
+       "R-NAV-06"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "mostrar",
+     "datos": {
+      "balon_hemostatico": true
+     },
+     "t": 14,
+     "esperado": {
+      "visibles": [
+       "tann_aorta",
+       "balon_hemostatico",
+       "prueba_taponamiento"
+      ],
+      "reglas": [
+       "R-VI-04",
+       "R-VI-05",
+       "R-VI-06"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "mostrar",
+     "t": 25,
+     "esperado": {
+      "alertas": [
+       "MSG-20"
+      ],
+      "reglas": [
+       "R-TP-10"
+      ]
+     },
+     "nota": "Pasaron 10 minutos desde el balón y no hay volumen registrado."
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "mostrar",
+     "datos": {
+      "volumen_prueba_taponamiento": 400
+     },
+     "t": 26,
+     "esperado": {
+      "alertas": [
+       "MSG-22/estadio_II"
+      ],
+      "reglas": [
+       "R-TP-07"
+      ],
+      "sin": [
+       "MSG-23"
+      ],
+      "derivadas": {
+       "prueba_taponamiento_negativa": true
+      }
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "siguiente_paso",
+     "t": 26,
+     "esperado": {
+      "siguiente": "P-07",
+      "estadio": 3,
+      "archivoManejo": 1,
+      "reglas": [
+       "R-TP-01"
+      ],
+      "sin": [
+       "MSG-15"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E06",
+   "nombre": "Mediana/alta complejidad · Estadio III con hemorragia masiva → P-10 → P-11 conserva el útero → cierre",
+   "descripcion": "IC 1,88 (>1,7) = hemorragia masiva y Estadio III. Prueba negativa → reanimación hemostática (P-10) con P-11 en simultáneo. Con <2 h, <2.000 mL y tono presente se indica el procedimiento de conservación.",
+   "tipo": "alerta",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-10",
+    "HU-13",
+    "HU-17",
+    "HU-21",
+    "HU-22"
+   ],
+   "reglas": [
+    "R-MA-01",
+    "R-MA-02",
+    "R-MA-04",
+    "R-TP-02",
+    "R-TP-08",
+    "R-RN-02",
+    "R-NAV-09",
+    "R-QX-01",
+    "R-QX-04",
+    "R-NAV-11",
+    "R-CT-07",
+    "R-CT-12",
+    "R-VI-07",
+    "R-VI-08",
+    "R-VI-10",
+    "R-PM-02"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "mediana_alta"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 1700,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 80,
+      "tad": 50,
+      "fc": 150,
+      "tono_uterino_anormal": false
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "variante": "A",
+      "estadio": 3,
+      "masiva": true,
+      "alertas": [
+       "MSG-08",
+       "MSG-34",
+       "MSG-13/mediana_alta"
+      ],
+      "reglas": [
+       "R-MA-01",
+       "R-ES-03",
+       "R-MA-02"
+      ],
+      "visibles": [
+       "resaltar_ic_pm"
+      ],
+      "derivadas": {
+       "hemorragia_masiva_calc": true,
+       "ic": 1.88,
+       "estadio_ic": 3
+      }
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06",
+      "alertas": [
+       "MSG-11"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "esperado": {
+      "siguiente": "P-07"
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "t": 2,
+     "esperado": {
+      "siguiente": "P-08"
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "mostrar",
+     "datos": {
+      "via_aerea": true,
+      "oxitocina": true
+     },
+     "t": 5,
+     "esperado": {
+      "ocultos": [
+       "masaje_uterino"
+      ],
+      "reglas": [
+       "R-VI-03"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "continuar",
+     "t": 6,
+     "esperado": {
+      "siguiente": "P-09",
+      "reglas": [
+       "R-NAV-08"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "mostrar",
+     "datos": {
+      "balon_hemostatico": true,
+      "volumen_prueba_taponamiento": 300
+     },
+     "t": 18,
+     "esperado": {
+      "alertas": [
+       "MSG-22/estadio_III"
+      ],
+      "reglas": [
+       "R-TP-08"
+      ],
+      "visibles": [
+       "prueba_taponamiento"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "siguiente_paso",
+     "t": 18,
+     "esperado": {
+      "siguiente": "P-10",
+      "simultaneas": [
+       "P-11"
+      ],
+      "reglas": [
+       "R-TP-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-10",
+     "accion": "mostrar",
+     "datos": {
+      "fluidos_bolos_250": true
+     },
+     "t": 19,
+     "esperado": {
+      "conductas": [
+       "CND-01",
+       "CND-02"
+      ],
+      "alertas": [
+       "MSG-13/mediana_alta"
+      ],
+      "reglas": [
+       "R-RN-02",
+       "R-MA-04",
+       "R-VI-07",
+       "R-VI-08"
+      ],
+      "visibles": [
+       "p10_bloque_1",
+       "p10_bloque_2"
+      ],
+      "ocultos": [
+       "contacto_padrino_p10"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-10",
+     "accion": "continuar",
+     "t": 22,
+     "esperado": {
+      "siguiente": "P-11",
+      "reglas": [
+       "R-NAV-09"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-11",
+     "accion": "mostrar",
+     "t": 25,
+     "esperado": {
+      "alertas": [
+       "MSG-25/conserva",
+       "MSG-26"
+      ],
+      "reglas": [
+       "R-QX-01",
+       "R-QX-04",
+       "R-VI-10"
+      ],
+      "sin": [
+       "MSG-27",
+       "MSG-25/definitivo",
+       "SYS-04"
+      ],
+      "visibles": [
+       "p11_control_quirurgico"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-11",
+     "accion": "continuar",
+     "datos": {
+      "procedimiento_realizado": [
+       "suturas"
+      ]
+     },
+     "t": 40,
+     "esperado": {
+      "siguiente": "P-12",
+      "reglas": [
+       "R-NAV-11"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "mostrar",
+     "datos": {
+      "control_hemorragia": true
+     },
+     "t": 45,
+     "esperado": {
+      "alertas": [
+       "SYS-05"
+      ],
+      "reglas": [
+       "R-CT-07"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "cerrar_atencion",
+     "t": 46,
+     "esperado": {
+      "siguiente": "FIN-CIERRE",
+      "reglas": [
+       "R-CT-12"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E07",
+   "nombre": "Mediana/alta complejidad · Estadio III · no conserva el útero · control de daños",
+   "descripcion": "Tono uterino anormal → no cumple condiciones de conservación (procedimiento definitivo). Con un criterio de control de daños se indica cirugía y reanimación de control de daños.",
+   "tipo": "alerta",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-22",
+    "HU-23",
+    "HU-17"
+   ],
+   "reglas": [
+    "R-QX-02",
+    "R-CD-01",
+    "R-VI-10",
+    "R-4T-01"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "mediana_alta"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 1600,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 85,
+      "tad": 55,
+      "fc": 125,
+      "tono_uterino_anormal": true
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "estadio": 3,
+      "masiva": false,
+      "derivadas": {
+       "estadio_ic": 3,
+       "estadio_volumen": 3,
+       "criterio_b": true
+      }
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06",
+      "alertas": [
+       "MSG-11"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "esperado": {
+      "siguiente": "P-07"
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "t": 2,
+     "esperado": {
+      "siguiente": "P-08"
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "mostrar",
+     "datos": {
+      "via_aerea": true,
+      "oxitocina": true
+     },
+     "t": 5,
+     "esperado": {
+      "ocultos": [
+       "masaje_uterino"
+      ],
+      "reglas": [
+       "R-VI-03"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "continuar",
+     "t": 6,
+     "esperado": {
+      "siguiente": "P-09",
+      "reglas": [
+       "R-NAV-08"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "mostrar",
+     "datos": {
+      "balon_hemostatico": true,
+      "volumen_prueba_taponamiento": 350
+     },
+     "t": 18,
+     "esperado": {
+      "alertas": [
+       "MSG-22/estadio_III"
+      ],
+      "reglas": [
+       "R-TP-08"
+      ],
+      "visibles": [
+       "prueba_taponamiento"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "siguiente_paso",
+     "t": 18,
+     "esperado": {
+      "siguiente": "P-10",
+      "simultaneas": [
+       "P-11"
+      ],
+      "reglas": [
+       "R-TP-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-10",
+     "accion": "continuar",
+     "t": 20,
+     "esperado": {
+      "siguiente": "P-11"
+     }
+    },
+    {
+     "pantalla": "P-11",
+     "accion": "mostrar",
+     "datos": {
+      "criterios_intraop": [
+       "inestabilidad"
+      ]
+     },
+     "t": 30,
+     "esperado": {
+      "alertas": [
+       "MSG-25/definitivo",
+       "MSG-27"
+      ],
+      "eventos": [
+       "habilitar_video_empaquetamiento"
+      ],
+      "reglas": [
+       "R-QX-02",
+       "R-CD-01"
+      ],
+      "sin": [
+       "MSG-25/conserva"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E08",
+   "nombre": "Baja complejidad · Estadio III · reanimación, norepinefrina y traslado antes de cerrar",
+   "descripcion": "1.600 mL = Estadio III en baja: remisión urgente (MSG-15), P-09 → P-10 sin prueba de taponamiento, dosis de norepinefrina por peso (70 kg) y traslado obligatorio antes de cerrar.",
+   "tipo": "remision",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-11",
+    "HU-13",
+    "HU-16",
+    "HU-19",
+    "HU-20"
+   ],
+   "reglas": [
+    "R-RM-01",
+    "R-PD-02",
+    "R-VI-01",
+    "R-NAV-08",
+    "R-TP-06",
+    "R-VI-09",
+    "R-VI-07",
+    "R-RN-01",
+    "R-NAV-10",
+    "R-CT-07",
+    "R-CT-13",
+    "R-CT-12",
+    "VAL-08",
+    "VAL-10"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "baja"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 1600,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 90,
+      "tad": 55,
+      "fc": 100,
+      "tono_uterino_anormal": false
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "estadio": 3,
+      "derivadas": {
+       "estadio_ic": 2,
+       "estadio_volumen": 3,
+       "estadio_calculado": 3
+      }
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06"
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "esperado": {
+      "siguiente": "P-07"
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "mostrar",
+     "t": 1,
+     "esperado": {
+      "remisiones": [
+       "MSG-15"
+      ],
+      "alertas": [
+       "MSG-16"
+      ],
+      "reglas": [
+       "R-RM-01",
+       "R-PD-02",
+       "R-VI-01"
+      ],
+      "visibles": [
+       "contacto_padrino_estadio"
+      ],
+      "ocultos": [
+       "masaje_uterino"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "t": 2,
+     "esperado": {
+      "siguiente": "P-08",
+      "ocultos": [
+       "masaje_uterino"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "continuar",
+     "t": 6,
+     "esperado": {
+      "siguiente": "P-09",
+      "reglas": [
+       "R-NAV-08"
+      ],
+      "ocultos": [
+       "boton_no_hay_control"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "mostrar",
+     "t": 7,
+     "esperado": {
+      "visibles": [
+       "tann_aorta",
+       "balon_hemostatico"
+      ],
+      "ocultos": [
+       "prueba_taponamiento"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "siguiente_paso",
+     "t": 8,
+     "esperado": {
+      "siguiente": "P-10",
+      "reglas": [
+       "R-TP-06"
+      ],
+      "simultaneas": []
+     }
+    },
+    {
+     "pantalla": "P-10",
+     "accion": "mostrar",
+     "datos": {
+      "no_logra_metas_pam": true
+     },
+     "t": 9,
+     "esperado": {
+      "conductas": [
+       "CND-03"
+      ],
+      "alertas": [
+       "MSG-16"
+      ],
+      "reglas": [
+       "R-RN-01",
+       "R-VI-07",
+       "R-VI-09"
+      ],
+      "visibles": [
+       "p10_bloque_1",
+       "contacto_padrino_p10"
+      ],
+      "derivadas": {
+       "dosis_norepi_ini_mcg_min": 3.5,
+       "dosis_norepi_max_mcg_min": 14
+      },
+      "sin": [
+       "CND-01",
+       "CND-02"
+      ],
+      "ocultos": [
+       "p10_bloque_2"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-10",
+     "accion": "marcar_norepinefrina",
+     "datos": {
+      "peso": null,
+      "norepinefrina": true
+     },
+     "t": 10,
+     "esperado": {
+      "bloqueado": true,
+      "alertas": [
+       "MSG-24"
+      ],
+      "reglas": [
+       "VAL-08"
+      ]
+     },
+     "nota": "Estadio III sin peso: no se puede dosificar la norepinefrina."
+    },
+    {
+     "pantalla": "P-10",
+     "accion": "marcar_norepinefrina",
+     "datos": {
+      "peso": 70
+     },
+     "t": 10,
+     "esperado": {
+      "bloqueado": false,
+      "siguiente": "P-10",
+      "sin": [
+       "SYS-02",
+       "MSG-24"
+      ]
+     },
+     "nota": "Con el peso registrado se marca sin problema (no navega: no dispara la regla por defecto)."
+    },
+    {
+     "pantalla": "P-10",
+     "accion": "continuar",
+     "t": 12,
+     "esperado": {
+      "siguiente": "P-12",
+      "reglas": [
+       "R-NAV-10"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "mostrar",
+     "datos": {
+      "control_hemorragia": false
+     },
+     "t": 14,
+     "esperado": {
+      "alertas": [
+       "SYS-05"
+      ],
+      "reglas": [
+       "R-CT-07",
+       "R-CT-13"
+      ],
+      "visibles": [
+       "traslado_remision"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "cerrar_atencion",
+     "t": 15,
+     "esperado": {
+      "bloqueado": true,
+      "siguiente": "P-12",
+      "alertas": [
+       "MSG-29"
+      ],
+      "reglas": [
+       "VAL-10"
+      ]
+     },
+     "nota": "Baja + Estadio III: falta el traslado o remisión."
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "cerrar_atencion",
+     "datos": {
+      "traslado_remision": true
+     },
+     "t": 16,
+     "esperado": {
+      "bloqueado": false,
+      "siguiente": "FIN-CIERRE",
+      "reglas": [
+       "R-CT-12"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E09",
+   "nombre": "No cumple la definición → resultado negativo y fin",
+   "descripcion": "200 mL con signos vitales normales: no cumple A ni B. P-05 variante B (MSG-09) y «Cerrar atención» lleva al fin con resultado «No cumple».",
+   "tipo": "camino_normal",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-04",
+    "HU-06"
+   ],
+   "reglas": [
+    "R-DX-03",
+    "R-DX-05",
+    "R-DX-06"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "baja"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 200,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 120,
+      "tad": 75,
+      "fc": 80,
+      "tono_uterino_anormal": false
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "variante": "B",
+      "estadio": null,
+      "alertas": [
+       "MSG-09"
+      ],
+      "reglas": [
+       "R-DX-03",
+       "R-DX-05",
+       "R-ME-01"
+      ],
+      "sin": [
+       "MSG-08",
+       "MSG-34",
+       "R-CR-00"
+      ],
+      "mediciones": 1,
+      "derivadas": {
+       "criterio_a": false,
+       "criterio_b": false
+      },
+      "sesion": {
+       "resultado_diagnostico": "no_cumple",
+       "hpp_confirmada": false
+      }
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "cerrar_atencion",
+     "t": 2,
+     "esperado": {
+      "siguiente": "FIN-NEG",
+      "reglas": [
+       "R-DX-06"
+      ],
+      "sesion": {
+       "resultado_cierre": "no_cumple",
+       "cerrada": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "E10",
+   "nombre": "No cumple → «Reevaluar» → cumple criterio A",
+   "descripcion": "Tras un primer resultado negativo, «Reevaluar» abre P-03 como medición nueva (campos limpios); con 650 mL se confirma la HPP por criterio A y se guarda como segunda medición.",
+   "tipo": "reevaluacion",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-06",
+    "HU-04"
+   ],
+   "reglas": [
+    "R-RE-00",
+    "R-ME-01",
+    "R-DX-02"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "baja"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 200,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 120,
+      "tad": 75,
+      "fc": 80,
+      "tono_uterino_anormal": false
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "variante": "B",
+      "mediciones": 1
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "reevaluar",
+     "t": 20,
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-RE-00"
+      ],
+      "sesion": {
+       "pantalla_retorno": "P-05"
+      }
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 650,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 112,
+      "tad": 72,
+      "fc": 92
+     },
+     "t": 21,
+     "esperado": {
+      "siguiente": "P-04"
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "t": 21,
+     "esperado": {
+      "siguiente": "P-05",
+      "variante": "A",
+      "mediciones": 2,
+      "estadio": 1,
+      "reglas": [
+       "R-DX-02",
+       "R-ES-01"
+      ],
+      "alertas": [
+       "MSG-08"
+      ],
+      "sin": [
+       "R-RE-01",
+       "R-RE-02",
+       "R-RE-03"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E11",
+   "nombre": "Criterio B por presión sistólica baja",
+   "descripcion": "350 mL (<500) pero TAS 95 (<100): se cumple el criterio B (≥300 mL + un signo) y se confirma la HPP.",
+   "tipo": "camino_normal",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-04",
+    "HU-07"
+   ],
+   "reglas": [
+    "R-DX-01",
+    "R-ES-01"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "mediana_alta"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 350,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 95,
+      "tad": 58,
+      "fc": 92
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "variante": "A",
+      "estadio": 1,
+      "alertas": [
+       "MSG-08"
+      ],
+      "reglas": [
+       "R-DX-01",
+       "R-ES-01"
+      ],
+      "sin": [
+       "R-DX-02"
+      ],
+      "derivadas": {
+       "criterio_b": true,
+       "criterio_a": false,
+       "criterio_confirmador": "B",
+       "estadio_volumen": null
+      },
+      "sesion": {
+       "criterio_confirmador": "B"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "E12",
+   "nombre": "Criterio B por tono uterino anormal (preselecciona la causa «Tono» en las 4T)",
+   "descripcion": "320 mL con signos vitales normales y tono uterino anormal: cumple B. En P-08 el motor preselecciona la causa «Tono» de las 4T.",
+   "tipo": "camino_normal",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-04",
+    "HU-15"
+   ],
+   "reglas": [
+    "R-DX-01",
+    "R-4T-01"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "baja"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 320,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 120,
+      "tad": 75,
+      "fc": 80,
+      "tono_uterino_anormal": true
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "variante": "A",
+      "estadio": 1,
+      "reglas": [
+       "R-DX-01"
+      ],
+      "sesion": {
+       "criterio_confirmador": "B"
+      }
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06"
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "esperado": {
+      "siguiente": "P-07"
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "t": 1,
+     "esperado": {
+      "siguiente": "P-08"
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "mostrar",
+     "t": 2,
+     "esperado": {
+      "preselecciones": [
+       "causa_4t"
+      ],
+      "reglas": [
+       "R-4T-01"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E13",
+   "nombre": "Datos faltantes, inválidos y fuera de rango (validación antes de evaluar)",
+   "descripcion": "El motor bloquea con mensajes (MSG-01, MSG-03, SYS-01, MSG-04, MSG-02, MSG-05) y no evalúa reglas de navegación mientras haya errores. Los valores fuera de rango piden confirmación y, confirmados, siguen.",
+   "tipo": "invalido",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-01",
+    "HU-02",
+    "HU-03"
+   ],
+   "reglas": [
+    "VAL-01",
+    "VAL-02",
+    "VAL-03",
+    "VAL-04",
+    "VAL-05",
+    "VAL-06",
+    "VAL-11"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {},
+     "esperado": {
+      "bloqueado": true,
+      "siguiente": "P-01",
+      "alertas": [
+       "MSG-01"
+      ],
+      "reglas": [
+       "VAL-01"
+      ],
+      "sin": [
+       "R-NIV-01",
+       "R-NIV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "baja"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "2027-01-01"
+     },
+     "esperado": {
+      "bloqueado": true,
+      "alertas": [
+       "MSG-03"
+      ],
+      "reglas": [
+       "VAL-03"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1990-02-30"
+     },
+     "esperado": {
+      "bloqueado": true,
+      "alertas": [
+       "SYS-01"
+      ],
+      "reglas": [
+       "VAL-11"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": null
+     },
+     "esperado": {
+      "bloqueado": true,
+      "alertas": [
+       "MSG-02"
+      ],
+      "reglas": [
+       "VAL-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1950-01-01"
+     },
+     "esperado": {
+      "bloqueado": true,
+      "alertas": [
+       "MSG-04"
+      ],
+      "reglas": [
+       "VAL-04"
+      ],
+      "siguiente": "P-02"
+     },
+     "nota": "Edad calculada 76 años (rango 10–55): advertencia que pide confirmar."
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "confirmar": true,
+     "esperado": {
+      "bloqueado": false,
+      "siguiente": "P-03",
+      "alertas": [
+       "MSG-04"
+      ]
+     },
+     "nota": "Confirmada la advertencia, el motor sigue."
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {},
+     "esperado": {
+      "bloqueado": true,
+      "alertas": [
+       "MSG-02"
+      ],
+      "reglas": [
+       "VAL-06"
+      ],
+      "siguiente": "P-03"
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 600,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 100,
+      "tad": 120,
+      "fc": 90
+     },
+     "esperado": {
+      "bloqueado": true,
+      "alertas": [
+       "MSG-05"
+      ],
+      "reglas": [
+       "VAL-05"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "tas": "alta",
+      "tad": 70
+     },
+     "esperado": {
+      "bloqueado": true,
+      "alertas": [
+       "SYS-01"
+      ],
+      "reglas": [
+       "VAL-11"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "tas": 300,
+      "tad": 70
+     },
+     "esperado": {
+      "bloqueado": true,
+      "alertas": [
+       "MSG-04"
+      ],
+      "reglas": [
+       "VAL-04"
+      ],
+      "siguiente": "P-03"
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "confirmar": true,
+     "esperado": {
+      "bloqueado": false,
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E14",
+   "nombre": "Reevaluación desde P-08 · el estadio calculado SUBE → nuevo manejo desde P-07",
+   "descripcion": "En P-08 (Estadio I) se pulsa «Reevaluar»; la nueva medición (1.100 mL) da Estadio II: el estadio sube, se archiva la lista de manejo anterior y se vuelve a P-07 con MSG-11.",
+   "tipo": "reevaluacion",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-06",
+    "HU-07"
+   ],
+   "reglas": [
+    "R-RE-00",
+    "R-RE-01",
+    "R-ES-02"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "mediana_alta"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 550,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 115,
+      "tad": 70,
+      "fc": 88
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "estadio": 1
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06"
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "esperado": {
+      "siguiente": "P-07"
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "t": 2,
+     "esperado": {
+      "siguiente": "P-08"
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "mostrar",
+     "datos": {
+      "via_aerea": true,
+      "oxitocina": true
+     },
+     "t": 4
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "reevaluar",
+     "t": 6,
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-RE-00"
+      ],
+      "sesion": {
+       "pantalla_retorno": "P-08"
+      }
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 1100,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 100,
+      "tad": 65,
+      "fc": 95
+     },
+     "t": 7,
+     "esperado": {
+      "siguiente": "P-04"
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "t": 7,
+     "esperado": {
+      "siguiente": "P-07",
+      "estadio": 2,
+      "archivoManejo": 1,
+      "mediciones": 2,
+      "reglas": [
+       "R-RE-01",
+       "R-ES-02"
+      ],
+      "alertas": [
+       "MSG-11"
+      ],
+      "sin": [
+       "R-DX-01",
+       "R-DX-02",
+       "R-RE-02",
+       "R-RE-03"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E15",
+   "nombre": "Reevaluación desde P-08 · el estadio calculado es MENOR → se mantiene el estadio (MSG-12)",
+   "descripcion": "Con la atención en Estadio II, una medición nueva da Estadio I: la HPP no se revierte ni el estadio baja; se informa con MSG-12 y se regresa a la pantalla de origen.",
+   "tipo": "reevaluacion",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-06",
+    "HU-07"
+   ],
+   "reglas": [
+    "R-RE-02",
+    "R-ES-02"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "mediana_alta"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 1100,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 105,
+      "tad": 65,
+      "fc": 95,
+      "tono_uterino_anormal": false
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "estadio": 2
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06"
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "esperado": {
+      "siguiente": "P-07"
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "t": 2,
+     "esperado": {
+      "siguiente": "P-08"
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "reevaluar",
+     "datos": {
+      "via_aerea": true
+     },
+     "t": 5,
+     "esperado": {
+      "siguiente": "P-03",
+      "sesion": {
+       "pantalla_retorno": "P-08"
+      }
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 600,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 110,
+      "tad": 70,
+      "fc": 90
+     },
+     "t": 6,
+     "esperado": {
+      "siguiente": "P-04"
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "t": 6,
+     "esperado": {
+      "siguiente": "P-08",
+      "estadio": 2,
+      "alertas": [
+       "MSG-12"
+      ],
+      "reglas": [
+       "R-RE-02"
+      ],
+      "archivoManejo": 0,
+      "mediciones": 2,
+      "sin": [
+       "R-RE-01",
+       "R-RE-03",
+       "R-ES-01"
+      ],
+      "sesion": {
+       "hpp_confirmada": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "E16",
+   "nombre": "Cronómetro de la atención: avisos de los minutos 5, 10, 15, 20 y 30 y recordatorio del ácido tranexámico",
+   "descripcion": "El reloj arranca al confirmar la HPP. Cada hito se avisa una sola vez (MSG-14). Con ácido tranexámico registrado a los 2 min, MSG-17 aparece a los 30 min de esa marca.",
+   "tipo": "alerta",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-12",
+    "HU-14"
+   ],
+   "reglas": [
+    "R-CR-00",
+    "R-CR-05",
+    "R-CR-10",
+    "R-CR-15",
+    "R-CR-20",
+    "R-CR-30",
+    "R-TX-02"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "baja"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 600,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 110,
+      "tad": 70,
+      "fc": 90,
+      "tono_uterino_anormal": false
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "estadio": 1,
+      "sin": [
+       "MSG-14"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "t": 1,
+     "esperado": {
+      "siguiente": "P-06",
+      "sin": [
+       "MSG-14"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "t": 2,
+     "esperado": {
+      "siguiente": "P-07",
+      "sin": [
+       "MSG-14"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "t": 3,
+     "esperado": {
+      "siguiente": "P-08",
+      "sin": [
+       "MSG-14"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "mostrar",
+     "datos": {
+      "acido_tranexamico": true
+     },
+     "t": 4,
+     "esperado": {
+      "sin": [
+       "MSG-14",
+       "MSG-17"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "mostrar",
+     "t": 6,
+     "esperado": {
+      "alertas": [
+       "MSG-14"
+      ],
+      "reglas": [
+       "R-CR-05"
+      ],
+      "sin": [
+       "R-CR-10"
+      ],
+      "derivadas": {
+       "minutos_desde_confirmacion": 6
+      }
+     },
+     "nota": "Minuto 5 (diagnóstico)."
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "mostrar",
+     "t": 7,
+     "esperado": {
+      "sin": [
+       "R-CR-05",
+       "MSG-14"
+      ]
+     },
+     "nota": "El hito 5 no se repite."
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "mostrar",
+     "t": 11,
+     "esperado": {
+      "alertas": [
+       "MSG-14"
+      ],
+      "reglas": [
+       "R-CR-10"
+      ]
+     },
+     "nota": "Minuto 10 (manejo con medicamentos)."
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "mostrar",
+     "t": 16,
+     "esperado": {
+      "alertas": [
+       "MSG-14"
+      ],
+      "reglas": [
+       "R-CR-15"
+      ]
+     },
+     "nota": "Minuto 15 (traje antichoque no neumático)."
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "mostrar",
+     "t": 21,
+     "esperado": {
+      "alertas": [
+       "MSG-14"
+      ],
+      "reglas": [
+       "R-CR-20"
+      ]
+     },
+     "nota": "Minuto 20 (balón)."
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "mostrar",
+     "t": 31,
+     "esperado": {
+      "alertas": [
+       "MSG-14"
+      ],
+      "reglas": [
+       "R-CR-30"
+      ],
+      "sin": [
+       "MSG-17"
+      ]
+     },
+     "nota": "Minuto 30 (decisión de cirugía)."
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "mostrar",
+     "t": 34,
+     "esperado": {
+      "alertas": [
+       "MSG-17"
+      ],
+      "reglas": [
+       "R-TX-02"
+      ]
+     },
+     "nota": "30 min después del ácido tranexámico (marca t=4)."
+    }
+   ]
+  },
+  {
+   "id": "E17",
+   "nombre": "Hemorragia masiva en baja complejidad (solo la marca) y remisión por Estadio III",
+   "descripcion": "2.100 mL (>2.000) = masiva y Estadio III. En baja el aviso es MSG-13 (variante baja); el protocolo de transfusión masiva (CND-02) solo se indica en mediana/alta.",
+   "tipo": "alerta",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-10",
+    "HU-11"
+   ],
+   "reglas": [
+    "R-MA-01",
+    "R-MA-03",
+    "R-RM-01"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "baja"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 2100,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 100,
+      "tad": 60,
+      "fc": 105
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "estadio": 3,
+      "masiva": true,
+      "alertas": [
+       "MSG-13/baja",
+       "MSG-08",
+       "MSG-34"
+      ],
+      "reglas": [
+       "R-MA-01",
+       "R-MA-03"
+      ],
+      "sin": [
+       "MSG-13/mediana_alta"
+      ],
+      "derivadas": {
+       "hemorragia_masiva_calc": true
+      }
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06",
+      "alertas": [
+       "MSG-13/baja",
+       "MSG-11"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "esperado": {
+      "siguiente": "P-07",
+      "remisiones": [
+       "MSG-15"
+      ],
+      "alertas": [
+       "MSG-13/baja"
+      ],
+      "reglas": [
+       "R-RM-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "t": 1,
+     "esperado": {
+      "siguiente": "P-08"
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "continuar",
+     "t": 5,
+     "esperado": {
+      "siguiente": "P-09"
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "siguiente_paso",
+     "t": 6,
+     "esperado": {
+      "siguiente": "P-10",
+      "alertas": [
+       "MSG-13/baja"
+      ],
+      "conductas": [],
+      "sin": [
+       "CND-02",
+       "CND-01"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E18",
+   "nombre": "Baja complejidad · Estadio II · contacto con el Hospital Padrino y segunda línea sin prueba",
+   "descripcion": "1.100 mL (Estadio II). En baja II se habilita el contacto con el Hospital Padrino (MSG-16); sin control se abre P-09 (TANN/balón) y se pasa a P-12 sin prueba de taponamiento.",
+   "tipo": "remision",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-13",
+    "HU-16",
+    "HU-18"
+   ],
+   "reglas": [
+    "R-PD-02",
+    "R-VI-01",
+    "R-PD-03",
+    "R-NAV-06",
+    "R-TP-05",
+    "R-CT-02",
+    "R-CT-04"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "baja"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 1100,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 105,
+      "tad": 65,
+      "fc": 95,
+      "tono_uterino_anormal": false
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "estadio": 2,
+      "reglas": [
+       "R-ES-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06"
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "esperado": {
+      "siguiente": "P-07",
+      "alertas": [
+       "MSG-16"
+      ],
+      "sin": [
+       "MSG-15"
+      ],
+      "visibles": [
+       "contacto_padrino_estadio"
+      ],
+      "reglas": [
+       "R-PD-02",
+       "R-VI-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "contactar_padrino",
+     "datos": {
+      "contacto_padrino_p07": true
+     },
+     "t": 1,
+     "esperado": {
+      "bloqueado": false,
+      "siguiente": "P-07",
+      "eventos": [
+       "contactar_hospital_padrino"
+      ],
+      "reglas": [
+       "R-PD-03"
+      ],
+      "sin": [
+       "SYS-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "t": 2,
+     "esperado": {
+      "siguiente": "P-08"
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "no_hay_control",
+     "datos": {
+      "via_aerea": true
+     },
+     "t": 7,
+     "esperado": {
+      "siguiente": "P-09",
+      "reglas": [
+       "R-NAV-06"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "mostrar",
+     "datos": {
+      "tann": true
+     },
+     "t": 8,
+     "esperado": {
+      "visibles": [
+       "tann_aorta",
+       "balon_hemostatico"
+      ],
+      "ocultos": [
+       "prueba_taponamiento"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "siguiente_paso",
+     "t": 9,
+     "esperado": {
+      "siguiente": "P-12",
+      "reglas": [
+       "R-TP-05"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "mostrar",
+     "datos": {
+      "control_hemorragia": false
+     },
+     "t": 10,
+     "esperado": {
+      "alertas": [
+       "MSG-30/continuar_III"
+      ],
+      "reglas": [
+       "R-CT-04"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "mostrar",
+     "datos": {
+      "control_hemorragia": true
+     },
+     "t": 14,
+     "esperado": {
+      "remisiones": [
+       "MSG-30/remitir"
+      ],
+      "reglas": [
+       "R-CT-02"
+      ],
+      "sin": [
+       "MSG-30/continuar_III"
+      ]
+     },
+     "nota": "Se logró el control: el flujograma remite a un centro de mayor complejidad."
+    },
+    {
+     "pantalla": "P-12",
+     "accion": "cerrar_atencion",
+     "t": 15,
+     "esperado": {
+      "siguiente": "FIN-CIERRE",
+      "reglas": [
+       "R-CT-12"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E19",
+   "nombre": "Regla por defecto: ninguna regla de navegación cumple (y acción desconocida)",
+   "descripcion": "En mediana/alta II sin balón ni prueba el flujograma no define rama (N-18): el motor no falla en silencio, dispara la regla por defecto R-DEF-01 (SYS-02) y se queda en P-09. Una acción inexistente dispara R-DEF-02 (SYS-03).",
+   "tipo": "regla_defecto",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-17"
+   ],
+   "reglas": [
+    "R-DEF-01",
+    "R-DEF-02"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "mediana_alta"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 1100,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 105,
+      "tad": 65,
+      "fc": 95,
+      "tono_uterino_anormal": false
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "estadio": 2
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06"
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "esperado": {
+      "siguiente": "P-07"
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "t": 2,
+     "esperado": {
+      "siguiente": "P-08"
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "no_hay_control",
+     "t": 5,
+     "esperado": {
+      "siguiente": "P-09"
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "siguiente_paso",
+     "t": 6,
+     "esperado": {
+      "bloqueado": false,
+      "siguiente": "P-09",
+      "alertas": [
+       "SYS-02"
+      ],
+      "reglas": [
+       "R-DEF-01"
+      ],
+      "sin": [
+       "R-TP-01",
+       "R-TP-03"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "accion_que_no_existe",
+     "t": 7,
+     "esperado": {
+      "bloqueado": true,
+      "siguiente": "P-09",
+      "alertas": [
+       "SYS-03"
+      ],
+      "reglas": [
+       "R-DEF-02"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E20",
+   "nombre": "Dato faltante para decidir una rama: tono uterino sin registrar en P-11",
+   "descripcion": "En Estadio III de mediana/alta sin el dato «Tono uterino anormal» el motor NO decide entre conservar o no el útero: avisa que falta el dato (SYS-04).",
+   "tipo": "datos_faltantes",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-22"
+   ],
+   "reglas": [
+    "R-QX-03"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "mediana_alta"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 1600,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 90,
+      "tad": 55,
+      "fc": 105
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "estadio": 3
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06",
+      "alertas": [
+       "MSG-11"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-06",
+     "accion": "iniciar_manejo",
+     "esperado": {
+      "siguiente": "P-07"
+     }
+    },
+    {
+     "pantalla": "P-07",
+     "accion": "iniciar_abcde",
+     "t": 2,
+     "esperado": {
+      "siguiente": "P-08"
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "mostrar",
+     "datos": {
+      "via_aerea": true,
+      "oxitocina": true
+     },
+     "t": 5,
+     "esperado": {
+      "ocultos": [
+       "masaje_uterino"
+      ],
+      "reglas": [
+       "R-VI-03"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-08",
+     "accion": "continuar",
+     "t": 6,
+     "esperado": {
+      "siguiente": "P-09",
+      "reglas": [
+       "R-NAV-08"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "mostrar",
+     "datos": {
+      "balon_hemostatico": true,
+      "volumen_prueba_taponamiento": 320
+     },
+     "t": 18,
+     "esperado": {
+      "alertas": [
+       "MSG-22/estadio_III"
+      ],
+      "reglas": [
+       "R-TP-08"
+      ],
+      "visibles": [
+       "prueba_taponamiento"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-09",
+     "accion": "siguiente_paso",
+     "t": 18,
+     "esperado": {
+      "siguiente": "P-10",
+      "simultaneas": [
+       "P-11"
+      ],
+      "reglas": [
+       "R-TP-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-10",
+     "accion": "continuar",
+     "t": 20,
+     "esperado": {
+      "siguiente": "P-11"
+     }
+    },
+    {
+     "pantalla": "P-11",
+     "accion": "mostrar",
+     "t": 22,
+     "esperado": {
+      "alertas": [
+       "SYS-04"
+      ],
+      "reglas": [
+       "R-QX-03"
+      ],
+      "sin": [
+       "MSG-25/conserva",
+       "MSG-25/definitivo"
+      ],
+      "derivadas": {
+       "conserva_utero": null
+      }
+     }
+    },
+    {
+     "pantalla": "P-11",
+     "accion": "reevaluar",
+     "t": 23,
+     "esperado": {
+      "siguiente": "P-03",
+      "sesion": {
+       "pantalla_retorno": "P-11"
+      }
+     },
+     "nota": "El tono uterino es un dato de la medición: se corrige con una reevaluación (medición nueva)."
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 1600,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 90,
+      "tad": 55,
+      "fc": 105,
+      "tono_uterino_anormal": false
+     },
+     "t": 24,
+     "esperado": {
+      "siguiente": "P-04"
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "t": 24,
+     "esperado": {
+      "siguiente": "P-11",
+      "reglas": [
+       "R-RE-03"
+      ],
+      "alertas": [
+       "MSG-25/conserva"
+      ],
+      "sin": [
+       "SYS-04",
+       "R-ES-03"
+      ],
+      "mediciones": 2,
+      "derivadas": {
+       "conserva_utero": true
+      }
+     },
+     "nota": "Con el dato registrado, el motor decide."
+    }
+   ]
+  },
+  {
+   "id": "E21",
+   "nombre": "Regresión HU-05 (retirada): sin alertas por inestabilidad hemodinámica",
+   "descripcion": "HU-05 está retirada. Con signos de inestabilidad (TAS 80, FC 130, IC 1,63) el motor solo emite los mensajes del flujograma; no existe una alerta adicional de inestabilidad.",
+   "tipo": "otro",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-05",
+    "HU-04"
+   ],
+   "reglas": [
+    "R-DX-01"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "mediana_alta"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 400,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 80,
+      "tad": 50,
+      "fc": 130
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "estadio": 3,
+      "alertasExactas": [
+       "MSG-08",
+       "MSG-34"
+      ],
+      "reglas": [
+       "R-DX-01",
+       "R-ES-03"
+      ],
+      "derivadas": {
+       "ic": 1.63
+      }
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "ver_severidad",
+     "esperado": {
+      "siguiente": "P-06",
+      "alertasExactas": [
+       "MSG-11"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E22",
+   "nombre": "Parámetros versionados: cambiar un umbral sin tocar código (HU-24)",
+   "descripcion": "Con el umbral del criterio A en 700 mL (parámetro «vol_criterio_a»), una medición de 600 mL ya no cumple y el resultado es «No cumple». Con el valor vigente (500 mL) sí cumple.",
+   "tipo": "otro",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-24",
+    "HU-04"
+   ],
+   "reglas": [
+    "R-PA-01",
+    "R-DX-02",
+    "R-DX-03"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "baja"
+     },
+     "esperado": {
+      "siguiente": "P-02"
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03"
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 600,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 110,
+      "tad": 70,
+      "fc": 90,
+      "tono_uterino_anormal": false
+     },
+     "esperado": {
+      "siguiente": "P-04"
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "parametros": {
+      "vol_criterio_a": 700
+     },
+     "esperado": {
+      "siguiente": "P-05",
+      "variante": "B",
+      "reglas": [
+       "R-DX-03",
+       "R-PA-01"
+      ],
+      "sin": [
+       "R-DX-02"
+      ],
+      "derivadas": {
+       "criterio_a": false
+      }
+     },
+     "nota": "Umbral A = 700 mL (anulado para esta evaluación)."
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "reevaluar",
+     "t": 1,
+     "esperado": {
+      "siguiente": "P-03"
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 600,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 110,
+      "tad": 70,
+      "fc": 90,
+      "tono_uterino_anormal": false
+     },
+     "t": 1,
+     "esperado": {
+      "siguiente": "P-04"
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "t": 1,
+     "esperado": {
+      "siguiente": "P-05",
+      "variante": "A",
+      "reglas": [
+       "R-DX-02"
+      ],
+      "derivadas": {
+       "criterio_a": true
+      }
+     },
+     "nota": "Umbral vigente (500 mL)."
+    }
+   ]
+  },
+  {
+   "id": "E23",
+   "nombre": "Resaltes en P-05 (Hb ≤10, IC >1,4) e historial de mediciones (P-13)",
+   "descripcion": "Con Hb 9,5 g/dL e IC 1,53 la lista de probabilidad de muerte resalta «Hemoglobina ≤ 10» e «IC > 1,4» (HU-09). «Historial» abre P-13 y «Volver» regresa a la pantalla de origen.",
+   "tipo": "otro",
+   "inicio": "2026-12-03T15:00:00-05:00",
+   "hu": [
+    "HU-09",
+    "HU-06"
+   ],
+   "reglas": [
+    "R-PM-01",
+    "R-PM-02",
+    "R-NAV-12",
+    "R-NAV-13"
+   ],
+   "pasos": [
+    {
+     "pantalla": "P-01",
+     "accion": "iniciar_atencion",
+     "datos": {
+      "nivel_complejidad": "mediana_alta"
+     },
+     "esperado": {
+      "siguiente": "P-02",
+      "bloqueado": false,
+      "reglas": [
+       "R-NIV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-02",
+     "accion": "continuar",
+     "datos": {
+      "fecha_nacimiento": "1994-03-22",
+      "peso": 70
+     },
+     "esperado": {
+      "siguiente": "P-03",
+      "reglas": [
+       "R-NAV-01"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-03",
+     "accion": "revisar_confirmar",
+     "datos": {
+      "volumen_sangrado": 900,
+      "tiempo_sangrado": "menos_2h",
+      "tas": 98,
+      "tad": 60,
+      "fc": 150,
+      "hb_menor_10": "menor_10",
+      "hb_valor": 9.5
+     },
+     "esperado": {
+      "siguiente": "P-04",
+      "reglas": [
+       "R-NAV-02"
+      ]
+     }
+    },
+    {
+     "pantalla": "P-04",
+     "accion": "confirmar",
+     "esperado": {
+      "siguiente": "P-05",
+      "estadio": 3,
+      "visibles": [
+       "resaltar_hb",
+       "resaltar_ic_pm"
+      ],
+      "reglas": [
+       "R-PM-01",
+       "R-PM-02"
+      ],
+      "derivadas": {
+       "ic": 1.53,
+       "hb_resaltar": true,
+       "ic_pm_resaltar": true
+      }
+     }
+    },
+    {
+     "pantalla": "P-05",
+     "accion": "historial",
+     "t": 1,
+     "esperado": {
+      "siguiente": "P-13",
+      "reglas": [
+       "R-NAV-12"
+      ],
+      "sesion": {
+       "pantalla_retorno": "P-05"
+      }
+     }
+    },
+    {
+     "pantalla": "P-13",
+     "accion": "volver",
+     "t": 1,
+     "esperado": {
+      "siguiente": "P-05",
+      "reglas": [
+       "R-NAV-13"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

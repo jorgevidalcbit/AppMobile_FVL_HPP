@@ -3,7 +3,7 @@
  * double, a recording transport and a sample entity handler.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import type { SecureStorage } from '../../src/core/storage/secure-storage';
@@ -18,6 +18,7 @@ import {
   createOfflineServices,
   type OfflineServices,
 } from '../../src/features/offline/infrastructure/offline-services';
+import type { SyncHandlerFactory } from '../../src/features/offline/infrastructure/entity-sync-handlers';
 import { createFakeSecureStorage } from './fakes';
 import { createSqliteDouble, type SqliteDouble } from './sqlite-double';
 
@@ -48,7 +49,7 @@ export const createTestOffline = (
   options: {
     readonly double?: SqliteDouble;
     readonly storage?: SecureStorage;
-    readonly handlers?: readonly EntitySyncHandler[];
+    readonly handlers?: readonly EntitySyncHandler[] | SyncHandlerFactory;
     readonly now?: () => number;
   } = {},
 ): TestOffline => {
@@ -74,13 +75,16 @@ export const noteHandler: EntitySyncHandler = {
   }),
 };
 
+// Respuesta 200 con una versión válida (8 bytes en base64).
+export const SENT_OK: SendOutcome = { kind: 'sent', status: 200, version: 'AAAAAAAAAAE=' };
+
 export type RecordedSend = {
   readonly request: OutboxRequest;
   readonly idempotencyKey: string;
 };
 
 export const createRecordingTransport = (
-  respond: (call: RecordedSend, index: number) => SendOutcome = () => ({ kind: 'sent', body: {} }),
+  respond: (call: RecordedSend, index: number) => SendOutcome = () => SENT_OK,
 ): { readonly transport: OutboxTransport; readonly calls: RecordedSend[] } => {
   const calls: RecordedSend[] = [];
   return {

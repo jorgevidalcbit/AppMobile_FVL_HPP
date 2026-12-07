@@ -1,0 +1,206 @@
+# HU-06 y E-09 · CA-06.2, CA-06.3, CA-06.10, CA-E09.1, CA-E09.3, CA-E09.4
+# Reevaluación desde P-06 con la cabecera fija y el historial P-13. Primera evaluación: 600 mL con
+# 100/60 y FC 110 (IC 1,10): estadio II. Reevaluación 1 (600 mL, 100/60, FC 80, IC 0,80): calcula
+# estadio I; la atención se mantiene en II, la app vuelve a P-06 y dice MSG-12 bajo la cabecera.
+# Historial: dos filas, la más reciente primero, con el resultado y el estadio de cada medición.
+# Reevaluación 2 (600 mL, 100/60, FC 150, IC 1,50): calcula estadio III, sube y abre el manejo
+# (provisional hasta HU-11) con MSG-11. Maestro compara el texto completo del elemento como
+# expresión regular: por eso los signos «.», «(» y «)» van escapados.
+appId: co.fvl.hpp
+---
+- runFlow: subflows/entrar-con-pin.yaml
+- tapOn:
+    id: 'start-attention-button'
+- tapOn:
+    id: 'level-low'
+- tapOn:
+    id: 'new-attention-submit'
+- runFlow: subflows/capturar-datos-paciente.yaml
+# ── Primera evaluación: estadio II ────────────────────────────────────────────────────────────────
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '600'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '100'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '60'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '110'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'diagnosis-screen'
+    timeout: 10000
+- tapOn:
+    id: 'diagnosis-view-severity'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'severity-stage'
+    text: 'Estadio II'
+# Con la hemorragia confirmada, la cabecera ofrece «Reevaluar», «Historial» y «Contactar Hospital Padrino» (HU-13).
+- assertVisible:
+    id: 'header-action-reevaluate'
+- assertVisible:
+    id: 'header-action-history'
+- assertVisible:
+    id: 'header-action-contact-padrino'
+# ── Reevaluación 1: calcula estadio I, la atención se mantiene en II (CA-06.3, CA-06.10) ──────────
+- tapOn:
+    id: 'header-action-reevaluate'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '600'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '100'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '60'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '80'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'attention-notice-text'
+    text: 'La nueva medición corresponde a Estadio I; la atención se mantiene en Estadio II\.'
+- assertVisible:
+    id: 'severity-stage'
+    text: 'Estadio II'
+- assertVisible:
+    id: 'header-stage'
+    text: 'Estadio II'
+- tapOn:
+    id: 'attention-notice-close'
+- assertNotVisible:
+    id: 'attention-notice'
+# ── Historial P-13: la medición más reciente primero (CA-E09.1, CA-E09.3, CA-E09.4) ───────────────
+- tapOn:
+    id: 'header-action-history'
+- extendedWaitUntil:
+    visible:
+      id: 'history-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'history-row-2'
+- assertVisible:
+    id: 'history-row-1'
+- assertVisible:
+    id: 'history-cell-1-result'
+    text: 'Cumple'
+- assertVisible:
+    id: 'history-cell-1-stage'
+    text: 'Estadio II'
+- assertVisible:
+    id: 'history-cell-2-shockIndex'
+    text: '0,80'
+- assertVisible:
+    id: 'history-cell-2-stage'
+    text: 'Estadio I'
+- tapOn:
+    id: 'history-back'
+- extendedWaitUntil:
+    visible:
+      id: 'severity-screen'
+    timeout: 10000
+# ── Reevaluación 2: sube a estadio III y abre el manejo (CA-06.2) ──────────────────────────────────
+- tapOn:
+    id: 'header-action-reevaluate'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-bleeding-ml'
+- inputText: '600'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- tapOn:
+    id: 'evaluation-bleeding-time-LESS_THAN_2H'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-systolic'
+- tapOn:
+    id: 'evaluation-systolic'
+- inputText: '100'
+- tapOn:
+    id: 'evaluation-diastolic'
+- inputText: '60'
+- tapOn:
+    id: 'evaluation-heart-rate'
+- inputText: '150'
+- scrollUntilVisible:
+    element:
+      id: 'evaluation-review'
+- tapOn:
+    id: 'evaluation-review'
+- extendedWaitUntil:
+    visible:
+      id: 'evaluation-summary-screen'
+    timeout: 10000
+- tapOn:
+    id: 'evaluation-summary-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'management-screen'
+    timeout: 10000
+- assertVisible:
+    id: 'attention-notice-text'
+    text: 'Estadio III\. Inicie manejo inmediato\.'
+- assertVisible:
+    id: 'header-stage'
+    text: 'Estadio III'
