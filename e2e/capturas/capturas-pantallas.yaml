@@ -126,32 +126,11 @@ appId: co.fvl.hpp
     id: 'severity-start-management'
 - extendedWaitUntil:
     visible:
-      id: 'management-screen'
+      id: 'management-pending-screen'
     timeout: 10000
-- takeScreenshot: 13-p07-manejo-inmediato
-# La línea de tiempo del cronómetro y los ajustes de los avisos (HU-12).
-- scrollUntilVisible:
-    element:
-      id: 'milestone-timeline'
-- takeScreenshot: 14-p07-linea-de-tiempo
-- scrollUntilVisible:
-    element:
-      id: 'timeline-settings'
+- takeScreenshot: 13-manejo-provisional
 - tapOn:
-    id: 'timeline-settings'
-- extendedWaitUntil:
-    visible:
-      id: 'alert-settings-screen'
-    timeout: 10000
-- takeScreenshot: 15-avisos-del-cronometro
-- tapOn:
-    id: 'alert-settings-back'
-- extendedWaitUntil:
-    visible:
-      id: 'management-screen'
-    timeout: 10000
-- tapOn:
-    id: 'management-back'
+    id: 'management-pending-back'
 - extendedWaitUntil:
     visible:
       id: 'severity-screen'
@@ -168,4 +147,4 @@ appId: co.fvl.hpp
     visible:
       id: 'attention-summary-screen'
     timeout: 10000
-- takeScreenshot: 16-resumen-atencion
+- takeScreenshot: 14-resumen-atencion

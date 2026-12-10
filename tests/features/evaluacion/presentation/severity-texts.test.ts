@@ -51,9 +51,12 @@ describe('the own texts of P-06', () => {
     expect(SEVERITY_TEXTS.readError).toBe('No se pudo leer el estadio. Intente de nuevo.');
   });
 
-  it('names the way back to the result and no longer holds a provisional management text', () => {
+  it('names the way back to the result and holds the provisional management text (until HU-11)', () => {
     expect(SEVERITY_TEXTS.backToResult).toBe('Volver al resultado');
-    expect('managementPending' in SEVERITY_TEXTS).toBe(false);
+    expect(SEVERITY_TEXTS.managementPending).toBe(
+      'El manejo del estadio llega con la historia HU-11.',
+    );
+    expect(SEVERITY_TEXTS.managementPendingBack).toBe('Volver');
   });
 
   it('names no patient and no data of one', () => {

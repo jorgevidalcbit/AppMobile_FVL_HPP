@@ -39,8 +39,10 @@ const signCount = (draft: CompleteDraft): number =>
     draft.abnormalUterineTone === true,
   ].filter(Boolean).length;
 
+// El criterio A exige 500 mL o más en menos de 2 horas (criterio_a_exige_menos_2h = true en las reglas).
 const confirms = (draft: CompleteDraft): boolean =>
-  draft.bleedingMl >= 500 || (draft.bleedingMl >= 300 && signCount(draft) > 0);
+  (draft.bleedingMl >= 500 && draft.bleedingTime === 'LESS_THAN_2H') ||
+  (draft.bleedingMl >= 300 && signCount(draft) > 0);
 
 const stageByIc = (draft: CompleteDraft): 1 | 2 | 3 => {
   if (200 * draft.heartRate < 199 * draft.systolic) {

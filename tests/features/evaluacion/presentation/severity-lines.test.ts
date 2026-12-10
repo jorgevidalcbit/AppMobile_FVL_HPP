@@ -12,13 +12,10 @@ import {
   byIcTextOf,
   byVolumeTextOf,
   findingLinesOf,
-  massiveLabelOf,
   noticeTextOf,
   stageTitleOf,
 } from '../../../../src/features/evaluacion/presentation/severity/severity-lines';
 import {
-  massiveMark,
-  NO_MASSIVE,
   stageOneSeverity,
   stageThreeSeverity,
   stageTwoSeverity,
@@ -107,17 +104,5 @@ describe('actionsOf (D7-09)', () => {
   it('offers nothing without a stage, or on a closed attention', () => {
     expect(actionsOf(null, true)).toEqual({ startManagement: false });
     expect(actionsOf(stageTwoSeverity(), false)).toEqual({ startManagement: false });
-  });
-});
-
-describe('massiveLabelOf (HU-10, CA-10.11)', () => {
-  it('reads the title and the notice MSG-13 of the engine', () => {
-    expect(massiveLabelOf(massiveMark('mediana_alta'))).toBe(
-      'Hemorragia masiva. Hemorragia masiva (sangrado >2.000 mL o IC >1,7). Utilice el protocolo de transfusión masiva de su institución.',
-    );
-  });
-
-  it('reads only the title when the engine gave no notice', () => {
-    expect(massiveLabelOf({ ...NO_MASSIVE, marked: true })).toBe('Hemorragia masiva');
   });
 });

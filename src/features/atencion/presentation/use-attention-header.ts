@@ -5,12 +5,10 @@
  * that the rules give for the saved measurements, and the header shows it (D7-13). «Loading» is
  * not stored: it is what the hook says while the last answer was not read for the current key, so
  * no effect sets state synchronously. Since HU-06 a confirmed HPP (read by the rules) turns on the
- * actions «Reevaluar» and «Historial» (D6-09), and since HU-10 the mark of massive hemorrhage that the
- * rules give shows the banner of the header (D10-04). Since HU-12 the stopwatch starts at the
- * confirmation instant of the rules and the next milestone comes from the milestones of the rules.
+ * actions «Reevaluar» and «Historial» (D6-09).
  *
  * @author Jorge Vidal Orozco
- * @version 1.4.0
+ * @version 1.2.0
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -90,9 +88,6 @@ export const useAttentionHeader = ({
             now,
             derivedStage: facts.stage,
             derivedConfirmed: facts.confirmed,
-            derivedConfirmedAt: facts.confirmedAt,
-            milestones: facts.milestones,
-            derivedMassive: facts.massive,
             actions: AVAILABLE_HEADER_ACTIONS,
           })
         : null,

@@ -208,23 +208,3 @@ describe('readSeverity · collapse or coagulopathy has no effect (CA-07.10, V-04
     },
   );
 });
-
-describe('readSeverity · the mark of massive hemorrhage (HU-10, CA-10.6, CA-10.7)', () => {
-  it('carries the mark and the notice MSG-13 of the engine with 2,100 mL (the fixtures are low complexity)', () => {
-    expect(severityOf([{ bleedingMl: 2100 }])?.massive).toMatchObject({
-      marked: true,
-      notice: { variant: 'baja' },
-    });
-  });
-
-  it('carries no mark with 700 mL', () => {
-    expect(severityOf([{ bleedingMl: 700 }])?.massive).toMatchObject({
-      marked: false,
-      notice: null,
-    });
-  });
-
-  it('keeps the mark with a later measurement that is milder (CA-10.4)', () => {
-    expect(severityOf([{ bleedingMl: 2100 }, { bleedingMl: 600 }])?.massive.marked).toBe(true);
-  });
-});

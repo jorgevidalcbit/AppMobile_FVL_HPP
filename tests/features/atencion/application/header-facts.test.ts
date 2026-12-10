@@ -4,7 +4,7 @@
  * Since HU-07 it also reads the stage that the rules give with the saved measurements.
  *
  * @author Jorge Vidal Orozco
- * @version 1.2.0
+ * @version 1.0.0
  */
 
 import type { MotorState } from '../../../../src/core/motor';
@@ -400,130 +400,5 @@ describe('loadHeaderFacts · confirmation derived by the rules (HU-06)', () => {
       throw new Error('reglas ilegibles');
     };
     expect(await confirmedOf(s, broken)).toBe(false);
-  });
-});
-
-describe('loadHeaderFacts · massive hemorrhage derived by the rules (HU-10)', () => {
-  const READY = (): MotorState => ({ status: 'ready', motor: PORT });
-  const base = { systolic: 100, diastolic: 60, heartRate: 110 };
-  const MASSIVE = completeDraft({ ...base, bleedingMl: 2100 });
-  const MILD = completeDraft({ ...base, bleedingMl: 700 });
-
-  const seeded = async () => {
-    const s = setupAttentionStore();
-    await s.save(recordsFor({ n: 1 }));
-    return s;
-  };
-
-  const massiveOf = async (s: Store, motor: () => MotorState = READY) =>
-    (await load(s, motor)(recordsFor({ n: 1 }).attention.attentionId))?.massive;
-
-  it('is false with no measurements, and does not ask for the engine', async () => {
-    const s = await seeded();
-    const calls = { total: 0 };
-    const massive = await massiveOf(s, () => {
-      calls.total += 1;
-      return READY();
-    });
-    expect(massive).toBe(false);
-    expect(calls.total).toBe(0);
-  });
-
-  it('is true once a saved measurement is over 2,000 mL', async () => {
-    const s = await seeded();
-    await addMeasurement(s, 1, 1, 2_000_000, MASSIVE);
-    expect(await massiveOf(s)).toBe(true);
-  });
-
-  it('is false with a measurement that does not reach the criteria', async () => {
-    const s = await seeded();
-    await addMeasurement(s, 1, 1, 2_000_000, MILD);
-    expect(await massiveOf(s)).toBe(false);
-  });
-
-  it('stays true when a later measurement is milder (R-MA-01, CA-10.4)', async () => {
-    const s = await seeded();
-    await addMeasurement(s, 1, 1, 2_000_000, MASSIVE);
-    await addMeasurement(s, 1, 2, 3_000_000, MILD);
-    expect(await massiveOf(s)).toBe(true);
-  });
-
-  it('is false without valid rules, and the header still opens (CA-E08.7)', async () => {
-    const s = await seeded();
-    await addMeasurement(s, 1, 1, 2_000_000, MASSIVE);
-    expect(await massiveOf(s, () => NO_RULES)).toBe(false);
-  });
-});
-
-describe('loadHeaderFacts · stopwatch and milestones (HU-12, N-06)', () => {
-  const READY = (): MotorState => ({ status: 'ready', motor: PORT });
-  // 600 mL: confirma por el criterio A (la medición por omisión de las pruebas).
-  const MET = completeDraft();
-  const CALM_DRAFT = completeDraft({
-    bleedingMl: 100,
-    systolic: 120,
-    diastolic: 80,
-    heartRate: 70,
-  });
-
-  const seeded = async () => {
-    const s = setupAttentionStore();
-    await s.save(recordsFor({ n: 1 }));
-    return s;
-  };
-  const factsOf = async (s: Store, motor: () => MotorState = READY) =>
-    load(s, motor)(recordsFor({ n: 1 }).attention.attentionId);
-
-  it('has no confirmation instant and no milestones with no measurements', async () => {
-    const facts = await factsOf(await seeded());
-    expect(facts).toMatchObject({ confirmedAt: null, milestones: [] });
-  });
-
-  it('starts the stopwatch at the measurement that confirmed the HPP', async () => {
-    const s = await seeded();
-    await addMeasurement(s, 1, 1, 2_000_000, MET);
-    expect((await factsOf(s))?.confirmedAt).toBe(2_000_000);
-  });
-
-  it('keeps the first confirmation: a later measurement or stage does not restart it (CA-12.2)', async () => {
-    const s = await seeded();
-    await addMeasurement(s, 1, 1, 2_000_000, MET);
-    await addMeasurement(s, 1, 2, 3_000_000, completeDraft({ bleedingMl: 1500 }));
-    await addMeasurement(s, 1, 3, 4_000_000, CALM_DRAFT);
-    expect((await factsOf(s))?.confirmedAt).toBe(2_000_000);
-  });
-
-  it('is the same whatever order the measurements were saved in', async () => {
-    const s = await seeded();
-    await addMeasurement(s, 1, 2, 3_000_000, completeDraft({ bleedingMl: 1500 }));
-    await addMeasurement(s, 1, 1, 2_000_000, MET);
-    expect((await factsOf(s))?.confirmedAt).toBe(2_000_000);
-  });
-
-  it('has no instant while the HPP is not confirmed, and no milestones either', async () => {
-    const s = await seeded();
-    await addMeasurement(s, 1, 1, 2_000_000, CALM_DRAFT);
-    expect(await factsOf(s)).toMatchObject({ confirmed: false, confirmedAt: null, milestones: [] });
-  });
-
-  it('gives the milestones of the rules with their interventions', async () => {
-    const s = await seeded();
-    await addMeasurement(s, 1, 1, 2_000_000, MET);
-    expect((await factsOf(s))?.milestones).toEqual([
-      { minute: 5, label: 'diagnóstico' },
-      { minute: 10, label: 'manejo con medicamentos' },
-      { minute: 15, label: 'traje antichoque no neumático' },
-      { minute: 20, label: 'balón' },
-      { minute: 30, label: 'decisión de cirugía' },
-    ]);
-  });
-
-  it('gives no clock and no milestones when the rules are not available, and does not fail (CA-E08.7)', async () => {
-    const s = await seeded();
-    await addMeasurement(s, 1, 1, 2_000_000, MET);
-    expect(await factsOf(s, () => ({ status: 'unavailable', problems: [] }))).toMatchObject({
-      confirmedAt: null,
-      milestones: [],
-    });
   });
 });

@@ -3,7 +3,7 @@
  * the routes import only from here.
  *
  * @author Jorge Vidal Orozco
- * @version 1.14.0
+ * @version 1.9.0
  */
 
 export {
@@ -18,20 +18,10 @@ export {
   type HeaderSyncState,
   type HeaderView,
   type VisitState,
-  // Activación del equipo (HU-11): lo que el módulo `manejo` usa del núcleo.
-  MAX_LEADER_LENGTH,
-  readLeader,
-  type Activation,
-  type LeaderError,
   actionsForLevel,
-  aidsForLevel,
   formatVisitClock,
   formatVisitDateTime,
   type LaneAction,
-  // Ayudas de consulta de P-06 (HU-08).
-  isShockAid,
-  SHOCK_AIDS,
-  type ShockAid,
   // Evaluación clínica (HU-03): lo que el módulo `evaluacion` usa del núcleo.
   BLEEDING_METHODS,
   BLEEDING_TIMES,
@@ -64,16 +54,6 @@ export {
   type NumberReading,
   type RangeConfirmations,
   type SkinColor,
-  // Pasos A-B-C del protocolo de estadio (HU-14): lo que el módulo `manejo` usa del núcleo.
-  isMedicine,
-  MEDICINES,
-  MISOPROSTOL_ROUTES,
-  STEP_LETTERS,
-  TREATMENT_ITEMS,
-  type Medicine,
-  type MisoprostolRoute,
-  type StepLetter,
-  type TreatmentItem,
 } from './domain';
 export type {
   AttentionError,
@@ -93,21 +73,12 @@ export type {
   ShowResult,
 } from './application/clinical-flow-service';
 export type {
-  ActivationView,
-  LoadActivationResult,
-  SaveActivationInput,
-  SaveActivationResult,
-} from './application/activation-service';
-export type {
   Diagnosis,
   DiagnosisCriterion,
   DiagnosisNotice,
   DiagnosisNoticeId,
   DiagnosisResult,
 } from './application/diagnosis';
-export { DEATH_FACTOR_IDS } from './application/death-factors';
-export type { Massive, MassiveNotice, MassiveVariant } from './application/massive';
-export type { DeathFactor, DeathFactorId } from './application/death-factors';
 export type { History, HistoryRow, HistoryStep, MeasurementResult } from './application/history';
 export type {
   Severity,
@@ -117,47 +88,14 @@ export type {
   Stage,
   StageAssigner,
 } from './application/severity';
-export type { ContactNotice, ContactNoticeId } from './application/contact-prompt';
-export type {
-  ContactPrompt,
-  LoadContactPromptResult,
-  RegisterContactResult,
-  RegisteredContact,
-} from './application/contact-service';
-export type {
-  AbcdeItemView,
-  AbcdeMarkView,
-  AbcdeNotice,
-  AbcdeNoticeId,
-  AbcdeView,
-  LoadAbcdeResult,
-  MarkTreatmentInput,
-  TreatmentWriteError,
-  TreatmentWriteResult,
-  VoidTreatmentInput,
-} from './application/treatment-service';
 export {
-  getAbcdeServices,
   getEvaluationServices,
-  getManagementServices,
-  type AbcdeServices,
-  type ContactServices,
   type EvaluationServices,
-  type ManagementServices,
 } from './infrastructure/attention-services';
-export {
-  getRulesEngineVersions,
-  type RulesEngineVersions,
-} from './infrastructure/motor-versions';
+export { getRulesEngineVersions, type RulesEngineVersions } from './infrastructure/motor-versions';
 export type { OpenAttentionSummary } from './application/open-attentions';
 export { AttentionHeader } from './presentation/components/attention-header';
-export { AlertSettingsScreen } from './presentation/components/alert-settings-screen';
 export { AttentionShell } from './presentation/components/attention-shell';
-export { ContactPanel, type ContactPanelProps } from './presentation/components/contact-panel';
-export {
-  MilestoneTimeline,
-  type MilestoneTimelineProps,
-} from './presentation/components/milestone-timeline';
 export { AttentionSummaryScreen } from './presentation/components/attention-summary-screen';
 export { NewAttentionScreen } from './presentation/components/new-attention-screen';
 export { PatientDataScreen } from './presentation/components/patient-data-screen';

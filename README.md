@@ -32,8 +32,6 @@ EXPO_PUBLIC_API_HOST=http://localhost:3000
 
 `EXPO_PUBLIC_HTTP_LOG` es **temporal y opcional**, solo para depurar contra el backend local: con `true` y `EXPO_PUBLIC_APP_ENV=dev` imprime en la consola de Metro una línea por petición HTTP (método, ruta, estado, duración y `error.codigo`), nunca cuerpos, cabeceras, tokens ni correos. Se retira antes de compilar para qas o prd (punto 1 de `docs/release-checklist.md`).
 
-`EXPO_PUBLIC_PADRINO_PHONE` es **opcional**: el teléfono del Hospital Padrino que marca el botón «Contactar Hospital Padrino» (HU-13). Lo entrega la Fundación; solo dígitos, espacios, guiones, paréntesis y un `+` inicial. No es un secreto (queda dentro del binario) y se cambia sin tocar código. Sin él, el botón indica consultar el directorio de la institución. Tras cambiarlo, reinicie Metro con `npx expo start -c`.
-
 ## Verificar
 
 ```bash
@@ -59,7 +57,7 @@ En la pestaña **Información** (`/dashboard/informacion`), la tarjeta **«Versi
 
 ## Teclado y desplazamiento en formularios
 
-Todas las pantallas con campos de texto (`P-02` datos de la paciente, `P-03` evaluación clínica, `P-07` manejo inmediato, inicio de sesión por correo, registro y código de verificación) usan el hook compartido `useKeyboardInset` (`src/shared/hooks/use-keyboard-inset.ts`), que escucha `keyboardWillShow`/`keyboardWillHide` en iOS y `keyboardDidShow`/`keyboardDidHide` en Android (incluyendo Android 15+ *edge-to-edge*) y aplica `paddingBottom: keyboardInset` en el contenedor raíz para empujar el contenido desplazable y los botones inferiores por encima del teclado.
+Todas las pantallas con campos de texto (`P-02` datos de la paciente, `P-03` evaluación clínica, inicio de sesión por correo, registro y código de verificación) usan el hook compartido `useKeyboardInset` (`src/shared/hooks/use-keyboard-inset.ts`), que escucha `keyboardWillShow`/`keyboardWillHide` en iOS y `keyboardDidShow`/`keyboardDidHide` en Android (incluyendo Android 15+ *edge-to-edge*) y aplica `paddingBottom: keyboardInset` en el contenedor raíz para empujar el contenido desplazable y los botones inferiores por encima del teclado.
 
 ## Pruebas de extremo a extremo
 

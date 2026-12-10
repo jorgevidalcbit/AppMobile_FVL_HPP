@@ -4,7 +4,7 @@
  * column for it.
  *
  * @author Jorge Vidal Orozco
- * @version 1.6.0
+ * @version 1.3.0
  */
 
 import type { Reader, Tx } from '../../../core/database/unit-of-work';
@@ -17,31 +17,18 @@ import {
   isComplexityLevel,
   isConsciousness,
   isConsistentAttention,
-  isCause4T,
-  isContactReason,
-  isMisoprostolRoute,
-  isTreatmentItem,
   isHemoglobinState,
   isSkinColor,
-  isValidLeader,
   isVisitState,
-  MAX_ACTIVATION_EVENTS,
-  MAX_CONTACT_EVENTS,
   MAX_MEASUREMENTS,
-  MAX_TREATMENT_EVENTS,
   parseIsoDate,
-  sortedCauses,
   WEIGHT_HARD_MAX_TENTHS,
-  type ActivationEvent,
   type Attention,
   type AuditEntry,
-  type Cause4T,
   type ClinicalEvent,
-  type ContactEvent,
   type ClinicalEventClass,
   type MeasurementEvent,
   type StartEvent,
-  type TreatmentEvent,
   type VisitStateChange,
 } from '../domain';
 import type { AttentionRepository } from '../application/ports';
@@ -101,19 +88,6 @@ type MeasurementRow = {
   readonly hemoglobin_tenths_gdl: number | null;
   readonly collapse_or_coagulopathy: number | null;
   readonly rules_version: string;
-};
-
-type ActivationRow = {
-  readonly recorded_seq: number;
-  readonly event_id: string;
-  readonly attention_id: string;
-  readonly occurred_at: number;
-  readonly offset_min: number;
-  readonly user_id: string;
-  readonly corrects_event_id: string | null;
-  readonly correction_reason: string | null;
-  readonly team_defined: number;
-  readonly leader: string | null;
 };
 
 type AuditRow = {
@@ -282,105 +256,6 @@ const toMeasurementEvent = (row: MeasurementRow): MeasurementEvent => {
     hemoglobinTenthsGdl: row.hemoglobin_tenths_gdl,
     collapseOrCoagulopathy: toBoolean(row.collapse_or_coagulopathy),
     rulesVersion: row.rules_version,
-  };
-};
-
-const toActivationEvent = (row: ActivationRow): ActivationEvent => {
-  // Las restricciones CHECK y el dominio lo impiden; si llega a pasar, la base está dañada.
-  if (row.leader !== null && !isValidLeader(row.leader)) {
-    throw corrupted();
-  }
-  const teamDefined = toBoolean(row.team_defined);
-  if (teamDefined === null) {
-    throw corrupted();
-  }
-  const eventClass: ClinicalEventClass = 'HPP_ACTIVACION';
-  return {
-    eventId: row.event_id,
-    attentionId: row.attention_id,
-    class: eventClass,
-    occurredAt: row.occurred_at,
-    offsetMin: row.offset_min,
-    userId: row.user_id,
-    parameterVersionId: null,
-    contentVersionId: null,
-    correctsEventId: row.corrects_event_id,
-    correctionReason: row.correction_reason,
-    recordedSeq: row.recorded_seq,
-    teamDefined,
-    leader: row.leader,
-  };
-};
-
-type ContactRow = {
-  readonly recorded_seq: number;
-  readonly event_id: string;
-  readonly attention_id: string;
-  readonly occurred_at: number;
-  readonly offset_min: number;
-  readonly user_id: string;
-  readonly reason: string;
-};
-
-const toContactEvent = (row: ContactRow): ContactEvent => {
-  // El CHECK de la base lo impide; si llega a pasar, la base está dañada.
-  if (!isContactReason(row.reason)) {
-    throw corrupted();
-  }
-  return {
-    eventId: row.event_id,
-    attentionId: row.attention_id,
-    occurredAt: row.occurred_at,
-    offsetMin: row.offset_min,
-    userId: row.user_id,
-    reason: row.reason,
-    recordedSeq: row.recorded_seq,
-  };
-};
-
-type TreatmentRow = {
-  readonly recorded_seq: number;
-  readonly event_id: string;
-  readonly attention_id: string;
-  readonly occurred_at: number;
-  readonly offset_min: number;
-  readonly user_id: string;
-  readonly item: string;
-  readonly route: string | null;
-  readonly ordinal: number | null;
-  readonly causes: string | null;
-  readonly corrects_event_id: string | null;
-};
-
-// Las causas 4T guardadas («TONE,THROMBIN»; vacío si se desmarcaron todas) en el orden del catálogo.
-const causesOf = (value: string | null): TreatmentEvent['causes'] => {
-  if (value === null) {
-    return null;
-  }
-  const names = value === '' ? [] : value.split(',');
-  if (!names.every(isCause4T)) {
-    throw corrupted();
-  }
-  return sortedCauses(names as Cause4T[]);
-};
-
-const toTreatmentEvent = (row: TreatmentRow): TreatmentEvent => {
-  // Los CHECK de la base lo impiden; si llega a pasar, la base está dañada.
-  if (!isTreatmentItem(row.item) || (row.route !== null && !isMisoprostolRoute(row.route))) {
-    throw corrupted();
-  }
-  return {
-    eventId: row.event_id,
-    attentionId: row.attention_id,
-    occurredAt: row.occurred_at,
-    offsetMin: row.offset_min,
-    userId: row.user_id,
-    item: row.item,
-    route: row.route as TreatmentEvent['route'],
-    ordinal: row.ordinal,
-    causes: causesOf(row.causes),
-    correctsEventId: row.corrects_event_id,
-    recordedSeq: row.recorded_seq,
   };
 };
 
@@ -596,106 +471,6 @@ export const createSqliteAttentionRepository = (): AttentionRepository => ({
       throw corrupted();
     }
     return rows.map(toMeasurementEvent);
-  },
-  activationChainOf: async (reader: Reader, attentionId) => {
-    // Un límite más que el tope: si la base tuviera más, está dañada y no se devuelven a medias.
-    const rows = await reader.query<ActivationRow>(
-      `SELECT e.recorded_seq, e.event_id, e.attention_id, e.occurred_at, e.offset_min, e.user_id,
-              e.corrects_event_id, e.correction_reason, a.team_defined, a.leader
-         FROM clinical_event e JOIN event_activation a ON a.event_id = e.event_id
-        WHERE e.attention_id = ? AND e.class = 'HPP_ACTIVACION'
-        ORDER BY e.recorded_seq LIMIT ?`,
-      [attentionId, MAX_ACTIVATION_EVENTS + 1],
-    );
-    if (rows.length > MAX_ACTIVATION_EVENTS) {
-      throw corrupted();
-    }
-    return rows.map(toActivationEvent);
-  },
-  appendActivation: async (tx, { attentionId, expectedRevision, nextStep, event, audits }) => {
-    if (event.attentionId !== attentionId) {
-      throw createAppError('invalid-input', 'The activation belongs to another attention');
-    }
-    await bumpRevision(tx, attentionId, expectedRevision, nextStep);
-    await insertEventRow(tx, event);
-    await tx.exec(
-      'INSERT INTO event_activation (event_id, team_defined, leader) VALUES (?, ?, ?)',
-      [event.eventId, Number(event.teamDefined), event.leader],
-    );
-    await insertAudits(tx, audits);
-  },
-  contactsOf: async (reader: Reader, attentionId) => {
-    // Un límite más que el tope: si la base tuviera más, está dañada y no se devuelven a medias.
-    const rows = await reader.query<ContactRow>(
-      `SELECT recorded_seq, event_id, attention_id, occurred_at, offset_min, user_id, reason
-         FROM contact_event
-        WHERE attention_id = ?
-        ORDER BY recorded_seq LIMIT ?`,
-      [attentionId, MAX_CONTACT_EVENTS + 1],
-    );
-    if (rows.length > MAX_CONTACT_EVENTS) {
-      throw corrupted();
-    }
-    return rows.map(toContactEvent);
-  },
-  appendContact: async (tx, { attentionId, expectedRevision, nextStep, event }) => {
-    if (event.attentionId !== attentionId) {
-      throw createAppError('invalid-input', 'The contact belongs to another attention');
-    }
-    await bumpRevision(tx, attentionId, expectedRevision, nextStep);
-    await tx.exec(
-      `INSERT INTO contact_event (event_id, attention_id, occurred_at, offset_min, user_id, reason)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [
-        event.eventId,
-        event.attentionId,
-        event.occurredAt,
-        event.offsetMin,
-        event.userId,
-        event.reason,
-      ],
-    );
-  },
-  treatmentsOf: async (reader: Reader, attentionId) => {
-    // Un límite más que el tope: si la base tuviera más, está dañada y no se devuelven a medias.
-    const rows = await reader.query<TreatmentRow>(
-      `SELECT recorded_seq, event_id, attention_id, occurred_at, offset_min, user_id, item, route,
-              ordinal, causes, corrects_event_id
-         FROM treatment_event
-        WHERE attention_id = ?
-        ORDER BY recorded_seq LIMIT ?`,
-      [attentionId, MAX_TREATMENT_EVENTS + 1],
-    );
-    if (rows.length > MAX_TREATMENT_EVENTS) {
-      throw corrupted();
-    }
-    return rows.map(toTreatmentEvent);
-  },
-  appendTreatment: async (tx, { attentionId, expectedRevision, nextStep, events }) => {
-    if (events.length === 0 || events.some((event) => event.attentionId !== attentionId)) {
-      throw createAppError('invalid-input', 'The treatment events are not those of this attention');
-    }
-    await bumpRevision(tx, attentionId, expectedRevision, nextStep);
-    for (const event of events) {
-      await tx.exec(
-        `INSERT INTO treatment_event
-           (event_id, attention_id, occurred_at, offset_min, user_id, item, route, ordinal, causes,
-            corrects_event_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          event.eventId,
-          event.attentionId,
-          event.occurredAt,
-          event.offsetMin,
-          event.userId,
-          event.item,
-          event.route,
-          event.ordinal,
-          event.causes === null ? null : event.causes.join(','),
-          event.correctsEventId,
-        ],
-      );
-    }
   },
   appendClosure: async (tx, { attentionId, expectedRevision, closed, stateChange }) => {
     if (

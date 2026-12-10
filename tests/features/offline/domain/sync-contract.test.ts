@@ -110,19 +110,6 @@ const EXPECTED_KIND: Readonly<Record<string, string>> = {
   medicion_invalida_400: 'rejected',
   medicion_techo_400: 'rejected',
   medicion_modificada_422: 'rejected',
-  // HU-11: activación del equipo con el texto del líder (contrato v4).
-  activacion_200: 'sent',
-  activacion_invalida_400: 'rejected',
-  activacion_modificada_422: 'rejected',
-  // HU-13: contactos con el Hospital Padrino (contrato v5).
-  contacto_200: 'sent',
-  contacto_invalido_400: 'rejected',
-  contacto_modificado_422: 'rejected',
-  // HU-14: pasos A-B-C y medicamentos de P-08 con sus anulaciones (contrato v6).
-  actuacion_200: 'sent',
-  actuacion_invalida_400: 'rejected',
-  actuacion_anulacion_invalida_400: 'rejected',
-  actuacion_modificada_422: 'rejected',
   limite_429: 'transient',
   base_no_disponible_503: 'transient',
 };

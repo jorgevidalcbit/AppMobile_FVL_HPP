@@ -2,11 +2,10 @@
  * Immutable clinical events and visit state changes. An event is never edited:
  * a correction is a new event that points to the original with a reason. Up to HU-03 the app
  * writes `HPP_INICIO` (the start and its corrections with the basic data of the patient) and
- * `HPP_MEDICION` (one per confirmed evaluation, never corrected) and, from HU-11, `HPP_ACTIVACION`
- * (the team and its leader, a chain of corrections like the start); later units add the other classes.
+ * `HPP_MEDICION` (one per confirmed evaluation, never corrected); later units add the other classes.
  *
  * @author Jorge Vidal Orozco
- * @version 1.3.0
+ * @version 1.2.0
  */
 
 import type { CompleteDraft } from './evaluation-draft';
@@ -192,80 +191,6 @@ export const newMeasurementEvent = (input: NewMeasurementInput): MeasurementEven
   hemoglobinTenthsGdl: input.draft.hemoglobinTenthsGdl,
   collapseOrCoagulopathy: input.draft.collapseOrCoagulopathy,
   rulesVersion: input.rulesVersion,
-});
-
-// Activación del equipo (HU-11): si el equipo ya quedó definido en sus posiciones y quién lo lidera
-// (texto libre opcional). Cada guardado es un evento nuevo que corrige a la cabeza de la cadena; el
-// primero no corrige a ninguno. No lleva versión de parámetros ni de contenido hasta que HU-24
-// publique el catálogo.
-export type ActivationEvent = ClinicalEvent & {
-  readonly class: 'HPP_ACTIVACION';
-  readonly parameterVersionId: null;
-  readonly contentVersionId: null;
-  readonly teamDefined: boolean;
-  readonly leader: string | null;
-};
-
-// Motivos que el sistema pone a las correcciones de la activación (D11-03): el usuario no escribe motivo.
-export const ACTIVATION_REASON_TEAM_DEFINED = 'EQUIPO_DEFINIDO';
-export const ACTIVATION_REASON_LEADER_CHANGE = 'CAMBIO_DE_LIDER';
-
-export type NewActivationEventInput = {
-  readonly eventId: string;
-  readonly attentionId: string;
-  readonly userId: string;
-  readonly occurredAt: number;
-  readonly offsetMin: number;
-  readonly teamDefined: boolean;
-  readonly leader: string | null;
-};
-
-// Primer evento de activación de la atención: no corrige a ninguno.
-export const newActivationEvent = (input: NewActivationEventInput): ActivationEvent => ({
-  eventId: input.eventId,
-  attentionId: input.attentionId,
-  class: 'HPP_ACTIVACION',
-  occurredAt: input.occurredAt,
-  offsetMin: input.offsetMin,
-  userId: input.userId,
-  parameterVersionId: null,
-  contentVersionId: null,
-  correctsEventId: null,
-  correctionReason: null,
-  recordedSeq: null,
-  teamDefined: input.teamDefined,
-  leader: input.leader,
-});
-
-export type NewActivationCorrectionInput = {
-  readonly eventId: string;
-  // La cabeza actual de la cadena de activación: el evento que esta corrección reemplaza.
-  readonly head: ActivationEvent;
-  readonly userId: string;
-  readonly occurredAt: number;
-  readonly offsetMin: number;
-  readonly teamDefined: boolean;
-  readonly leader: string | null;
-};
-
-// El motivo es `EQUIPO_DEFINIDO` si con este guardado el equipo pasa a definido y `CAMBIO_DE_LIDER` si no.
-export const newActivationCorrection = (input: NewActivationCorrectionInput): ActivationEvent => ({
-  eventId: input.eventId,
-  attentionId: input.head.attentionId,
-  class: 'HPP_ACTIVACION',
-  occurredAt: input.occurredAt,
-  offsetMin: input.offsetMin,
-  userId: input.userId,
-  parameterVersionId: null,
-  contentVersionId: null,
-  correctsEventId: input.head.eventId,
-  correctionReason:
-    !input.head.teamDefined && input.teamDefined
-      ? ACTIVATION_REASON_TEAM_DEFINED
-      : ACTIVATION_REASON_LEADER_CHANGE,
-  recordedSeq: null,
-  teamDefined: input.teamDefined,
-  leader: input.leader,
 });
 
 // Dos eventos se ordenan por hora y, si empatan, por identificador (resultado independiente del orden de inserción).

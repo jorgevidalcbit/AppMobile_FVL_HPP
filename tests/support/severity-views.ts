@@ -4,12 +4,10 @@
  * notice is the one the engine gives for each stage.
  *
  * @author Jorge Vidal Orozco
- * @version 1.2.0
+ * @version 1.0.0
  */
 
 import type { LoadSeverityResult } from '../../src/features/atencion/application/clinical-flow-service';
-import type { ComplexityLevel } from '../../src/features/atencion/domain';
-import type { Massive } from '../../src/features/atencion/application/massive';
 import type { Severity } from '../../src/features/atencion/application/severity';
 
 // 04/12/2026 03:31 UTC es 22:31 del 3 de diciembre en Colombia (UTC-5).
@@ -21,29 +19,6 @@ const NO_FINDINGS = {
   capillaryRefill: null,
   temperatureTenthsC: null,
 } as const;
-
-// La marca de hemorragia masiva en «Sí» con el MSG-13 del motor de cada nivel (HU-10).
-export const MASSIVE_MEDIUM_HIGH_TEXT =
-  'Hemorragia masiva (sangrado >2.000 mL o IC >1,7). Utilice el protocolo de transfusión masiva de su institución.';
-export const MASSIVE_LOW_TEXT = 'Hemorragia masiva (sangrado >2.000 mL o IC >1,7).';
-
-export const NO_MASSIVE: Massive = {
-  marked: false,
-  undetermined: false,
-  notice: null,
-  transfusionPackage: false,
-};
-
-export const massiveMark = (variant: 'mediana_alta' | 'baja' = 'mediana_alta'): Massive => ({
-  marked: true,
-  undetermined: false,
-  notice: {
-    text: variant === 'baja' ? MASSIVE_LOW_TEXT : MASSIVE_MEDIUM_HIGH_TEXT,
-    variant,
-    critical: true,
-  },
-  transfusionPackage: variant === 'mediana_alta',
-});
 
 // Estadio II por IC (1,10) con 600 mL, que por volumen es I: el caso CA-07.3.
 export const stageTwoSeverity = (overrides: Partial<Severity> = {}): Severity => ({
@@ -60,7 +35,6 @@ export const stageTwoSeverity = (overrides: Partial<Severity> = {}): Severity =>
   },
   findings: NO_FINDINGS,
   notices: [{ id: 'MSG-11', text: 'Estadio II. Inicie manejo inmediato.', critical: true }],
-  massive: NO_MASSIVE,
   ...overrides,
 });
 
@@ -99,11 +73,7 @@ export const stageThreeSeverity = (overrides: Partial<Severity> = {}): Severity 
     ...overrides,
   });
 
-export const severityViewOf = (
-  severity: Severity | null,
-  open = true,
-  level: ComplexityLevel = 'LOW',
-): LoadSeverityResult => ({
+export const severityViewOf = (severity: Severity | null, open = true): LoadSeverityResult => ({
   ok: true,
-  view: { severity, open, level },
+  view: { severity, open },
 });

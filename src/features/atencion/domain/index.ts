@@ -3,7 +3,7 @@
  * attention code and immutable events. Pure code, no dependencies.
  *
  * @author Jorge Vidal Orozco
- * @version 1.13.0
+ * @version 1.8.0
  */
 
 export {
@@ -19,73 +19,6 @@ export {
   type NewAttentionInput,
   type ServerConflict,
 } from './attention';
-export {
-  activationOf,
-  changeBetween,
-  EMPTY_ACTIVATION,
-  headOfActivationChain,
-  isValidLeader,
-  MAX_ACTIVATION_EVENTS,
-  MAX_LEADER_LENGTH,
-  readLeader,
-  type Activation,
-  type ActivationChange,
-  type LeaderError,
-  type LeaderReading,
-} from './activation';
-export {
-  CONTACT_REASON_OF_SCREEN,
-  CONTACT_REASONS,
-  CONTACT_SCREENS,
-  contactSettles,
-  contactsFor,
-  isContactReason,
-  lastContactOf,
-  MAX_CONTACT_EVENTS,
-  newContactEvent,
-  type ContactEvent,
-  type ContactReason,
-  type ContactScreen,
-  type NewContactEventInput,
-} from './contact';
-export {
-  activeCountOf,
-  activeMarksOf,
-  CAUSES_4T,
-  ENGINE_KEY_OF_ITEM,
-  engineMarkingsOf,
-  findVoidable,
-  isCause4T,
-  isMedicine,
-  isMisoprostolRoute,
-  isSecondLineItem,
-  isTreatmentItem,
-  isVoid,
-  latestCausesOf,
-  LETTER_OF_ITEM,
-  MAX_TREATMENT_EVENTS,
-  MEDICINES,
-  MISOPROSTOL_ROUTES,
-  newTreatmentMark,
-  newTreatmentVoid,
-  nextOrdinalOf,
-  SECOND_LINE_ITEMS,
-  sameCauses,
-  sortedCauses,
-  STEP_LETTERS,
-  TREATMENT_ITEMS,
-  TREATMENT_VOID_REASON,
-  type Cause4T,
-  type EngineMarkings,
-  type Medicine,
-  type MisoprostolRoute,
-  type NewTreatmentMarkInput,
-  type NewTreatmentVoidInput,
-  type SecondLineItem,
-  type StepLetter,
-  type TreatmentEvent,
-  type TreatmentItem,
-} from './treatment';
 export { ATTENTION_CODE_PATTERN, attentionCodeOf, isUuid } from './attention-code';
 export {
   CLOSED_STEP,
@@ -101,7 +34,6 @@ export {
   compareAuditEntries,
   EMPTY_PATIENT_DATA,
   isAuditedField,
-  leaderChangeBetween,
   MAX_AUDIT_VALUE_LENGTH,
   replayAudit,
   type AuditedChange,
@@ -110,26 +42,19 @@ export {
   type PatientData,
 } from './audit-entry';
 export {
-  ACTIVATION_REASON_LEADER_CHANGE,
-  ACTIVATION_REASON_TEAM_DEFINED,
   CLINICAL_EVENT_CLASSES,
   compareEvents,
   isVisitState,
   MAX_CORRECTION_REASON_LENGTH,
-  newActivationCorrection,
-  newActivationEvent,
   newMeasurementEvent,
   newStartCorrection,
   newStartEvent,
   START_REASON_DATA_CHANGE,
   START_REASON_INITIAL_DATA,
   VISIT_STATES,
-  type ActivationEvent,
   type ClinicalEvent,
   type ClinicalEventClass,
   type MeasurementEvent,
-  type NewActivationCorrectionInput,
-  type NewActivationEventInput,
   type NewMeasurementInput,
   type NewStartCorrectionInput,
   type NewStartEventInput,
@@ -206,7 +131,6 @@ export {
   type HemoglobinState,
   type SkinColor,
 } from './measurement-fields';
-export { headOfLinearChain, type ChainLink } from './event-chain';
 export { headOfStartChain, MAX_START_EVENTS, patientDataOf } from './start-chain';
 export {
   AGE_MAX_YEARS,
@@ -259,40 +183,4 @@ export {
   type ScreenMetrics,
 } from './header-layout';
 export { actionsForLevel, LANE_ACTIONS, type LaneAction } from './lane-actions';
-export { aidsForLevel, isShockAid, SHOCK_AIDS, type ShockAid } from './shock-aids';
 export { formatVisitClock, formatVisitDateTime } from './visit-time';
-export {
-  alertOf,
-  dueInstantOf,
-  dueMilestones,
-  elapsedSince,
-  isReached,
-  lastReachedOf,
-  LIVE_ALERT_WINDOW_MS,
-  milestoneMessage,
-  MS_PER_MINUTE,
-  normalizeMilestones,
-  timelineOf,
-  upcomingMilestones,
-  type Milestone,
-  type MilestoneAlert,
-  type TimelinePoint,
-  type TimelineState,
-} from './milestones';
-export {
-  ALERT_CHANNELS,
-  DEFAULT_ALERT_PREFERENCES,
-  parseAlertPreferences,
-  serializeAlertPreferences,
-  withChannel,
-  type AlertChannel,
-  type AlertPreferences,
-} from './alert-preferences';
-export {
-  backwardShiftSince,
-  CLOCK_TOLERANCE_MS,
-  clockShiftBetween,
-  type ClockChange,
-  type ClockChangeSource,
-  type ClockSample,
-} from './clock-drift';

@@ -113,9 +113,6 @@ const snapshotWith = (events: readonly MeasurementEvent[]): AttentionSnapshot =>
     ],
     auditEntries: [],
     measurementEvents: events,
-    activationEvents: [],
-    contactEvents: [],
-    treatmentEvents: [],
   });
 
 const eventAt = (id: string, draft: ReturnType<typeof completeDraft>): MeasurementEvent => ({

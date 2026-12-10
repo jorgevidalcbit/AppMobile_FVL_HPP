@@ -81,16 +81,16 @@ appId: co.fvl.hpp
 - assertVisible:
     id: 'header-stage'
     text: 'Estadio II'
-# «Iniciar manejo inmediato» abre P-07 (HU-11) y «Volver al estadio» regresa a P-06.
+# «Iniciar manejo inmediato» abre la pantalla provisional del manejo y «Volver» regresa a P-06.
 - tapOn:
     id: 'severity-start-management'
 - extendedWaitUntil:
     visible:
-      id: 'management-screen'
+      id: 'management-pending-screen'
     timeout: 10000
-- assertVisible: 'Defina el Líder y establezca las posiciones'
+- assertVisible: 'El manejo del estadio llega con la historia HU-11\.'
 - tapOn:
-    id: 'management-back'
+    id: 'management-pending-back'
 - extendedWaitUntil:
     visible:
       id: 'severity-screen'

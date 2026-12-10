@@ -2,8 +2,8 @@
  * Texts of P-06 «Severidad y estadio» (HU-07), in Spanish. The notice MSG-11 comes from the rules
  * engine at run time and is not copied here. The texts marked as proposed are pending confirmation
  * by the Fundación (P06-S02, P06-S03); the findings use the labels of the evaluation, so the person
- * reads what was typed in P-03. «Iniciar manejo inmediato» opens P-07 (HU-11). No text here names
- * the patient.
+ * reads what was typed in P-03. «Iniciar manejo inmediato» opens a provisional screen: the management
+ * of the stage (P-07) is a later story. No text here names the patient.
  *
  * @author Jorge Vidal Orozco
  * @version 1.0.0
@@ -30,8 +30,6 @@ export const SEVERITY_TEXTS = {
   // P06-S04: hallazgos informativos de la última evaluación; no deciden el estadio.
   findingsTitle: 'Hallazgos clínicos registrados',
   findingsNote: 'Son informativos: no cambian el estadio.',
-  // P06-S06 (HU-10): el título del banner de la marca; el aviso que lo acompaña es MSG-13 del motor.
-  massiveTitle: 'Hemorragia masiva',
   startManagement: 'Iniciar manejo inmediato',
   startManagementHint: 'Abre el manejo inmediato del estadio',
   undetermined: 'Todavía no se asignó un estadio.',
@@ -43,4 +41,8 @@ export const SEVERITY_TEXTS = {
   // P-06 no tiene cabecera nativa ni gesto de regreso: lleva su propio camino de vuelta a P-05.
   backToResult: 'Volver al resultado',
   backToResultHint: 'Deja el estadio y vuelve al resultado del diagnóstico',
+  // Pantalla provisional de «Iniciar manejo inmediato»: el manejo del estadio llega con la HU-11.
+  managementPending: 'El manejo del estadio llega con la historia HU-11.',
+  managementPendingBack: 'Volver',
+  managementPendingBackHint: 'Vuelve al estadio y la severidad',
 } as const;

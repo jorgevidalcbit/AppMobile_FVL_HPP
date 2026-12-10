@@ -241,9 +241,6 @@ describe('PatientDataService.save · first capture (CA-02.7, CA-E07.1)', () => {
         startEvents: await s.repository.startChainOf(reader, attentionId),
         auditEntries: await s.repository.auditEntriesOf(reader, attentionId),
         measurementEvents: await s.repository.measurementsOf(reader, attentionId),
-        activationEvents: await s.repository.activationChainOf(reader, attentionId),
-        contactEvents: await s.repository.contactsOf(reader, attentionId),
-        treatmentEvents: await s.repository.treatmentsOf(reader, attentionId),
       }),
     );
     const rows = await outbox(s);

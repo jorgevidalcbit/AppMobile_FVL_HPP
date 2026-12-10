@@ -96,38 +96,6 @@ describe('P38 · the result is the one the thresholds of the stories give', () =
   });
 });
 
-// Todo el diagnóstico menos los factores de la caja de HU-09.
-const withoutFactors = (diagnosis: Diagnosis | null) =>
-  diagnosis === null
-    ? null
-    : {
-        result: diagnosis.result,
-        criterion: diagnosis.criterion,
-        signs: diagnosis.signs,
-        confirmedAt: diagnosis.confirmedAt,
-        confirmedOffsetMin: diagnosis.confirmedOffsetMin,
-        notices: diagnosis.notices,
-      };
-
-describe('HU-09 · the factors of «Probabilidad de muerte»', () => {
-  it('are seven once confirmed and none otherwise, and the five without field are never highlighted', () => {
-    fc.assert(
-      fc.property(sequences, (drafts) => {
-        const diagnosis = diagnosisOf(drafts)!;
-        if (diagnosis.result === 'NOT_MET') {
-          expect(diagnosis.deathFactors).toEqual([]);
-          return;
-        }
-        expect(diagnosis.deathFactors).toHaveLength(7);
-        expect(
-          diagnosis.deathFactors.filter((factor) => !factor.hasField && factor.highlighted),
-        ).toEqual([]);
-      }),
-      { numRuns: RUNS },
-    );
-  });
-});
-
 describe('P39 · once confirmed it stays confirmed', () => {
   it('keeps the result, the criterion, the signs and the time whatever is measured afterwards', () => {
     fc.assert(
@@ -137,9 +105,7 @@ describe('P39 · once confirmed it stays confirmed', () => {
         (confirming, later) => {
           const alone = diagnosisOf([confirming]);
           const after = diagnosisOf([confirming, ...later]);
-          // Los factores de «Probabilidad de muerte» siguen la última medición (CA-09.6): son lo único
-          // que cambia; el resultado, el criterio, los signos y la hora se quedan.
-          expect(withoutFactors(after)).toEqual(withoutFactors(alone));
+          expect(after).toEqual(alone);
           expect(after?.result).toBe('CONFIRMED');
         },
       ),

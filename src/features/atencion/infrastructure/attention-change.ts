@@ -6,7 +6,7 @@
  * operation carries the whole body.
  *
  * @author Jorge Vidal Orozco
- * @version 1.5.0
+ * @version 1.2.0
  */
 
 import {
@@ -31,9 +31,6 @@ export const snapshotOfRecords = ({
   startEvents,
   auditEntries,
   measurementEvents,
-  activationEvents,
-  contactEvents,
-  treatmentEvents,
 }: AttentionRecords): AttentionSnapshot => ({
   attentionId: attention.attentionId,
   visitId: attention.visitId,
@@ -87,33 +84,6 @@ export const snapshotOfRecords = ({
     collapseOrCoagulopathy: event.collapseOrCoagulopathy,
     rulesVersion: event.rulesVersion,
   })),
-  activationEvents: activationEvents.map((event) => ({
-    eventId: event.eventId,
-    occurredAt: event.occurredAt,
-    offsetMin: event.offsetMin,
-    parameterVersionId: event.parameterVersionId,
-    contentVersionId: event.contentVersionId,
-    correctsEventId: event.correctsEventId,
-    correctionReason: event.correctionReason,
-    teamDefined: event.teamDefined,
-    leader: event.leader,
-  })),
-  contactEvents: contactEvents.map((event) => ({
-    eventId: event.eventId,
-    occurredAt: event.occurredAt,
-    offsetMin: event.offsetMin,
-    reason: event.reason,
-  })),
-  treatmentEvents: treatmentEvents.map((event) => ({
-    eventId: event.eventId,
-    occurredAt: event.occurredAt,
-    offsetMin: event.offsetMin,
-    item: event.item,
-    route: event.route,
-    ordinal: event.ordinal,
-    causes: event.causes,
-    correctsEventId: event.correctsEventId,
-  })),
   auditEntries: auditEntries.map((entry) => ({
     auditId: entry.auditId,
     eventId: entry.eventId,
@@ -125,7 +95,7 @@ export const snapshotOfRecords = ({
   })),
 });
 
-// Una atención nueva tiene su primer estado, su evento de inicio, ninguna auditoría, medición, activación, contacto ni paso A-B-C.
+// Una atención nueva tiene su primer estado, su evento de inicio y ninguna auditoría ni medición.
 export const snapshotOf = ({
   attention,
   stateChange,
@@ -137,9 +107,6 @@ export const snapshotOf = ({
     startEvents: [startEvent],
     auditEntries: [],
     measurementEvents: [],
-    activationEvents: [],
-    contactEvents: [],
-    treatmentEvents: [],
   });
 
 const changeOf = async (
@@ -168,9 +135,6 @@ export const createChangePreparer =
         startEvents: [records.startEvent],
         auditEntries: [],
         measurementEvents: [],
-        activationEvents: [],
-        contactEvents: [],
-        treatmentEvents: [],
       },
       'create',
       hasher,

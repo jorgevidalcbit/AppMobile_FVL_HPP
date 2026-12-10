@@ -9,20 +9,12 @@
  * with structural types, so any feature can pass its own attention as it is.
  *
  * `eventos[]` holds start events (`inicio`) and, since contract v3 (HU-03), measurements
- * (`medicion`): what was typed and the rules version, never the IC or the result. Contract v4
- * (HU-11) adds the activation of the team (`activacion`): whether it is defined and its leader. Numbers are
+ * (`medicion`): what was typed and the rules version, never the IC or the result. Numbers are
  * written as `JSON.stringify` writes them (36.5 and 37, not 37.0), the same text the server
- * produces for the same values. Contract v5 (HU-13) adds the contact with the Hospital Padrino
- * (`CONTACTO`, detail `contacto`): only the reason the notice was shown, never the number or data of
- * the patient. Contract v6 (HU-14) adds the steps A-B-C and their medicines (`ACTUACION`, detail
- * `actuacion`): the item, the route of the misoprostol and the number of the dose; a mistake is a new
- * event with `realizada: false` that points at the wrong one, never a change of it. Contract v7 (HU-15
- * and HU-16) adds the steps D and E, the selection of the 4T causes (`causas`, always present, null
- * except in a selection; written in the order of the catalogue) and the second-line domain
- * `HPP_SEGUNDA_LINEA` (TANN, aortic compression and haemostatic balloon).
+ * produces for the same values.
  *
  * @author Jorge Vidal Orozco
- * @version 1.6.0
+ * @version 1.1.0
  */
 
 // ---- Cuerpo del contrato (nombres del servidor) ----
@@ -42,7 +34,7 @@ export type BodyState = {
   readonly continuaAtencion: boolean | null;
 };
 
-export const BODY_AUDIT_FIELDS = ['NACIMIENTO_FECHA', 'PESO_KG', 'LIDER'] as const;
+export const BODY_AUDIT_FIELDS = ['NACIMIENTO_FECHA', 'PESO_KG'] as const;
 export type BodyAuditField = (typeof BODY_AUDIT_FIELDS)[number];
 
 // Detalle del evento de inicio: la fecha de nacimiento (`YYYY-MM-DD`) y el peso en kg con un
@@ -118,92 +110,8 @@ export type BodyMeasurementEvent = BodyEventBase & {
   readonly medicion: BodyMeasurement;
 };
 
-// Detalle del evento de activación del equipo (contrato v4, HU-11): si el equipo ya quedó definido en
-// sus posiciones y el texto del líder (`null` si no hay).
-export type BodyActivation = {
-  readonly equipoDefinido: boolean;
-  readonly lider: string | null;
-};
-
-export type BodyActivationEvent = BodyEventBase & {
-  readonly clase: 'HPP_ACTIVACION';
-  readonly activacion: BodyActivation;
-};
-
-// Detalle del contacto con el Hospital Padrino (contrato v5, HU-13): por qué se mostraba el aviso cuando
-// se marcó «Hecho». No lleva dato de la paciente ni el número marcado (CA-13.10).
-export const BODY_CONTACT_REASONS = ['CONFIRMACION_HPP', 'ESTADIO'] as const;
-export type BodyContactReason = (typeof BODY_CONTACT_REASONS)[number];
-
-export type BodyContact = {
-  readonly motivo: BodyContactReason;
-};
-
-export type BodyContactEvent = BodyEventBase & {
-  readonly clase: 'CONTACTO';
-  readonly contacto: BodyContact;
-};
-
-// Detalle de un paso A-B-C o de un medicamento (contrato v6, HU-14). Los códigos son los del catálogo
-// compartido `HPP_AB_CDE`. `realizada` es verdadero en un registro y falso en la anulación de uno
-// equivocado (que lleva `corrigeEventoId`). No lleva dato de la paciente ni la dosis: la dosis es la del
-// protocolo y no se escribe (D14-05).
-export const BODY_TREATMENT_DOMAINS = ['HPP_AB_CDE', 'HPP_SEGUNDA_LINEA'] as const;
-export type BodyTreatmentDomain = (typeof BODY_TREATMENT_DOMAINS)[number];
-
-export const BODY_TREATMENT_CODES = [
-  'VIA_AEREA_PERMEABLE',
-  'OXIMETRIA_Y_VENTILACION',
-  'ACCESOS_VENOSOS',
-  'BOLO_DE_CRISTALOIDES',
-  'OXITOCINA',
-  'METILERGONOVINA',
-  'MISOPROSTOL',
-  'ACIDO_TRANEXAMICO',
-  'SOLICITUD_DE_PARACLINICOS',
-  'MASAJE_UTERINO',
-  'DIAGNOSTICO_4T',
-  'EVITAR_HIPOTERMIA',
-  'TANN',
-  'COMPRESION_EXTERNA_DE_LA_AORTA',
-  'BALON_HEMOSTATICO',
-] as const;
-export type BodyTreatmentCode = (typeof BODY_TREATMENT_CODES)[number];
-
-export const BODY_TREATMENT_ROUTES = ['SUBLINGUAL', 'INTRARRECTAL'] as const;
-export type BodyTreatmentRoute = (typeof BODY_TREATMENT_ROUTES)[number];
-
-// El motivo fijo de la anulación de un registro equivocado.
-export const BODY_TREATMENT_VOID_REASON = 'ERROR_DE_REGISTRO';
-
-// Las causas del diagnóstico diferencial 4T (contrato v7), en el orden del catálogo (también el de la huella).
-export const BODY_CAUSES = ['TONO', 'TRAUMA', 'TEJIDO', 'TROMBINA'] as const;
-export type BodyCause = (typeof BODY_CAUSES)[number];
-
-export type BodyTreatment = {
-  readonly dominio: BodyTreatmentDomain;
-  readonly codigo: BodyTreatmentCode;
-  readonly realizada: boolean;
-  readonly via: BodyTreatmentRoute | null;
-  readonly dosisOrdinal: number | null;
-  // Solo la selección de causas del diagnóstico 4T (contrato v7): las causas marcadas, vacía si se
-  // desmarcaron todas; nulo en el «Hecho» del paso D y en las demás actuaciones.
-  readonly causas: readonly BodyCause[] | null;
-};
-
-export type BodyTreatmentEvent = BodyEventBase & {
-  readonly clase: 'ACTUACION';
-  readonly actuacion: BodyTreatment;
-};
-
-// Unión discriminada por `clase`: un evento lleva `inicio`, `medicion`, `activacion`, `contacto` o
-// `actuacion`, uno solo.
-export type BodyEvent =
-  | BodyStartEvent
-  | BodyMeasurementEvent
-  | BodyActivationEvent
-  | BodyContactEvent
-  | BodyTreatmentEvent;
+// Unión discriminada por `clase`: un evento lleva `inicio` o `medicion`, uno solo.
+export type BodyEvent = BodyStartEvent | BodyMeasurementEvent;
 
 // Cambio de un dato crítico (E-07). El actor no viaja: el servidor lo toma del token.
 export type BodyAudit = {
@@ -289,62 +197,7 @@ export type SnapshotMeasurementEvent = {
   readonly rulesVersion: string;
 };
 
-export type LocalAuditField = 'BIRTH_DATE' | 'WEIGHT_KG' | 'LEADER';
-
-export type LocalContactReason = 'HPP_CONFIRMATION' | 'STAGE';
-
-// Un contacto con el Hospital Padrino (HU-13): nunca corrige a otro evento ni lleva versiones.
-export type SnapshotContactEvent = {
-  readonly eventId: string;
-  readonly occurredAt: number;
-  readonly offsetMin: number;
-  readonly reason: LocalContactReason;
-};
-
-export type LocalTreatmentItem =
-  | 'AIRWAY'
-  | 'VENTILATION'
-  | 'IV_ACCESS'
-  | 'FLUID_BOLUS'
-  | 'OXYTOCIN'
-  | 'METHYLERGONOVINE'
-  | 'MISOPROSTOL'
-  | 'TRANEXAMIC_ACID'
-  | 'LAB_REQUEST'
-  | 'UTERINE_MASSAGE'
-  | 'DIAGNOSIS_4T'
-  | 'CAUSES_4T'
-  | 'AVOID_HYPOTHERMIA'
-  | 'TANN'
-  | 'AORTIC_COMPRESSION'
-  | 'HEMOSTATIC_BALLOON';
-
-export type LocalCause = 'TONE' | 'TRAUMA' | 'TISSUE' | 'THROMBIN';
-
-// Un paso A-B-C o un medicamento (HU-14), o la anulación de uno (`correctsEventId` no nulo).
-export type SnapshotTreatmentEvent = {
-  readonly eventId: string;
-  readonly occurredAt: number;
-  readonly offsetMin: number;
-  readonly item: LocalTreatmentItem;
-  readonly route: BodyTreatmentRoute | null;
-  readonly ordinal: number | null;
-  // Solo la selección de causas 4T, en el orden del catálogo; nulo en todo lo demás.
-  readonly causes: readonly LocalCause[] | null;
-  readonly correctsEventId: string | null;
-};
-
-export type SnapshotActivationEvent = {
-  readonly eventId: string;
-  readonly occurredAt: number;
-  readonly offsetMin: number;
-  readonly parameterVersionId: string | null;
-  readonly contentVersionId: string | null;
-  readonly correctsEventId: string | null;
-  readonly correctionReason: string | null;
-  readonly teamDefined: boolean;
-  readonly leader: string | null;
-};
+export type LocalAuditField = 'BIRTH_DATE' | 'WEIGHT_KG';
 
 export type SnapshotAuditEntry = {
   readonly auditId: string;
@@ -368,69 +221,8 @@ export type AttentionSnapshot = {
   readonly startEvents: readonly SnapshotStartEvent[];
   // Todas las mediciones de la atención: el cuerpo es siempre el completo (BR-SYNC-03, D3-22).
   readonly measurementEvents: readonly SnapshotMeasurementEvent[];
-  // Todas las activaciones del equipo (HU-11): también viajan siempre completas.
-  readonly activationEvents: readonly SnapshotActivationEvent[];
-  // Todos los contactos con el Hospital Padrino (HU-13): también viajan siempre completos.
-  readonly contactEvents: readonly SnapshotContactEvent[];
-  // Todos los pasos A-B-C con sus anulaciones (HU-14): también viajan siempre completos.
-  readonly treatmentEvents: readonly SnapshotTreatmentEvent[];
   readonly auditEntries: readonly SnapshotAuditEntry[];
 };
-
-const CONTACT_REASON_TO_BODY: Readonly<Record<LocalContactReason, BodyContactReason>> = {
-  HPP_CONFIRMATION: 'CONFIRMACION_HPP',
-  STAGE: 'ESTADIO',
-};
-
-const TREATMENT_ITEM_TO_BODY: Readonly<Record<LocalTreatmentItem, BodyTreatmentCode>> = {
-  AIRWAY: 'VIA_AEREA_PERMEABLE',
-  VENTILATION: 'OXIMETRIA_Y_VENTILACION',
-  IV_ACCESS: 'ACCESOS_VENOSOS',
-  FLUID_BOLUS: 'BOLO_DE_CRISTALOIDES',
-  OXYTOCIN: 'OXITOCINA',
-  METHYLERGONOVINE: 'METILERGONOVINA',
-  MISOPROSTOL: 'MISOPROSTOL',
-  TRANEXAMIC_ACID: 'ACIDO_TRANEXAMICO',
-  LAB_REQUEST: 'SOLICITUD_DE_PARACLINICOS',
-  UTERINE_MASSAGE: 'MASAJE_UTERINO',
-  // El «Hecho» del paso D y la selección de causas son el mismo código: se distinguen por `causas`.
-  DIAGNOSIS_4T: 'DIAGNOSTICO_4T',
-  CAUSES_4T: 'DIAGNOSTICO_4T',
-  AVOID_HYPOTHERMIA: 'EVITAR_HIPOTERMIA',
-  TANN: 'TANN',
-  AORTIC_COMPRESSION: 'COMPRESION_EXTERNA_DE_LA_AORTA',
-  HEMOSTATIC_BALLOON: 'BALON_HEMOSTATICO',
-};
-
-const TREATMENT_ITEM_DOMAIN: Readonly<Record<LocalTreatmentItem, BodyTreatmentDomain>> = {
-  AIRWAY: 'HPP_AB_CDE',
-  VENTILATION: 'HPP_AB_CDE',
-  IV_ACCESS: 'HPP_AB_CDE',
-  FLUID_BOLUS: 'HPP_AB_CDE',
-  OXYTOCIN: 'HPP_AB_CDE',
-  METHYLERGONOVINE: 'HPP_AB_CDE',
-  MISOPROSTOL: 'HPP_AB_CDE',
-  TRANEXAMIC_ACID: 'HPP_AB_CDE',
-  LAB_REQUEST: 'HPP_AB_CDE',
-  UTERINE_MASSAGE: 'HPP_AB_CDE',
-  DIAGNOSIS_4T: 'HPP_AB_CDE',
-  CAUSES_4T: 'HPP_AB_CDE',
-  AVOID_HYPOTHERMIA: 'HPP_AB_CDE',
-  TANN: 'HPP_SEGUNDA_LINEA',
-  AORTIC_COMPRESSION: 'HPP_SEGUNDA_LINEA',
-  HEMOSTATIC_BALLOON: 'HPP_SEGUNDA_LINEA',
-};
-
-const CAUSE_TO_BODY: Readonly<Record<LocalCause, BodyCause>> = {
-  TONE: 'TONO',
-  TRAUMA: 'TRAUMA',
-  TISSUE: 'TEJIDO',
-  THROMBIN: 'TROMBINA',
-};
-
-// Las causas en el orden del catálogo y sin repetir: dos listas con las mismas causas dan la misma huella.
-const canonicalCauses = (causes: readonly BodyCause[] | null): BodyCause[] | null =>
-  causes === null ? null : BODY_CAUSES.filter((cause) => causes.includes(cause));
 
 const STATE_TO_BODY: Readonly<Record<LocalVisitState, BodyVisitState>> = {
   OPEN: 'ABIERTA',
@@ -442,7 +234,6 @@ const STATE_TO_BODY: Readonly<Record<LocalVisitState, BodyVisitState>> = {
 const AUDIT_FIELD_TO_BODY: Readonly<Record<LocalAuditField, BodyAuditField>> = {
   BIRTH_DATE: 'NACIMIENTO_FECHA',
   WEIGHT_KG: 'PESO_KG',
-  LEADER: 'LIDER',
 };
 
 const COMPLEXITY_TO_BODY: Readonly<Record<LocalComplexity, BodyComplexity>> = {
@@ -569,33 +360,6 @@ const normalizeEvent = (event: BodyEvent): BodyEvent => {
   };
   if (event.clase === 'HPP_MEDICION') {
     return { ...common, clase: 'HPP_MEDICION', medicion: normalizeMeasurement(event.medicion) };
-  }
-  if (event.clase === 'HPP_ACTIVACION') {
-    return {
-      ...common,
-      clase: 'HPP_ACTIVACION',
-      activacion: {
-        equipoDefinido: event.activacion.equipoDefinido,
-        lider: event.activacion.lider,
-      },
-    };
-  }
-  if (event.clase === 'CONTACTO') {
-    return { ...common, clase: 'CONTACTO', contacto: { motivo: event.contacto.motivo } };
-  }
-  if (event.clase === 'ACTUACION') {
-    return {
-      ...common,
-      clase: 'ACTUACION',
-      actuacion: {
-        dominio: event.actuacion.dominio,
-        codigo: event.actuacion.codigo,
-        realizada: event.actuacion.realizada,
-        via: event.actuacion.via,
-        dosisOrdinal: event.actuacion.dosisOrdinal,
-        causas: canonicalCauses(event.actuacion.causas),
-      },
-    };
   }
   return {
     ...common,
@@ -729,44 +493,6 @@ export const buildAttentionBody = (snapshot: AttentionSnapshot): AttentionBody =
             versionReglas: event.rulesVersion,
           },
         })),
-        ...snapshot.activationEvents.map((event): BodyEvent => ({
-          id: event.eventId,
-          clase: 'HPP_ACTIVACION',
-          sucedidoEn: toIsoWithOffset(event.occurredAt, event.offsetMin),
-          parametroVersionId: event.parameterVersionId,
-          contenidoVersionId: event.contentVersionId,
-          corrigeEventoId: event.correctsEventId,
-          motivoCorreccion: event.correctionReason,
-          activacion: { equipoDefinido: event.teamDefined, lider: event.leader },
-        })),
-        ...snapshot.contactEvents.map((event): BodyEvent => ({
-          id: event.eventId,
-          clase: 'CONTACTO',
-          sucedidoEn: toIsoWithOffset(event.occurredAt, event.offsetMin),
-          parametroVersionId: null,
-          contenidoVersionId: null,
-          corrigeEventoId: null,
-          motivoCorreccion: null,
-          contacto: { motivo: CONTACT_REASON_TO_BODY[event.reason] },
-        })),
-        ...snapshot.treatmentEvents.map((event): BodyEvent => ({
-          id: event.eventId,
-          clase: 'ACTUACION',
-          sucedidoEn: toIsoWithOffset(event.occurredAt, event.offsetMin),
-          parametroVersionId: null,
-          contenidoVersionId: null,
-          corrigeEventoId: event.correctsEventId,
-          motivoCorreccion: event.correctsEventId === null ? null : BODY_TREATMENT_VOID_REASON,
-          actuacion: {
-            dominio: TREATMENT_ITEM_DOMAIN[event.item],
-            codigo: TREATMENT_ITEM_TO_BODY[event.item],
-            realizada: event.correctsEventId === null,
-            via: event.route,
-            dosisOrdinal: event.ordinal,
-            causas:
-              event.causes === null ? null : canonicalCauses(event.causes.map((c) => CAUSE_TO_BODY[c])),
-          },
-        })),
       ],
       auditoria: snapshot.auditEntries.map((entry) => ({
         id: entry.auditId,
@@ -785,12 +511,6 @@ export const buildAttentionBody = (snapshot: AttentionSnapshot): AttentionBody =
 export const upgradeLegacyBody = (body: AttentionBody): AttentionBody => {
   const { atencion } = body;
   const eventos = atencion.eventos.map((event): BodyEvent => {
-    // Una actuación de la versión 6 (en la cola antes de actualizar la app) no trae `causas`: era nula.
-    if (event.clase === 'ACTUACION') {
-      return (event.actuacion as Partial<BodyTreatment>).causas === undefined
-        ? { ...event, actuacion: { ...event.actuacion, causas: null } }
-        : event;
-    }
     if (event.clase !== 'HPP_INICIO') {
       return event;
     }

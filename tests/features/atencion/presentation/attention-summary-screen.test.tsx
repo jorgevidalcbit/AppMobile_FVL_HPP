@@ -51,9 +51,6 @@ const facts = (level: 'LOW' | 'MEDIUM_HIGH', closed = false): HeaderFacts => ({
   measurements: [],
   stage: null,
   confirmed: false,
-  massive: false,
-  confirmedAt: null,
-  milestones: [],
 });
 
 const ACTION_IDS = [

@@ -6,15 +6,13 @@
  * nothing that changes it. The result is read, never decided here; the notices are the engine's.
  * «Volver al resumen» is always there: the stack has no native header and no swipe back, so P-05
  * brings its own way back to the summary of the attention. With the HPP confirmed it also shows the
- * box «Probabilidad de muerte» (HU-09), the same with and without network. Since HU-13 the contact
- * notice of the Hospital Padrino (MSG-34) is the contact panel of the attention feature: it shows the
- * engine's notice with «Hecho» and the hour of the contact.
+ * contact notice of the Hospital Padrino (MSG-34) without a button.
  *
  * @author Jorge Vidal Orozco
- * @version 1.3.0
+ * @version 1.0.0
  */
 
-import { useMemo, useState, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,17 +21,12 @@ import { colors } from '../../../../core/theme';
 import { Notice } from '../../../../shared/components/notice';
 import { LargeButton } from '../../../../shared/ui/large-button';
 import { StatusNotice } from '../../../../shared/ui/status-notice';
-import {
-  ContactPanel,
-  getEvaluationServices,
-  type ContactServices,
-  type Diagnosis,
-} from '../../../atencion';
+import type { Diagnosis } from '../../../atencion';
 import { CloseConfirmation } from './close-confirmation';
 import { ConfirmationTime } from './confirmation-time';
+import { ContactNotice } from './contact-notice';
 import { CriterionLabel } from './criterion-label';
 import { actionsOf, confirmedAtTextOf, criterionTextOf, titleOf } from './diagnosis-lines';
-import { DeathFactorsBox } from './death-factors-box';
 import { DIAGNOSIS_TEXTS } from './diagnosis-texts';
 import { ResultBanner } from './result-banner';
 import { useCloseAttention, type CloseAttentionServices } from './use-close-attention';
@@ -54,7 +47,7 @@ export type DiagnosisScreenProps = {
   readonly onClosed: () => void;
   readonly requestSync?: () => void;
   // Solo para pruebas.
-  readonly services?: DiagnosisServices & CloseAttentionServices & ContactServices;
+  readonly services?: DiagnosisServices & CloseAttentionServices;
 };
 
 const noticeText = (diagnosis: Diagnosis, id: Diagnosis['notices'][number]['id']): string | null =>
@@ -74,10 +67,6 @@ export const DiagnosisScreen = ({
   const insets = useSafeAreaInsets();
   const { state, reload } = useDiagnosis({ attentionId, userId, refreshKey, services });
   const close = useCloseAttention({ attentionId, userId, onClosed, requestSync, services });
-  const contactServices = useMemo<ContactServices>(
-    () => services ?? getEvaluationServices(),
-    [services],
-  );
   const [asking, setAsking] = useState(false);
   const [seenError, setSeenError] = useState(close.error);
   const footerPadding = Math.max(insets.bottom, 16);
@@ -137,6 +126,7 @@ export const DiagnosisScreen = ({
   const confirmed = diagnosis?.result === 'CONFIRMED';
   const criterion = diagnosis === null ? null : criterionTextOf(diagnosis);
   const confirmedAt = diagnosis === null ? null : confirmedAtTextOf(diagnosis);
+  const contactText = diagnosis !== null && confirmed ? noticeText(diagnosis, 'MSG-34') : null;
 
   return (
     <View style={styles.root} testID="diagnosis-screen">
@@ -156,19 +146,8 @@ export const DiagnosisScreen = ({
               message={noticeText(diagnosis, confirmed ? 'MSG-08' : 'MSG-09')}
             />
             {criterion === null ? null : <CriterionLabel text={criterion} />}
-            {confirmed && userId !== null ? (
-              <ContactPanel
-                attentionId={attentionId}
-                userId={userId}
-                screen="P-05"
-                services={contactServices}
-                requestSync={requestSync}
-                refreshKey={refreshKey}
-                testID="diagnosis-contact-notice"
-              />
-            ) : null}
+            {contactText === null ? null : <ContactNotice text={contactText} />}
             {confirmedAt === null ? null : <ConfirmationTime text={confirmedAt} />}
-            {confirmed ? <DeathFactorsBox factors={diagnosis.deathFactors} /> : null}
           </>
         )}
         {view.open ? null : (

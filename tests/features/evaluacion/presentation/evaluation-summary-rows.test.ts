@@ -40,7 +40,7 @@ describe('summaryBlocksOf', () => {
   it('shows every field of a complete draft with its unit or label', () => {
     expect(valuesOf(completeDraft())).toEqual({
       bleedingMl: '600 mL',
-      method: 'Bolsa obstétrica graduada',
+      method: 'Bolsa graduada',
       bleedingTime: 'Menos de 2 horas',
       systolic: '100 mmHg',
       diastolic: '60 mmHg',
@@ -50,7 +50,7 @@ describe('summaryBlocksOf', () => {
       consciousness: 'Normal',
       skinColor: 'Normal',
       capillaryRefill: '3 segundos o menos',
-      hemoglobinTenthsGdl: '9,5 g/dL (Menor de 10 g/dL)',
+      hemoglobinTenthsGdl: '9,5 g/dL (Menor o igual de 10 g/dL)',
       collapseOrCoagulopathy: 'No',
     });
   });
@@ -83,13 +83,14 @@ describe('summaryBlocksOf', () => {
         .hemoglobinTenthsGdl;
 
     it('shows only the box that was marked when there is no exact value', () => {
-      expect(hemoglobin('UNDER_10', null)).toBe('Menor de 10 g/dL');
-      expect(hemoglobin('NOT_AVAILABLE', null)).toBe('Dato no disponible');
+      expect(hemoglobin('UNDER_10', null)).toBe('Menor o igual de 10 g/dL');
+      expect(hemoglobin('NOT_AVAILABLE', null)).toBe('Dato no disponible en el momento');
     });
 
     it('shows the exact value and the state that follows from it', () => {
-      expect(hemoglobin(null, 95)).toBe('9,5 g/dL (Menor de 10 g/dL)');
-      expect(hemoglobin(null, 100)).toBe('10,0 g/dL');
+      expect(hemoglobin(null, 95)).toBe('9,5 g/dL (Menor o igual de 10 g/dL)');
+      expect(hemoglobin(null, 100)).toBe('10,0 g/dL (Menor o igual de 10 g/dL)');
+      expect(hemoglobin(null, 101)).toBe('10,1 g/dL');
       expect(hemoglobin(null, 123)).toBe('12,3 g/dL');
     });
 

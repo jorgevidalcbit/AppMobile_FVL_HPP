@@ -1,14 +1,12 @@
 /**
  * Guide and information tabs. Their content is not defined yet, so both say
- * "Próximamente"; the information tab holds the logout for now and, since HU-12, the link to the settings of the
- * milestone alerts of the stopwatch.
+ * "Próximamente"; the information tab holds the logout for now.
  *
  * @author Juan David Romero
  * @version 1.1.0
  */
 
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { Button, Text } from 'react-native-paper';
@@ -66,11 +64,7 @@ export const InformationScreen = (): ReactElement => {
 
   return (
     <UpcomingScreen title="Información">
-      <View
-        style={styles.versionsCard}
-        accessibilityRole="summary"
-        testID="information-versions"
-      >
+      <View style={styles.versionsCard} accessibilityRole="summary" testID="information-versions">
         <Text variant="titleSmall" style={styles.versionsTitle} accessibilityRole="header">
           Versiones del sistema
         </Text>
@@ -102,18 +96,6 @@ export const InformationScreen = (): ReactElement => {
       {/* Provisional: el diseño no ubica "Cerrar sesión"; vive aquí hasta que se defina. */}
       <View style={styles.actions}>
         {errorMessage ? <Notice message={errorMessage} inline /> : null}
-        <Button
-          mode="outlined"
-          onPress={() => router.push('/atencion/avisos')}
-          textColor={colors.authAction}
-          style={styles.button}
-          contentStyle={styles.buttonContent}
-          accessibilityRole="button"
-          accessibilityLabel="Avisos del cronómetro"
-          testID="information-alert-settings"
-        >
-          Avisos del cronómetro
-        </Button>
         <Button
           mode="outlined"
           onPress={() => void logout()}

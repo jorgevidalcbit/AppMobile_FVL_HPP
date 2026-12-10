@@ -3,17 +3,15 @@
  * events. The same facts always give the same header, whatever order the events were saved in.
  *
  * The level, the code, the sync state and (since HU-03) the last measurement have data, and since
- * HU-07 so does the stage, which arrives as a value calculated by the rules (`derivedStage`), and
- * since HU-10 the mark of massive hemorrhage (`derivedMassive`, sticky like the rule). The
- * stopwatch and the actions are typed slots that stay empty until their stories write the
- * events below (the shape of `DecisionEvent` is PROVISIONAL: the story that writes each event maps
- * its real fields to it). Since HU-12 the stopwatch starts at the confirmation instant that the rules
- * give (`derivedConfirmedAt`, `t_confirmacion`: one stopwatch per attention, N-06) and the milestones
- * come from the rules too. `HeaderMeasurement` is not the stored measurement: `loadHeaderFacts`
- * builds it from each one, computing the IC with the rules engine. Tested with synthetic events.
+ * HU-07 so does the stage, which arrives as a value calculated by the rules (`derivedStage`). The
+ * stopwatch, the massive hemorrhage mark and the actions are typed slots that stay empty until
+ * their stories write the events below (the shape of `DecisionEvent` is PROVISIONAL: the story
+ * that writes each event maps its real fields to it). `HeaderMeasurement` is not the stored
+ * measurement: `loadHeaderFacts` builds it from each one, computing the IC with the rules engine.
+ * Tested with synthetic events.
  *
  * @author Jorge Vidal Orozco
- * @version 1.6.0
+ * @version 1.3.0
  */
 
 import { isOpen, type Attention } from './attention';
@@ -31,9 +29,9 @@ export type HeaderAction = 'reevaluate' | 'history' | 'contact-padrino';
 
 export const HEADER_ACTIONS: readonly HeaderAction[] = ['reevaluate', 'history', 'contact-padrino'];
 
-// Las acciones que la app ofrece con una HPP confirmada: «Reevaluar» e «Historial» (HU-06, E-09) y
-// «Contactar Hospital Padrino» (HU-13, R-PD-03).
-export const AVAILABLE_HEADER_ACTIONS: readonly HeaderAction[] = HEADER_ACTIONS;
+// Las acciones que la app ofrece con una HPP confirmada: «Reevaluar» e «Historial» (HU-06, E-09).
+// «Contactar Hospital Padrino» llega con su historia (HU-13).
+export const AVAILABLE_HEADER_ACTIONS: readonly HeaderAction[] = ['reevaluate', 'history'];
 
 export type HeaderStopwatch = {
   readonly startedAt: number;
@@ -90,12 +88,6 @@ export type BuildHeaderInput = {
   readonly derivedStage?: HeaderStage | null;
   // HPP confirmada según las reglas (HU-06): habilita las acciones aunque no exista un evento de decisión.
   readonly derivedConfirmed?: boolean;
-  // Instante de la confirmación según las reglas (HU-12, `t_confirmacion`): inicia el cronómetro cuando no
-  // hay un evento de decisión. Sin HPP confirmada no se usa.
-  readonly derivedConfirmedAt?: number | null;
-  // Marca de hemorragia masiva según las reglas (HU-10). Con la HPP confirmada, una marca en «Sí» (de las
-  // reglas o de un evento de decisión) se muestra siempre: una vez activa no se apaga (R-MA-01).
-  readonly derivedMassive?: boolean;
   // Acciones que se ofrecen con una HPP confirmada; por omisión las tres del contrato del encabezado.
   readonly actions?: readonly HeaderAction[];
 };
@@ -141,8 +133,6 @@ export const buildHeader = ({
   milestones = [],
   derivedStage = null,
   derivedConfirmed = false,
-  derivedConfirmedAt = null,
-  derivedMassive = false,
   actions = HEADER_ACTIONS,
 }: BuildHeaderInput): HeaderView => {
   // Se ordena por (hora, identificador): el orden en que se guardaron no cambia el resultado.
@@ -166,13 +156,14 @@ export const buildHeader = ({
   const decidedMassive = confirmed
     ? lastOf(decisions.filter((decision) => typeof decision.massive === 'boolean'))?.massive
     : undefined;
-  const massive = decidedMassive === true || ((confirmed || derivedConfirmed) && derivedMassive);
-  // El evento de decisión manda; si no existe, la hora de confirmación que dan las reglas (HU-12).
-  const startedAt =
-    confirmation?.occurredAt ??
-    (derivedConfirmed && Number.isFinite(derivedConfirmedAt) ? derivedConfirmedAt : null);
+  const massive = decidedMassive === true;
   const stopwatch: HeaderStopwatch | null =
-    startedAt === null ? null : { startedAt, elapsedMs: Math.max(0, now - startedAt) };
+    confirmation === undefined
+      ? null
+      : {
+          startedAt: confirmation.occurredAt,
+          elapsedMs: Math.max(0, now - confirmation.occurredAt),
+        };
 
   return {
     attentionId: attention.attentionId,

@@ -3,14 +3,11 @@
  * saved measurements, as a banner with the stage and MSG-11, the two rows that say where it comes
  * from (by IC and by volume), the findings of the last evaluation and the button «Iniciar manejo
  * inmediato». The stage is read, never decided here, and never stored; the notice is the engine's.
- * With the mark of massive hemorrhage on (HU-10) the banner «Hemorragia masiva» with MSG-13 comes
- * next to the stage, and the consultation aids of HU-08 (wheel of the shock index, shock table and,
- * in medium or high complexity, «Gases arteriales») are always offered below. Without a confirmed
- * hemorrhage there is no stage to show. «Volver al resultado» is always there:
+ * Without a confirmed hemorrhage there is no stage to show. «Volver al resultado» is always there:
  * the stack has no native header and no swipe back, so P-06 brings its own way back to P-05.
  *
  * @author Jorge Vidal Orozco
- * @version 1.2.0
+ * @version 1.0.0
  */
 
 import type { ReactElement } from 'react';
@@ -21,10 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../../../core/theme';
 import { Notice } from '../../../../shared/components/notice';
 import { LargeButton } from '../../../../shared/ui/large-button';
-import { type ShockAid, aidsForLevel } from '../../../atencion';
-import { AidsList } from '../aids/aids-list';
 import { FindingsList } from './findings-list';
-import { MassiveBanner } from './massive-banner';
 import {
   actionsOf,
   byIcTextOf,
@@ -42,10 +36,8 @@ export type SeverityScreenProps = {
   readonly userId: string | null;
   // La pantalla vuelve a leer cuando cambia (al recuperar el foco).
   readonly refreshKey?: string;
-  // «Iniciar manejo inmediato»: abre el manejo del estadio (HU-11).
+  // «Iniciar manejo inmediato»: abre el manejo del estadio (provisional hasta la HU-11).
   readonly onStartManagement: () => void;
-  // Abre una ayuda de consulta (HU-08); se vuelve a P-06 con «Volver».
-  readonly onOpenAid: (aid: ShockAid) => void;
   // «Volver al resultado»: deja el estadio y vuelve a P-05.
   readonly onBack: () => void;
   // Solo para pruebas.
@@ -57,7 +49,6 @@ export const SeverityScreen = ({
   userId,
   refreshKey,
   onStartManagement,
-  onOpenAid,
   onBack,
   services,
 }: SeverityScreenProps): ReactElement => {
@@ -127,7 +118,6 @@ export const SeverityScreen = ({
               title={stageTitleOf(severity)}
               message={noticeTextOf(severity)}
             />
-            <MassiveBanner massive={severity.massive} />
             <View style={styles.origin}>
               <Text variant="titleMedium" style={styles.text} accessible testID="severity-by-ic">
                 {byIcTextOf(severity)}
@@ -144,7 +134,6 @@ export const SeverityScreen = ({
             <FindingsList lines={findingLinesOf(severity.findings)} />
           </>
         )}
-        <AidsList aids={aidsForLevel(view.level)} onOpen={onOpenAid} />
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: footerPadding }]}>
         {actions.startManagement ? (

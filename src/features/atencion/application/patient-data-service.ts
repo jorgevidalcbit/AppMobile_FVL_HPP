@@ -10,7 +10,7 @@
  * so changing the data of the patient after measuring does not send a body without them (D3-22).
  *
  * @author Jorge Vidal Orozco
- * @version 1.1.0
+ * @version 1.0.0
  */
 
 import type { Reader, UnitOfWork } from '../../../core/database/unit-of-work';
@@ -66,9 +66,6 @@ export type PatientDataServiceDeps = {
     | 'startChainOf'
     | 'auditEntriesOf'
     | 'measurementsOf'
-    | 'activationChainOf'
-    | 'contactsOf'
-    | 'treatmentsOf'
     | 'appendPatientData'
   >;
   readonly reader: () => Promise<Reader>;
@@ -145,9 +142,6 @@ export const createPatientDataService = ({
     const stateChanges = await repository.stateChangesOf(source, attentionId);
     const previousAudit = await repository.auditEntriesOf(source, attentionId);
     const measurementEvents = await repository.measurementsOf(source, attentionId);
-    const activationEvents = await repository.activationChainOf(source, attentionId);
-    const contactEvents = await repository.contactsOf(source, attentionId);
-    const treatmentEvents = await repository.treatmentsOf(source, attentionId);
     const correction = newStartCorrection({
       eventId: ids.uuid(),
       head,
@@ -181,9 +175,6 @@ export const createPatientDataService = ({
       startEvents: [...chain, correction],
       auditEntries: [...previousAudit, ...newAudit],
       measurementEvents,
-      activationEvents,
-      contactEvents,
-      treatmentEvents,
     });
     await unitOfWork.run(async (tx) => {
       await repository.appendPatientData(tx, {

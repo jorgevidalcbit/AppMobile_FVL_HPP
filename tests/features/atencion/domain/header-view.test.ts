@@ -4,7 +4,7 @@
  * stage of the hemorrhage also arrives calculated by the rules (D7-13).
  *
  * @author Jorge Vidal Orozco
- * @version 1.2.0
+ * @version 1.0.0
  */
 
 import {
@@ -255,8 +255,8 @@ describe('buildHeader with the stage calculated by the rules (HU-07, D7-13)', ()
 });
 
 describe('buildHeader actions of the reevaluation (HU-06, E-09)', () => {
-  it('offers the three header actions, including «Contactar Hospital Padrino» (HU-13)', () => {
-    expect(AVAILABLE_HEADER_ACTIONS).toEqual(['reevaluate', 'history', 'contact-padrino']);
+  it('offers «Reevaluar» and «Historial» now, and keeps «Contactar Hospital Padrino» for its own story', () => {
+    expect(AVAILABLE_HEADER_ACTIONS).toEqual(['reevaluate', 'history']);
     expect(HEADER_ACTIONS).toEqual(['reevaluate', 'history', 'contact-padrino']);
   });
 
@@ -265,7 +265,7 @@ describe('buildHeader actions of the reevaluation (HU-06, E-09)', () => {
       derivedConfirmed: true,
       actions: AVAILABLE_HEADER_ACTIONS,
     });
-    expect(view.actions).toEqual(['reevaluate', 'history', 'contact-padrino']);
+    expect(view.actions).toEqual(['reevaluate', 'history']);
   });
 
   it('shows no action while neither a decision nor the rules confirm the HPP', () => {
@@ -369,84 +369,5 @@ describe('levelOf (CA-01.5, CA-01.6)', () => {
   it('is the level that the header shows', () => {
     const events = [startEvent('MEDIUM_HIGH'), measurementEvent()];
     expect(header(events).level).toBe(levelOf(events));
-  });
-});
-
-describe('buildHeader mark of massive hemorrhage derived by the rules (HU-10)', () => {
-  it('shows the banner when the rules mark it and the HPP is confirmed, with no decision event', () => {
-    const view = header([startEvent()], { derivedConfirmed: true, derivedMassive: true });
-    expect(view.massive).toBe(true);
-    expect(view.stopwatch).toBeNull();
-  });
-
-  it('shows nothing while the rules do not mark it', () => {
-    expect(header([startEvent()], { derivedConfirmed: true, derivedMassive: false }).massive).toBe(
-      false,
-    );
-  });
-
-  it('does not show the mark without a confirmed HPP, whatever the rules derive', () => {
-    expect(header([startEvent()], { derivedConfirmed: false, derivedMassive: true }).massive).toBe(
-      false,
-    );
-  });
-
-  it('keeps the mark on when a later decision says it is over, as the rule does (R-MA-01)', () => {
-    const view = header(
-      [
-        startEvent(),
-        decisionEvent({ eventId: 'd1', at: T0 + 100_000, massive: true }),
-        decisionEvent({ eventId: 'd2', at: T0 + 200_000, massive: false }),
-      ],
-      { derivedMassive: true },
-    );
-    expect(view.massive).toBe(true);
-  });
-});
-
-describe('buildHeader stopwatch from the confirmation of the rules (HU-12, N-06)', () => {
-  const CONFIRMED_AT = T0 + 120_000;
-  const rules = { derivedConfirmed: true, derivedConfirmedAt: CONFIRMED_AT };
-
-  it('starts at the confirmation instant that the rules give, with no decision event', () => {
-    const view = header([startEvent()], rules);
-    expect(view.stopwatch).toEqual({ startedAt: CONFIRMED_AT, elapsedMs: NOW - CONFIRMED_AT });
-  });
-
-  it('needs the HPP to be confirmed: an instant alone does not start it', () => {
-    expect(header([startEvent()], { derivedConfirmedAt: CONFIRMED_AT }).stopwatch).toBeNull();
-    expect(header([startEvent()], { derivedConfirmed: true }).stopwatch).toBeNull();
-  });
-
-  it('ignores an instant that is not a number', () => {
-    expect(
-      header([startEvent()], { derivedConfirmed: true, derivedConfirmedAt: Number.NaN }).stopwatch,
-    ).toBeNull();
-    expect(
-      header([startEvent()], { derivedConfirmed: true, derivedConfirmedAt: null }).stopwatch,
-    ).toBeNull();
-  });
-
-  it('lets an event of decision win, as before (one stopwatch per attention)', () => {
-    const view = header([startEvent(), decisionEvent({ at: T0 + 60_000 })], rules);
-    expect(view.stopwatch?.startedAt).toBe(T0 + 60_000);
-  });
-
-  it('never goes negative if the phone clock is behind the confirmation', () => {
-    expect(
-      header([startEvent()], { ...rules, now: CONFIRMED_AT - 5_000 }).stopwatch?.elapsedMs,
-    ).toBe(0);
-  });
-
-  it('names the next milestone from the milestones of the rules', () => {
-    const milestones = [
-      { minute: 5, label: 'diagnóstico' },
-      { minute: 10, label: 'manejo con medicamentos' },
-    ];
-    const at = (minutes: number) =>
-      header([startEvent()], { ...rules, milestones, now: CONFIRMED_AT + minutes * 60_000 });
-    expect(at(0).nextMilestone).toEqual(milestones[0]);
-    expect(at(5).nextMilestone).toEqual(milestones[1]);
-    expect(at(10).nextMilestone).toBeNull();
   });
 });

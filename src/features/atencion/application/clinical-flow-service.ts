@@ -22,7 +22,7 @@
  * result, which is where the rules fall back to (R-RE-00).
  *
  * @author Jorge Vidal Orozco
- * @version 1.3.3
+ * @version 1.3.1
  */
 
 import type { Reader, UnitOfWork } from '../../../core/database/unit-of-work';
@@ -162,8 +162,6 @@ export type SeverityView = {
   // Nulo mientras no haya un estadio que mostrar (CA-07.7).
   readonly severity: Severity | null;
   readonly open: boolean;
-  // Nivel de la atención: decide qué ayudas de consulta ofrece P-06 (HU-08, CA-08.1, CA-08.2).
-  readonly level: ComplexityLevel;
 };
 
 export type LoadSeverityResult =
@@ -245,9 +243,6 @@ export type ClinicalFlowDeps = {
     | 'startChainOf'
     | 'auditEntriesOf'
     | 'measurementsOf'
-    | 'activationChainOf'
-    | 'contactsOf'
-    | 'treatmentsOf'
     | 'appendMeasurement'
     | 'appendClosure'
   >;
@@ -266,12 +261,6 @@ type Context = {
   readonly startEvents: Awaited<ReturnType<AttentionRepository['startChainOf']>>;
   readonly auditEntries: Awaited<ReturnType<AttentionRepository['auditEntriesOf']>>;
   readonly measurements: readonly MeasurementEvent[];
-  // Activaciones del equipo (HU-11): no cambian lo clínico, pero toda operación las lleva en el cuerpo.
-  readonly activationEvents: Awaited<ReturnType<AttentionRepository['activationChainOf']>>;
-  // Contactos con el Hospital Padrino (HU-13): tampoco cambian lo clínico y viajan en todo cuerpo.
-  readonly contactEvents: Awaited<ReturnType<AttentionRepository['contactsOf']>>;
-  // Pasos A-B-C (HU-14): tampoco cambian lo clínico del flujo y viajan en todo cuerpo.
-  readonly treatmentEvents: Awaited<ReturnType<AttentionRepository['treatmentsOf']>>;
   readonly level: ComplexityLevel;
   readonly patient: PatientData;
 };
@@ -383,9 +372,6 @@ export const createClinicalFlowService = ({
         startEvents,
         auditEntries: await repository.auditEntriesOf(source, attentionId),
         measurements: await repository.measurementsOf(source, attentionId),
-        activationEvents: await repository.activationChainOf(source, attentionId),
-        contactEvents: await repository.contactsOf(source, attentionId),
-        treatmentEvents: await repository.treatmentsOf(source, attentionId),
         level: head.complexity,
         patient: patientDataOf(head),
       },
@@ -566,9 +552,6 @@ export const createClinicalFlowService = ({
         startEvents: context.startEvents,
         auditEntries: context.auditEntries,
         measurementEvents: [...context.measurements, measurement],
-        activationEvents: context.activationEvents,
-        contactEvents: context.contactEvents,
-        treatmentEvents: context.treatmentEvents,
       });
       await unitOfWork.run(async (tx) => {
         await repository.appendMeasurement(tx, {
@@ -657,7 +640,7 @@ export const createClinicalFlowService = ({
       const open = isOpen(context.attention);
       // Sin mediciones no hay estadio que calcular, ni hacen falta las reglas (CA-07.7).
       if (context.measurements.length === 0) {
-        return { ok: true, view: { severity: null, open, level: context.level } };
+        return { ok: true, view: { severity: null, open } };
       }
       const state = motorOf();
       if (state.status !== 'ready') {
@@ -672,7 +655,6 @@ export const createClinicalFlowService = ({
       return {
         ok: true,
         view: {
-          level: context.level,
           severity: readSeverity({
             motor: state.motor,
             state: rebuilt,
@@ -760,9 +742,6 @@ export const createClinicalFlowService = ({
         startEvents: context.startEvents,
         auditEntries: context.auditEntries,
         measurementEvents: context.measurements,
-        activationEvents: context.activationEvents,
-        contactEvents: context.contactEvents,
-        treatmentEvents: context.treatmentEvents,
       });
       await unitOfWork.run(async (tx) => {
         await repository.appendClosure(tx, {

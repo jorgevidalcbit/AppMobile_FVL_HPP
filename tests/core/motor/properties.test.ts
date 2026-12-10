@@ -50,11 +50,11 @@ describe('determinism (P27, CA-E08.8)', () => {
     );
   });
 
-  it('a volume of 500 mL or more is always a positive diagnosis (criterion A)', () => {
+  it('a volume of 500 mL or more in less than 2 hours is always a positive diagnosis (criterion A)', () => {
     fc.assert(
       fc.property(inputs, fc.integer({ min: 500, max: 3000 }), (data, volume) => {
         const result = PORT.evaluate(
-          freshState({ ...data, volumen_sangrado: volume }),
+          freshState({ ...data, volumen_sangrado: volume, tiempo_sangrado: 'menos_2h' }),
           'P-04',
           'confirmar',
           options,

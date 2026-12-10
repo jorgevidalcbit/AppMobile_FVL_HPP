@@ -1,21 +1,20 @@
 /**
  * Audit of the changes of critical data (E-07): who changed which field, from which value to
  * which, and when. The list of audited fields lives in this single module so each next unit adds
- * its own (procedure, response of the bleeding control, closing); HU-11 adds the leader. An entry is immutable and
- * is saved in the same transaction as the change it records.
+ * its own (procedure, response of the bleeding control, closing). An entry is immutable and is
+ * saved in the same transaction as the change it records.
  *
  * Replaying the entries of a field in order, starting from an empty value, gives the current value
  * (CA-E07.7): each entry starts from the value the previous one left.
  *
  * @author Jorge Vidal Orozco
- * @version 1.1.0
+ * @version 1.0.0
  */
 
 import { formatWeight } from './patient-data';
 
 // Datos críticos de esta unidad (D2-03): por confirmar con la Fundación.
-// El líder del equipo (HU-11) cambia con la activación, no con los datos de la paciente (D11-06).
-export const AUDITED_FIELDS = ['BIRTH_DATE', 'WEIGHT_KG', 'LEADER'] as const;
+export const AUDITED_FIELDS = ['BIRTH_DATE', 'WEIGHT_KG'] as const;
 
 export type AuditedField = (typeof AUDITED_FIELDS)[number];
 
@@ -53,15 +52,12 @@ export type AuditedChange = {
   readonly newValue: string | null;
 };
 
-// Valor canónico de cada campo: fecha `YYYY-MM-DD`, peso en kg con un decimal y punto (`65.0`) y el
-// texto del líder (vacío mientras la atención no tenga activación).
+// Valor canónico de cada campo: fecha `YYYY-MM-DD` y peso en kg con un decimal y punto (`65.0`).
 export const auditedValuesOf = (
   data: PatientData,
-  leader: string | null = null,
 ): Readonly<Record<AuditedField, string | null>> => ({
   BIRTH_DATE: data.birthDate,
   WEIGHT_KG: data.weightTenthsKg === null ? null : formatWeight(data.weightTenthsKg, '.'),
-  LEADER: leader,
 });
 
 // Campos cuyo valor canónico difiere entre el vigente y el nuevo; vacío si no cambió nada (D2-04).
@@ -77,13 +73,6 @@ export const changesBetween = (
     newValue: after[field],
   }));
 };
-
-// Cambio del líder entre el vigente y el nuevo; null si el texto es el mismo (D11-04).
-export const leaderChangeBetween = (
-  previous: string | null,
-  next: string | null,
-): AuditedChange | null =>
-  previous === next ? null : { field: 'LEADER', previousValue: previous, newValue: next };
 
 // Orden de la repetición: por inserción local y, sin ella, por hora e identificador.
 export const compareAuditEntries = (first: AuditEntry, second: AuditEntry): number => {
@@ -103,7 +92,6 @@ export const replayAudit = (
   const values: Record<AuditedField, string | null> = {
     BIRTH_DATE: null,
     WEIGHT_KG: null,
-    LEADER: null,
   };
   for (const entry of [...entries].sort(compareAuditEntries)) {
     if (values[entry.field] !== entry.previousValue) {

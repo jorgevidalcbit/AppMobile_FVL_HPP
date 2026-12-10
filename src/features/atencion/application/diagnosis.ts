@@ -3,16 +3,14 @@
  * from the saved measurements. The result is calculated, never stored (D4-02): `CONFIRMED` once any
  * measurement meets criterion A or B (it stays confirmed afterwards), `NOT_MET` while none has, and
  * `null` (undetermined) when there is nothing to read (CA-04.11). The thresholds belong to the
- * engine: this module copies none. With the HPP confirmed it also gives the seven factors of the box
- * «Probabilidad de muerte» (HU-09). Pure code apart from the engine calls.
+ * engine: this module copies none. Pure code apart from the engine calls.
  *
  * @author Jorge Vidal Orozco
- * @version 1.2.0
+ * @version 1.1.0
  */
 
 import type { EstadoSesion, MotorPort } from '../../../core/motor';
 import { compareEvents, type MeasurementEvent } from '../domain';
-import { readDeathFactors, type DeathFactor } from './death-factors';
 
 export type DiagnosisResult = 'CONFIRMED' | 'NOT_MET';
 
@@ -39,9 +37,6 @@ export type Diagnosis = {
   readonly confirmedAt: number | null;
   readonly confirmedOffsetMin: number | null;
   readonly notices: readonly DiagnosisNotice[];
-  // La caja «Probabilidad de muerte» (HU-09): los siete factores con el resaltado de la última
-  // medición; vacía mientras la hemorragia no esté confirmada.
-  readonly deathFactors: readonly DeathFactor[];
 };
 
 export type ReadDiagnosisInput = {
@@ -126,7 +121,6 @@ export const readDiagnosis = ({
       confirmedAt,
       confirmedOffsetMin: offsetAt(measurements, confirmedAt),
       notices: noticesOf(motor, state, confirming),
-      deathFactors: readDeathFactors({ motor, state }),
     };
   }
   if (sesion.resultado_diagnostico === 'no_cumple') {
@@ -137,7 +131,6 @@ export const readDiagnosis = ({
       confirmedAt: null,
       confirmedOffsetMin: null,
       notices: noticesOf(motor, state),
-      deathFactors: [],
     };
   }
   return null;

@@ -5,16 +5,10 @@
  * from the service; here there is only text, in the Roman numerals of the interface.
  *
  * @author Jorge Vidal Orozco
- * @version 1.1.0
+ * @version 1.0.0
  */
 
-import {
-  formatIC,
-  formatTenths,
-  type Massive,
-  type Severity,
-  type SeverityFindings,
-} from '../../../atencion';
+import { formatIC, formatTenths, type Severity, type SeverityFindings } from '../../../atencion';
 import {
   CAPILLARY_REFILL_LABELS,
   CONSCIOUSNESS_LABELS,
@@ -28,12 +22,6 @@ export const stageTitleOf = (severity: Severity): string => STAGE_LABELS[severit
 // MSG-11 tal como lo dio el motor; nulo si el motor no lo dio.
 export const noticeTextOf = (severity: Severity): string | null =>
   severity.notices.find((notice) => notice.id === 'MSG-11')?.text ?? null;
-
-// Lo que lee el lector de pantalla del banner de la hemorragia masiva: el título y el aviso MSG-13.
-export const massiveLabelOf = (massive: Massive): string =>
-  massive.notice === null
-    ? SEVERITY_TEXTS.massiveTitle
-    : `${SEVERITY_TEXTS.massiveTitle}. ${massive.notice.text}`;
 
 // P06-S02: el estadio por IC con el IC de la medición que lo asignó.
 export const byIcTextOf = (severity: Severity): string => {

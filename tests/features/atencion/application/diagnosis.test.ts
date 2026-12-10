@@ -158,7 +158,6 @@ describe('readDiagnosis · «No cumple» (CA-04.8, CA-04.11)', () => {
       confirmedAt: null,
       confirmedOffsetMin: null,
       notices: [{ id: 'MSG-09', text: MSG_09, critical: false }],
-      deathFactors: [],
     });
   });
 

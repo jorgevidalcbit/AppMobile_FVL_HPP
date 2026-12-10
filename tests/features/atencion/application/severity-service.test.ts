@@ -60,21 +60,7 @@ describe('loadSeverity', () => {
     const attentionId = await s.startWithPatient();
     expect(await s.flow.loadSeverity(attentionId, USER)).toEqual({
       ok: true,
-      view: { severity: null, open: true, level: 'LOW' },
-    });
-  });
-
-  it('gives the level of the attention, which decides the consultation aids (HU-08)', async () => {
-    const s = setup({ motor: () => UNAVAILABLE });
-    const medium = await s.startWithPatient('MEDIUM_HIGH');
-    expect(await s.flow.loadSeverity(medium, USER)).toMatchObject({
-      ok: true,
-      view: { level: 'MEDIUM_HIGH' },
-    });
-    const low = await s.startWithPatient('LOW');
-    expect(await s.flow.loadSeverity(low, USER)).toMatchObject({
-      ok: true,
-      view: { level: 'LOW' },
+      view: { severity: null, open: true },
     });
   });
 
@@ -123,7 +109,7 @@ describe('loadSeverity', () => {
     await measure(s, attentionId, draft());
     expect(await s.flow.loadSeverity(attentionId, USER)).toEqual({
       ok: true,
-      view: { severity: null, open: true, level: 'LOW' },
+      view: { severity: null, open: true },
     });
   });
 

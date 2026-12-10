@@ -7,13 +7,13 @@
  * goes P-03 → P-04 → P-05 on top of the summary, with «Corregir datos» giving the draft back and
  * «Volver» throwing it away; P-05 (HU-04) opens a new evaluation, the severity or the closing of the
  * attention, and the summary opens it; P-06 (HU-07) shows the stage under the same header, opens the
- * management P-07 (HU-11) and comes back (CA-01.1 to CA-01.8, CA-02.1, CA-02.6, CA-02.7, CA-03.9 to
+ * provisional management screen (P-07 is HU-11) and comes back (CA-01.1 to CA-01.8, CA-02.1, CA-02.6, CA-02.7, CA-03.9 to
  * CA-03.12, CA-04.8, CA-04.9, CA-04.12, CA-07.9, D7-13, R-NAV-01). A reevaluation (HU-06) goes back to the screen it started from and says
  * MSG-12 or MSG-11 under the header, or opens the management when the stage went up; the history
  * P-13 opens on top of any screen of the attention and comes back (E-09).
  *
  * @author Jorge Vidal Orozco
- * @version 1.6.0
+ * @version 1.3.0
  */
 
 import { act, fireEvent, waitFor, within } from '@testing-library/react-native';
@@ -28,20 +28,11 @@ import EvaluationRoute from '../../app/atencion/[id]/evaluacion';
 import EvaluationSummaryRoute from '../../app/atencion/[id]/evaluacion/resumen';
 import HistoryRoute from '../../app/atencion/[id]/historial';
 import AttentionSummaryRoute from '../../app/atencion/[id]/index';
-import AbcdeRoute from '../../app/atencion/[id]/abcde';
-import AidRoute from '../../app/atencion/[id]/ayuda';
-import ControlRoute from '../../app/atencion/[id]/control';
 import ManagementRoute from '../../app/atencion/[id]/manejo';
 import PatientDataRoute from '../../app/atencion/[id]/paciente';
 import DiagnosisRoute from '../../app/atencion/[id]/resultado';
 import SeverityRoute from '../../app/atencion/[id]/severidad';
 import NewAttentionRoute from '../../app/atencion/nueva';
-import type {
-  ActivationView,
-  LoadActivationResult,
-  SaveActivationInput,
-  SaveActivationResult,
-} from '../../src/features/atencion/application/activation-service';
 import type { StartAttentionResult } from '../../src/features/atencion/application/attention-service';
 import type {
   CloseInput,
@@ -55,10 +46,6 @@ import type {
 } from '../../src/features/atencion/application/clinical-flow-service';
 import type { HeaderFacts } from '../../src/features/atencion/application/header-facts';
 import type {
-  MarkTreatmentInput,
-  VoidTreatmentInput,
-} from '../../src/features/atencion/application/treatment-service';
-import type {
   PatientDataView,
   SavePatientDataInput,
   SavePatientDataResult,
@@ -69,8 +56,6 @@ import { useEvaluationDraftStore } from '../../src/features/evaluacion/presentat
 import { createOutboxStatusChannel } from '../../src/features/offline/application/outbox-status-channel';
 import { confirmedDiagnosis, notMetDiagnosis, viewOf } from '../support/diagnosis-views';
 import { historyViewOf } from '../support/history-views';
-import { createFakeAbcde, type FakeAbcde } from '../support/abcde-views';
-import { activationViewOf, DONE_AT, DONE_CLOCK } from '../support/management-views';
 import { USER } from '../support/fakes';
 import { completeDraft, measurementFor } from '../support/measurement-fixtures';
 import { emptyPatientView, filledPatientView } from '../support/patient-fixtures';
@@ -97,31 +82,8 @@ const mockLoadDiagnosis = jest.fn<Promise<LoadDiagnosisResult>, [string, string]
 const mockLoadSeverity = jest.fn<Promise<LoadSeverityResult>, [string, string]>();
 const mockLoadHistory = jest.fn<Promise<LoadHistoryResult>, [string, string]>();
 const mockClose = jest.fn<Promise<CloseResult>, [CloseInput, (() => void)?]>();
-const mockLoadActivation = jest.fn<Promise<LoadActivationResult>, [string, string]>();
-const mockSaveActivation = jest.fn<
-  Promise<SaveActivationResult>,
-  [SaveActivationInput, (() => void)?]
->();
-// P-08 (HU-14): un servicio en memoria que se rehace en cada prueba.
-let abcde: FakeAbcde = createFakeAbcde();
 const mockRequestSync = jest.fn<'started', [string]>(() => 'started');
 const mockChannel = createOutboxStatusChannel();
-
-// Contacto con el Hospital Padrino (HU-13): estas pruebas no leen avisos de contacto, así que el panel de
-// P-05 y P-07 no tiene nada que mostrar; sus pruebas propias están en `contact-panel.test.tsx`.
-const mockContactServices = {
-  loadContactPrompt: async () => ({
-    ok: true as const,
-    prompt: {
-      reason: 'HPP_CONFIRMATION' as const,
-      notices: [],
-      contacts: [],
-      settled: false,
-      open: true,
-    },
-  }),
-  registerContact: async () => ({ ok: true as const, saved: true as const, contacts: [] }),
-};
 
 jest.mock('../../src/features/atencion/infrastructure/attention-services', () => ({
   getAttentionServices: () => ({
@@ -131,19 +93,6 @@ jest.mock('../../src/features/atencion/infrastructure/attention-services', () =>
     savePatientData: (input: SavePatientDataInput, afterSave?: () => void) =>
       mockSavePatient(input, afterSave),
     loadDiagnosis: (id: string, userId: string) => mockLoadDiagnosis(id, userId),
-    // Cronómetro y avisos de hitos (HU-12): sin avisos y sin notificaciones del sistema.
-    milestones: {
-      start: async () => ({ notifications: 'granted', showNotificationsNotice: false }),
-      check: async () => ({
-        alert: null,
-        preferences: { sound: true, vibration: true },
-        clockChange: null,
-      }),
-      stop: async () => undefined,
-      preferences: async () => ({ sound: true, vibration: true }),
-      savePreferences: async () => undefined,
-      catalog: () => [],
-    },
   }),
   getEvaluationServices: () => ({
     previewShockIndex: (heartRate: number | null, systolic: number | null) =>
@@ -156,20 +105,6 @@ jest.mock('../../src/features/atencion/infrastructure/attention-services', () =>
     loadSeverity: (id: string, userId: string) => mockLoadSeverity(id, userId),
     loadHistory: (id: string, userId: string) => mockLoadHistory(id, userId),
     closeAttention: (input: CloseInput, afterSave?: () => void) => mockClose(input, afterSave),
-    ...mockContactServices,
-  }),
-  getAbcdeServices: () => ({
-    loadAbcde: (id: string, userId: string) => abcde.api.loadAbcde(id, userId),
-    markTreatment: (input: MarkTreatmentInput, afterSave?: () => void) =>
-      abcde.api.markTreatment(input, afterSave),
-    voidTreatment: (input: VoidTreatmentInput, afterSave?: () => void) =>
-      abcde.api.voidTreatment(input, afterSave),
-  }),
-  getManagementServices: () => ({
-    loadActivation: (id: string, userId: string) => mockLoadActivation(id, userId),
-    saveActivation: (input: SaveActivationInput, afterSave?: () => void) =>
-      mockSaveActivation(input, afterSave),
-    ...mockContactServices,
   }),
 }));
 
@@ -203,9 +138,6 @@ const facts = (level: 'LOW' | 'MEDIUM_HIGH', closed = false): HeaderFacts => ({
   measurements: [],
   stage: null,
   confirmed: false,
-  massive: false,
-  confirmedAt: null,
-  milestones: [],
 });
 
 // La misma atención con una evaluación confirmada (600 mL, 100/60, FC 110, IC 1,10).
@@ -225,8 +157,6 @@ const typeEvaluation = async (): Promise<void> => {
 };
 
 let patient: PatientDataView = filledPatientView();
-// La activación de la atención (HU-11): el servicio de prueba la actualiza al guardar, como la base real.
-let activation: ActivationView = activationViewOf();
 
 const typeBirthDate = async (day: string, month: string, year: string): Promise<void> => {
   await fireEvent.changeText(await screen.findByTestId('birth-day'), day);
@@ -245,15 +175,11 @@ const routes = {
   'atencion/[id]/evaluacion/resumen': EvaluationSummaryRoute,
   'atencion/[id]/resultado': DiagnosisRoute,
   'atencion/[id]/severidad': SeverityRoute,
-  'atencion/[id]/ayuda': AidRoute,
   'atencion/[id]/manejo': ManagementRoute,
-  'atencion/[id]/abcde': AbcdeRoute,
-  'atencion/[id]/control': ControlRoute,
   'atencion/[id]/historial': HistoryRoute,
 };
 
 beforeEach(() => {
-  abcde = createFakeAbcde();
   mockStart.mockReset();
   mockStart.mockImplementation(async (_input, afterSave) => {
     afterSave?.();
@@ -272,26 +198,6 @@ beforeEach(() => {
     });
     afterSave?.();
     return { ok: true, changed: true };
-  });
-  activation = activationViewOf();
-  mockLoadActivation.mockReset();
-  mockLoadActivation.mockImplementation(async () => ({ ok: true, view: activation }));
-  mockSaveActivation.mockReset();
-  mockSaveActivation.mockImplementation(async (input, afterSave) => {
-    const leader = input.leader.trim() === '' ? null : input.leader.trim();
-    const changed =
-      leader !== activation.activation.leader ||
-      (input.markDone && !activation.activation.teamDefined);
-    const doneAt = input.markDone && activation.doneAt === null ? DONE_AT : activation.doneAt;
-    activation = {
-      ...activation,
-      activation: { teamDefined: activation.activation.teamDefined || input.markDone, leader },
-      doneAt,
-    };
-    if (changed) {
-      afterSave?.();
-    }
-    return { ok: true, changed, activation: activation.activation, doneAt };
   });
   mockLoadDiagnosis.mockReset();
   mockLoadDiagnosis.mockResolvedValue(viewOf(null));
@@ -856,87 +762,20 @@ describe('route /atencion/{id}/severidad (P-06 under the persistent header, HU-0
     expect(screen.queryByTestId('header-stage')).toBeNull();
   });
 
-  it('opens P-07 with «Iniciar manejo inmediato» under the same header and comes back (HU-11)', async () => {
+  it('opens the provisional management with «Iniciar manejo inmediato» under the same header and comes back', async () => {
     mockLoadSeverity.mockResolvedValue(severityViewOf(stageThreeSeverity()));
     await renderRouter(routes, { initialUrl: `/atencion/${ID}/severidad` });
     await fireEvent.press(await screen.findByTestId('severity-start-management'));
     await waitFor(() => expect(screen).toHavePathname(`/atencion/${ID}/manejo`));
-    expect(await screen.findByTestId('management-first-action')).toHaveTextContent(
-      'Defina el Líder y establezca las posiciones',
+    expect(await screen.findByTestId('management-pending-text')).toHaveTextContent(
+      'El manejo del estadio llega con la historia HU-11.',
     );
     expect(screen.getByTestId('header-level')).toBeTruthy();
-    expect(mockLoadActivation).toHaveBeenCalledWith(ID, USER.id);
-    await fireEvent.press(screen.getByTestId('management-back'));
+    await fireEvent.press(screen.getByTestId('management-pending-back'));
     await waitFor(() => expect(screen).toHavePathname(`/atencion/${ID}/severidad`));
     expect(await screen.findByTestId('severity-stage')).toHaveTextContent('Estadio III', {
       exact: false,
     });
-  });
-
-  it('saves the leader with «Hecho», shows the time and asks for a sync pass (HU-11, CA-11.3, CA-11.7)', async () => {
-    await renderRouter(routes, { initialUrl: `/atencion/${ID}/manejo` });
-    await fireEvent.changeText(await screen.findByTestId('management-leader'), '  Dra. Perez ');
-    await fireEvent.press(screen.getByTestId('management-done'));
-    expect(await screen.findByTestId('management-done-at')).toHaveTextContent(
-      `Hecho a las ${DONE_CLOCK}`,
-    );
-    expect(mockSaveActivation).toHaveBeenCalledWith(
-      { attentionId: ID, userId: USER.id, leader: '  Dra. Perez ', markDone: true },
-      expect.any(Function),
-    );
-    await waitFor(() => expect(mockRequestSync).toHaveBeenCalledWith('after-save'));
-  });
-
-  it('opens the ABCDE with «Iniciar ABCDE» without «Hecho» or a leader, under the same header, and comes back (HU-11, HU-14)', async () => {
-    await renderRouter(routes, { initialUrl: `/atencion/${ID}/manejo` });
-    await fireEvent.press(await screen.findByTestId('management-start-abcde'));
-    await waitFor(() => expect(screen).toHavePathname(`/atencion/${ID}/abcde`));
-    expect(await screen.findByTestId('abcde-step-A')).toBeTruthy();
-    expect(screen.getByTestId('header-level')).toBeTruthy();
-    expect(mockSaveActivation).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByTestId('abcde-back'));
-    await waitFor(() => expect(screen).toHavePathname(`/atencion/${ID}/manejo`));
-    expect(await screen.findByTestId('management-first-action')).toBeTruthy();
-  });
-
-  it('marks a step in the ABCDE, shows its hour and asks for a sync pass (HU-14, CA-14.2)', async () => {
-    await renderRouter(routes, { initialUrl: `/atencion/${ID}/abcde` });
-    await fireEvent.press(await screen.findByTestId('abcde-mark-AIRWAY'));
-    expect(await screen.findByTestId('abcde-marked-AIRWAY-0')).toHaveTextContent(
-      /^Hecho a las \d\d:\d\d$/,
-    );
-    expect(abcde.marked).toEqual([{ item: 'AIRWAY', route: null }]);
-    await waitFor(() => expect(mockRequestSync).toHaveBeenCalledWith('after-save'));
-  });
-
-  it('continues from the ABCDE with nothing marked and comes back (HU-14, CA-14.8)', async () => {
-    await renderRouter(routes, { initialUrl: `/atencion/${ID}/abcde` });
-    await fireEvent.press(await screen.findByTestId('abcde-continue'));
-    await waitFor(() => expect(screen).toHavePathname(`/atencion/${ID}/control`));
-    expect(await screen.findByTestId('control-pending-text')).toHaveTextContent(
-      'El control del sangrado y la remisión llegan con la historia HU-18.',
-    );
-    expect(abcde.marked).toEqual([]);
-    await fireEvent.press(screen.getByTestId('control-pending-back'));
-    await waitFor(() => expect(screen).toHavePathname(`/atencion/${ID}/abcde`));
-    expect(await screen.findByTestId('abcde-step-A')).toBeTruthy();
-  });
-
-  it('opens an aid on top of P-06 and comes back to P-06 with «Volver» (HU-08, CA-08.3)', async () => {
-    mockLoadSeverity.mockResolvedValue(severityViewOf(stageTwoSeverity(), true, 'MEDIUM_HIGH'));
-    await renderRouter(routes, { initialUrl: `/atencion/${ID}/severidad` });
-    await fireEvent.press(await screen.findByTestId('severity-aid-base-deficit'));
-    await waitFor(() => expect(screen).toHavePathname(`/atencion/${ID}/ayuda`));
-    expect(await screen.findByText('Gases arteriales')).toBeTruthy();
-    expect(screen.getByTestId('header-level')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('aid-back'));
-    await waitFor(() => expect(screen).toHavePathname(`/atencion/${ID}/severidad`));
-    expect(await screen.findByTestId('severity-stage')).toBeTruthy();
-  });
-
-  it('opens P-06 instead of an aid that does not exist', async () => {
-    await renderRouter(routes, { initialUrl: `/atencion/${ID}/ayuda?tipo=inexistente` });
-    await waitFor(() => expect(screen).toHavePathname(`/atencion/${ID}/severidad`));
   });
 
   it('goes to the result when it was opened alone, with «Volver al resultado»', async () => {
@@ -1030,11 +869,10 @@ describe('reevaluation from the header of P-06 (HU-06, CA-06.2, CA-06.3, CA-06.1
     await waitFor(() => expect(screen).toHavePathname(`/atencion/${ID}/evaluacion`));
   };
 
-  it('offers «Reevaluar», «Historial» and «Contactar Hospital Padrino» in the header (HU-13, CA-13.2)', async () => {
+  it('offers «Reevaluar» and «Historial» in the header', async () => {
     await renderRouter(routes, { initialUrl: `/atencion/${ID}/severidad` });
     expect(await screen.findByTestId('header-action-reevaluate')).toBeTruthy();
     expect(screen.getByTestId('header-action-history')).toBeTruthy();
-    expect(screen.getByTestId('header-action-contact-padrino')).toBeTruthy();
   });
 
   it('comes back to P-06 with the origin handed to the rules, and says MSG-12 under the header', async () => {

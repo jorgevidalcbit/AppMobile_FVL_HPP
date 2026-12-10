@@ -4,18 +4,15 @@
  * record and its pending operation are saved together (BR-DB-01).
  *
  * @author Jorge Vidal Orozco
- * @version 1.7.0
+ * @version 1.2.0
  */
 
 import type { Reader, Tx } from '../../../core/database/unit-of-work';
 import type {
-  ActivationEvent,
   Attention,
   AuditEntry,
-  ContactEvent,
   MeasurementEvent,
   StartEvent,
-  TreatmentEvent,
   VisitStateChange,
 } from '../domain';
 
@@ -35,12 +32,6 @@ export type AttentionRecords = {
   // Evaluaciones confirmadas (HU-03). Toda operación lleva todas (D3-22): sin ellas, editar los
   // datos de la paciente después de medir enviaría un cuerpo sin mediciones.
   readonly measurementEvents: readonly MeasurementEvent[];
-  // Activaciones del equipo (HU-11), de la primera a la última. Toda operación lleva todas.
-  readonly activationEvents: readonly ActivationEvent[];
-  // Contactos con el Hospital Padrino (HU-13), del primero al último. Toda operación lleva todos.
-  readonly contactEvents: readonly ContactEvent[];
-  // Pasos A-B-C y medicamentos (HU-14), del primero al último, con sus anulaciones. Toda operación los lleva todos.
-  readonly treatmentEvents: readonly TreatmentEvent[];
 };
 
 // Guardado de los datos de la paciente: la corrección del inicio, sus registros de auditoría y el
@@ -63,38 +54,6 @@ export type MeasurementWrite = {
   // Pantalla que decidió el motor al confirmar (D3-19).
   readonly nextStep: string | null;
   readonly measurement: MeasurementEvent;
-};
-
-// Guardado de la activación del equipo (HU-11): el evento con su detalle, la auditoría del líder si
-// cambió y el nuevo número de revisión, que se escriben juntos.
-export type ActivationWrite = {
-  readonly attentionId: string;
-  // Revisión local con la que se leyó la atención: control optimista.
-  readonly expectedRevision: number;
-  readonly nextStep: string | null;
-  readonly event: ActivationEvent;
-  readonly audits: readonly AuditEntry[];
-};
-
-// Guardado de un contacto con el Hospital Padrino (HU-13): el evento y el nuevo número de revisión,
-// que se escriben juntos.
-export type ContactWrite = {
-  readonly attentionId: string;
-  // Revisión local con la que se leyó la atención: control optimista.
-  readonly expectedRevision: number;
-  readonly nextStep: string | null;
-  readonly event: ContactEvent;
-};
-
-// Guardado de uno o más eventos de los pasos A a E y de segunda línea (HU-14 a HU-16): registros o una
-// anulación y el nuevo número de revisión, que se escriben juntos y en el orden dado. `nextStep` deja la
-// atención en P-08 o P-09.
-export type TreatmentWrite = {
-  readonly attentionId: string;
-  // Revisión local con la que se leyó la atención: control optimista.
-  readonly expectedRevision: number;
-  readonly nextStep: string | null;
-  readonly events: readonly TreatmentEvent[];
 };
 
 // Cierre de la atención con resultado «No cumple» (HU-04): el nuevo estado, la hora de cierre, el
@@ -138,29 +97,6 @@ export type AttentionRepository = {
   // Igual que `appendPatientData`: sube la revisión solo si sigue siendo `expectedRevision`, guarda el
   // evento y su detalle (no hace COMMIT). Si otra escritura cambió la atención, lanza `storage`.
   readonly appendMeasurement: (tx: Tx, write: MeasurementWrite) => Promise<void>;
-  // Cadena de eventos de activación del equipo (el original y sus correcciones), en orden de inserción
-  // (a lo más `MAX_ACTIVATION_EVENTS`).
-  readonly activationChainOf: (
-    reader: Reader,
-    attentionId: string,
-  ) => Promise<readonly ActivationEvent[]>;
-  // Igual que `appendMeasurement`: sube la revisión solo si sigue siendo `expectedRevision`, guarda el
-  // evento, su detalle y la auditoría (no hace COMMIT). Si otra escritura cambió la atención, lanza `storage`.
-  readonly appendActivation: (tx: Tx, write: ActivationWrite) => Promise<void>;
-  // Contactos con el Hospital Padrino en orden de inserción (a lo más `MAX_CONTACT_EVENTS`).
-  readonly contactsOf: (reader: Reader, attentionId: string) => Promise<readonly ContactEvent[]>;
-  // Igual que `appendActivation`: sube la revisión solo si sigue siendo `expectedRevision` y guarda el
-  // evento (no hace COMMIT). Si otra escritura cambió la atención, lanza `storage`.
-  readonly appendContact: (tx: Tx, write: ContactWrite) => Promise<void>;
-  // Eventos de los pasos A-B-C en orden de inserción (a lo más `MAX_TREATMENT_EVENTS`).
-  readonly treatmentsOf: (
-    reader: Reader,
-    attentionId: string,
-  ) => Promise<readonly TreatmentEvent[]>;
-  // Igual que `appendContact`: sube la revisión solo si sigue siendo `expectedRevision` y guarda el
-  // evento (no hace COMMIT). Si otra escritura cambió la atención o la anulación no señala un registro
-  // vigente, lanza `storage` y no queda nada.
-  readonly appendTreatment: (tx: Tx, write: TreatmentWrite) => Promise<void>;
   // Cierra la atención (solo si sigue en `expectedRevision` y abierta) y agrega el cambio de estado
   // (no hace COMMIT). Si otra escritura cambió la atención, lanza `storage` y no queda nada.
   readonly appendClosure: (tx: Tx, write: ClosureWrite) => Promise<void>;

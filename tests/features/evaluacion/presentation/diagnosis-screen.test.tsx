@@ -5,11 +5,10 @@
  * clínica»); the confirmation of the closing (MSG-31) that closes once, refuses with its own text and
  * keeps the attention open on failure; a closed attention in read-only mode; and the loading, the
  * missing rules, the missing attention and the failed read with «Reintentar» (CA-04.1 to CA-04.12).
- * The box «Probabilidad de muerte» of HU-09 (CA-09.1, CA-09.5, CA-09.8) is read here too. The service
- * of the attention is injected.
+ * The service of the attention is injected.
  *
  * @author Jorge Vidal Orozco
- * @version 1.1.0
+ * @version 1.0.0
  */
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
@@ -26,16 +25,10 @@ import { useAttentionStore } from '../../../../src/features/atencion/presentatio
 import { DiagnosisScreen } from '../../../../src/features/evaluacion/presentation/diagnosis/diagnosis-screen';
 import { DIAGNOSIS_TEXTS } from '../../../../src/features/evaluacion/presentation/diagnosis/diagnosis-texts';
 import type { CloseAttentionServices } from '../../../../src/features/evaluacion/presentation/diagnosis/use-close-attention';
-import type { ContactServices } from '../../../../src/features/atencion/infrastructure/attention-services';
 import type { DiagnosisServices } from '../../../../src/features/evaluacion/presentation/diagnosis/use-diagnosis';
-import {
-  createFakeContactServices,
-  type FakeContactServices,
-} from '../../../support/contact-fakes';
 import {
   confirmedByB,
   confirmedDiagnosis,
-  deathFactorsOf,
   notMetDiagnosis,
   viewOf,
 } from '../../../support/diagnosis-views';
@@ -56,16 +49,9 @@ const METRICS = {
   insets: { top: 47, left: 0, right: 0, bottom: 34 },
 };
 
-// El aviso de contacto con el Hospital Padrino (HU-13) se prueba en `contact-panel.test.tsx`; aquí basta
-// con que la pantalla lo muestre.
-let contact: FakeContactServices;
-
-const makeServices = (): DiagnosisServices & CloseAttentionServices & ContactServices => ({
+const makeServices = (): DiagnosisServices & CloseAttentionServices => ({
   loadDiagnosis: (attentionId, userId) => mockLoad(attentionId, userId),
   closeAttention: (input, afterSave) => mockClose(input, afterSave),
-  loadContactPrompt: (attentionId, userId, screenId) =>
-    contact.loadContactPrompt(attentionId, userId, screenId),
-  registerContact: (input, afterSave) => contact.registerContact(input, afterSave),
 });
 
 const renderScreen = async () => {
@@ -94,7 +80,6 @@ const ACTIONS = [
 const offered = (): string[] => ACTIONS.filter((id) => screen.queryByTestId(id) !== null);
 
 beforeEach(() => {
-  contact = createFakeContactServices();
   mockLoad.mockReset();
   mockClose.mockReset();
   mockClose.mockResolvedValue({ ok: true });
@@ -165,83 +150,6 @@ describe('P-05 · A · hemorragia confirmada (CA-04.1, CA-04.2)', () => {
       { exact: false },
     );
     expect(screen.getByTestId('diagnosis-message')).toHaveTextContent('(B)', { exact: false });
-  });
-});
-
-describe('P-05 · the box «Probabilidad de muerte» (HU-09)', () => {
-  const FACTOR_IDS = [
-    'third-stage',
-    'hemoglobin',
-    'shock-index',
-    'base-deficit',
-    'management-delay',
-    'major-surgery',
-    'fibrinogen',
-  ] as const;
-
-  it('lists the seven factors once the HPP is confirmed (CA-09.1)', async () => {
-    mockLoad.mockResolvedValue(viewOf(confirmedDiagnosis()));
-    await renderScreen();
-    expect(await screen.findByTestId('death-factors')).toBeTruthy();
-    FACTOR_IDS.forEach((id) => expect(screen.getByTestId(`death-factor-${id}`)).toBeTruthy());
-    expect(screen.getByTestId('death-factors-summary')).toHaveTextContent(
-      'Ningún factor marcado con los datos de la última medición.',
-      { exact: false },
-    );
-  });
-
-  it('marks the highlighted factors as «Presente» by text and announces them as «presente» (CA-09.8)', async () => {
-    mockLoad.mockResolvedValue(
-      viewOf(confirmedDiagnosis({ deathFactors: deathFactorsOf(['hemoglobin', 'shock-index']) })),
-    );
-    await renderScreen();
-    expect(await screen.findByTestId('death-factor-hemoglobin-badge')).toHaveTextContent(
-      'Presente',
-    );
-    expect(screen.getByTestId('death-factor-shock-index-badge')).toHaveTextContent('Presente');
-    expect(screen.getByTestId('death-factor-hemoglobin').props.accessibilityLabel).toBe(
-      'Hemoglobina menor o igual a 10: presente',
-    );
-    expect(screen.getByTestId('death-factor-shock-index').props.accessibilityLabel).toBe(
-      'IC mayor a 1,4: presente',
-    );
-    expect(screen.getByTestId('death-factors-summary')).toHaveTextContent(
-      '2 factores presentes según la última medición.',
-      { exact: false },
-    );
-  });
-
-  it('lists the five factors without field unmarked and says so, never as present (CA-09.5)', async () => {
-    mockLoad.mockResolvedValue(
-      viewOf(confirmedDiagnosis({ deathFactors: deathFactorsOf(['hemoglobin']) })),
-    );
-    await renderScreen();
-    await screen.findByTestId('death-factors');
-    (
-      ['third-stage', 'base-deficit', 'management-delay', 'major-surgery', 'fibrinogen'] as const
-    ).forEach((id) => {
-      expect(screen.getByTestId(`death-factor-${id}-badge`)).toHaveTextContent(
-        'Sin dato en la app',
-      );
-      expect(screen.getByTestId(`death-factor-${id}`).props.accessibilityLabel).not.toContain(
-        'presente',
-      );
-    });
-    expect(screen.getByTestId('death-factors-note')).toBeTruthy();
-  });
-
-  it('draws no box with «No cumple» and none without a result', async () => {
-    mockLoad.mockResolvedValue(viewOf(notMetDiagnosis()));
-    await renderScreen();
-    await screen.findByTestId('diagnosis-banner');
-    expect(screen.queryByTestId('death-factors')).toBeNull();
-  });
-
-  it('keeps the box on a closed attention, read-only (CA-09.7)', async () => {
-    mockLoad.mockResolvedValue(viewOf(confirmedDiagnosis(), false));
-    await renderScreen();
-    expect(await screen.findByTestId('death-factors')).toBeTruthy();
-    expect(offered()).toEqual([]);
   });
 });
 

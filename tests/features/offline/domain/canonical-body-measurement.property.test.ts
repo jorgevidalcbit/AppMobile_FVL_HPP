@@ -48,9 +48,6 @@ const snapshotOf = (events: ReturnType<typeof measurementFor>[]) =>
     startEvents: [records.startEvent],
     auditEntries: [],
     measurementEvents: events,
-    activationEvents: [],
-    contactEvents: [],
-    treatmentEvents: [],
   });
 
 describe('P35: normalizing is idempotent with measurements', () => {

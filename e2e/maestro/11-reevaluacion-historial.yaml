@@ -65,13 +65,11 @@ appId: co.fvl.hpp
 - assertVisible:
     id: 'severity-stage'
     text: 'Estadio II'
-# Con la hemorragia confirmada, la cabecera ofrece «Reevaluar», «Historial» y «Contactar Hospital Padrino» (HU-13).
+# Con la hemorragia confirmada, la cabecera ofrece «Reevaluar» y «Historial».
 - assertVisible:
     id: 'header-action-reevaluate'
 - assertVisible:
     id: 'header-action-history'
-- assertVisible:
-    id: 'header-action-contact-padrino'
 # ── Reevaluación 1: calcula estadio I, la atención se mantiene en II (CA-06.3, CA-06.10) ──────────
 - tapOn:
     id: 'header-action-reevaluate'
@@ -196,7 +194,7 @@ appId: co.fvl.hpp
     id: 'evaluation-summary-confirm'
 - extendedWaitUntil:
     visible:
-      id: 'management-screen'
+      id: 'management-pending-screen'
     timeout: 10000
 - assertVisible:
     id: 'attention-notice-text'

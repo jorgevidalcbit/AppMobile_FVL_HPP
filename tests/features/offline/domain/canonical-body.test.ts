@@ -77,9 +77,6 @@ const snapshot: AttentionSnapshot = {
     },
   ],
   measurementEvents: [],
-  activationEvents: [],
-  contactEvents: [],
-  treatmentEvents: [],
   auditEntries: [],
 };
 

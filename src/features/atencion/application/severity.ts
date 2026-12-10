@@ -3,11 +3,11 @@
  * rebuilds from the saved measurements. The stage is calculated, never stored (D7-03): it is the
  * engine's `estadio_actual`, the greatest stage any eligible measurement gave, and it never goes
  * down (V-21). The stage by IC and the stage by volume are those of the measurement that assigned
- * it (D7-06). The mark of massive hemorrhage (HU-10) comes with it. The thresholds belong to the
- * engine: this module copies none. Pure code apart from the engine calls.
+ * it (D7-06). The thresholds belong to the engine: this module copies none. Pure code apart from
+ * the engine calls.
  *
  * @author Jorge Vidal Orozco
- * @version 1.1.0
+ * @version 1.0.0
  */
 
 import type { EstadoSesion, MotorPort } from '../../../core/motor';
@@ -18,7 +18,6 @@ import {
   type MeasurementEvent,
   type SkinColor,
 } from '../domain';
-import { readMassive, type Massive } from './massive';
 
 export type Stage = 1 | 2 | 3;
 
@@ -61,8 +60,6 @@ export type Severity = {
   readonly assignedBy: StageAssigner;
   readonly findings: SeverityFindings;
   readonly notices: readonly SeverityNotice[];
-  // La marca de hemorragia masiva con su aviso MSG-13 (HU-10); el banner solo sale con la marca.
-  readonly massive: Massive;
 };
 
 export type ReadSeverityInput = {
@@ -164,6 +161,5 @@ export const readSeverity = ({
       temperatureTenthsC: last.temperatureTenthsC,
     },
     notices: noticesOf(motor, state),
-    massive: readMassive({ motor, state }),
   };
 };

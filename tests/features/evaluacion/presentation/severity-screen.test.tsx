@@ -3,11 +3,10 @@
  * the engine, the rows by IC and by volume, the findings of the last evaluation, «Iniciar manejo
  * inmediato» and «Volver al resultado», no stage without a confirmed hemorrhage, a closed attention
  * without the management, and the loading, the missing rules, the missing attention and the failed
- * read with «Reintentar» (CA-07.1 to CA-07.13). The consultation aids of HU-08 (CA-08.1, CA-08.2,
- * CA-08.4) are read here too. The service of the attention is injected.
+ * read with «Reintentar» (CA-07.1 to CA-07.13). The service of the attention is injected.
  *
  * @author Jorge Vidal Orozco
- * @version 1.1.0
+ * @version 1.0.0
  */
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -19,7 +18,6 @@ import { SEVERITY_TEXTS } from '../../../../src/features/evaluacion/presentation
 import type { SeverityServices } from '../../../../src/features/evaluacion/presentation/severity/use-severity';
 import {
   severityViewOf,
-  massiveMark,
   stageOneSeverity,
   stageThreeSeverity,
   stageTwoSeverity,
@@ -45,7 +43,7 @@ const services: SeverityServices = {
 };
 
 const renderScreen = async () => {
-  const handlers = { onStartManagement: jest.fn(), onOpenAid: jest.fn(), onBack: jest.fn() };
+  const handlers = { onStartManagement: jest.fn(), onBack: jest.fn() };
   await render(
     <SafeAreaProvider initialMetrics={METRICS}>
       <SeverityScreen attentionId="a-1" userId="user-1" services={services} {...handlers} />
@@ -123,100 +121,6 @@ describe('P-06 · the stage (CA-07.1 to CA-07.4)', () => {
       'Por volumen: sin estadio (400 mL)',
       { exact: false },
     );
-  });
-});
-
-describe('P-06 · the consultation aids (HU-08, CA-08.1, CA-08.2, CA-08.4)', () => {
-  const AIDS = [
-    'severity-aid-shock-index-wheel',
-    'severity-aid-shock-table',
-    'severity-aid-base-deficit',
-  ] as const;
-  const offeredAids = (): string[] => AIDS.filter((id) => screen.queryByTestId(id) !== null);
-
-  it('offers the wheel and the shock table, and not the base deficit, in low complexity', async () => {
-    mockLoad.mockResolvedValue(severityViewOf(stageTwoSeverity(), true, 'LOW'));
-    await renderScreen();
-    await screen.findByTestId('severity-aids');
-    expect(offeredAids()).toEqual(['severity-aid-shock-index-wheel', 'severity-aid-shock-table']);
-  });
-
-  it('offers the three aids, with «Gases arteriales», in medium or high complexity', async () => {
-    mockLoad.mockResolvedValue(severityViewOf(stageTwoSeverity(), true, 'MEDIUM_HIGH'));
-    await renderScreen();
-    await screen.findByTestId('severity-aids');
-    expect(offeredAids()).toEqual([...AIDS]);
-    expect(screen.getByLabelText('Gases arteriales')).toBeTruthy();
-  });
-
-  it('says that the aids only consult: they do not calculate or change the stage', async () => {
-    mockLoad.mockResolvedValue(severityViewOf(stageTwoSeverity()));
-    await renderScreen();
-    expect(await screen.findByTestId('severity-aids-note')).toHaveTextContent(
-      'Son de consulta: no calculan ni cambian el estadio.',
-      { exact: false },
-    );
-  });
-
-  it('opens the aid that is pressed', async () => {
-    mockLoad.mockResolvedValue(severityViewOf(stageTwoSeverity(), true, 'MEDIUM_HIGH'));
-    const handlers = await renderScreen();
-    await fireEvent.press(await screen.findByTestId('severity-aid-base-deficit'));
-    expect(handlers.onOpenAid).toHaveBeenCalledWith('base-deficit');
-    await fireEvent.press(screen.getByTestId('severity-aid-shock-table'));
-    expect(handlers.onOpenAid).toHaveBeenLastCalledWith('shock-table');
-  });
-
-  it('keeps the aids when there is no stage yet, and on a closed attention (always visible)', async () => {
-    mockLoad.mockResolvedValue(severityViewOf(null));
-    await renderScreen();
-    expect(await screen.findByTestId('severity-undetermined')).toBeTruthy();
-    expect(offeredAids()).toEqual(['severity-aid-shock-index-wheel', 'severity-aid-shock-table']);
-  });
-});
-
-describe('P-06 · the mark of massive hemorrhage (HU-10, CA-10.6 to CA-10.8, CA-10.11)', () => {
-  it('shows the banner «Hemorragia masiva» with MSG-13 of the engine in medium or high complexity', async () => {
-    mockLoad.mockResolvedValue(
-      severityViewOf(stageThreeSeverity({ massive: massiveMark('mediana_alta') })),
-    );
-    await renderScreen();
-    expect(await screen.findByTestId('severity-massive-title')).toHaveTextContent(
-      'Hemorragia masiva',
-      { exact: false },
-    );
-    expect(screen.getByTestId('severity-massive-message')).toHaveTextContent(
-      'Hemorragia masiva (sangrado >2.000 mL o IC >1,7). Utilice el protocolo de transfusión masiva de su institución.',
-      { exact: false },
-    );
-  });
-
-  it('shows only the mark, with no protocol of massive transfusion, in low complexity (V-13)', async () => {
-    mockLoad.mockResolvedValue(
-      severityViewOf(stageThreeSeverity({ massive: massiveMark('baja') })),
-    );
-    await renderScreen();
-    const message = await screen.findByTestId('severity-massive-message');
-    expect(message).toHaveTextContent('Hemorragia masiva (sangrado >2.000 mL o IC >1,7).', {
-      exact: false,
-    });
-    expect(message.props.children).not.toContain('transfusión');
-  });
-
-  it('is announced at once as an alert, by icon and text and not only by color', async () => {
-    mockLoad.mockResolvedValue(severityViewOf(stageThreeSeverity({ massive: massiveMark() })));
-    await renderScreen();
-    const banner = await screen.findByTestId('severity-massive');
-    expect(banner.props.accessibilityRole).toBe('alert');
-    expect(banner.props.accessibilityLiveRegion).toBe('assertive');
-    expect(banner.props.accessibilityLabel).toContain('Hemorragia masiva');
-  });
-
-  it('draws no banner while the mark is off, and never says «No» (CA-10.5)', async () => {
-    mockLoad.mockResolvedValue(severityViewOf(stageTwoSeverity()));
-    await renderScreen();
-    await screen.findByTestId('severity-stage');
-    expect(screen.queryByTestId('severity-massive')).toBeNull();
   });
 });
 

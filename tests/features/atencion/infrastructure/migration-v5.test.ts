@@ -103,11 +103,15 @@ const withAttention = async (): Promise<Database> => {
   return database;
 };
 
+// Techos de la tabla que son más amplios que los del dominio; el resto coincide con EVALUATION_CEILINGS.
+const TABLE_CEILINGS: Partial<Record<CeilingField, { min: number; max: number }>> = {
+  bleedingMl: { min: 0, max: 10_000 },
+  temperatureTenthsC: { min: 250, max: 450 },
+};
+
 describe('migration v5 · registration', () => {
-  it('is registered after version 4 and recorded when applied (versions 6 to 9 come after it)', async () => {
-    expect(OFFLINE_MIGRATIONS.map((migration) => migration.version)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9,
-    ]);
+  it('is registered after version 4 and recorded when applied', async () => {
+    expect(OFFLINE_MIGRATIONS.map((migration) => migration.version)).toEqual([1, 2, 3, 4, 5]);
     const database = await openAt(5);
     expect(await database.first('SELECT name FROM schema_migrations WHERE version = 5')).toEqual({
       name: 'clinical-evaluation',
@@ -120,7 +124,7 @@ describe('migration v5 · registration', () => {
     await insertAttention(database, 'a1', { current_step: 'P03', local_revision: 3 });
     await insertEvent(database, 'e1', 'a1', { class: 'HPP_INICIO' });
     await database.run("INSERT INTO event_start (event_id, complexity) VALUES ('e1', 'LOW')");
-    expect(await runMigrations(database, OFFLINE_MIGRATIONS, () => 5)).toEqual([5, 6, 7, 8, 9]);
+    expect(await runMigrations(database, OFFLINE_MIGRATIONS, () => 5)).toEqual([5]);
     expect(await database.first('SELECT current_step, local_revision FROM attention')).toEqual({
       current_step: 'P03',
       local_revision: 3,
@@ -205,7 +209,13 @@ describe('migration v5 · constraints', () => {
       ['hemoglobinTenthsGdl', (value) => ({ hemoglobin_tenths_gdl: value }), 10, 300],
     ];
     for (const [field, extra, lowest, highest] of cases) {
-      const { min, max } = EVALUATION_CEILINGS[field];
+      const domain = EVALUATION_CEILINGS[field];
+      // La tabla (ya publicada) guarda sus propios techos, que nunca son más estrictos que los del dominio
+      // (el dominio valida primero): el sangrado baja a 3 000 mL y la temperatura a 32,0–43,0 °C en el dominio,
+      // y la tabla conserva 10 000 mL y 25,0–45,0 °C.
+      const { min, max } = TABLE_CEILINGS[field] ?? domain;
+      expect(domain.min).toBeGreaterThanOrEqual(min);
+      expect(domain.max).toBeLessThanOrEqual(max);
       expect([field, 'lowest', await tryMeasurement(database, extra(lowest))]).toEqual([
         field,
         'lowest',

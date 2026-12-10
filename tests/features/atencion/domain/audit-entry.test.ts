@@ -38,11 +38,11 @@ const entry = (n: number, over: Partial<AuditEntry> = {}): AuditEntry => ({
 });
 
 describe('audited fields', () => {
-  it('are the date of birth, the weight and (HU-11) the leader, and nothing else', () => {
-    expect([...AUDITED_FIELDS]).toEqual(['BIRTH_DATE', 'WEIGHT_KG', 'LEADER']);
+  it('are the date of birth and the weight, and nothing else', () => {
+    expect([...AUDITED_FIELDS]).toEqual(['BIRTH_DATE', 'WEIGHT_KG']);
     expect(isAuditedField('BIRTH_DATE')).toBe(true);
     expect(isAuditedField('WEIGHT_KG')).toBe(true);
-    expect(isAuditedField('LEADER')).toBe(true);
+    expect(isAuditedField('LEADER')).toBe(false);
     expect(isAuditedField('NAME')).toBe(false);
     expect(isAuditedField(null)).toBe(false);
   });
@@ -51,18 +51,15 @@ describe('audited fields', () => {
     expect(auditedValuesOf(data('1994-03-07', 650))).toEqual({
       BIRTH_DATE: '1994-03-07',
       WEIGHT_KG: '65.0',
-      LEADER: null,
     });
     expect(auditedValuesOf(data('1994-03-07', 655))).toEqual({
       BIRTH_DATE: '1994-03-07',
       WEIGHT_KG: '65.5',
-      LEADER: null,
     });
     expect(auditedValuesOf(data('1994-03-07', 5))).toMatchObject({ WEIGHT_KG: '0.5' });
     expect(auditedValuesOf(EMPTY_PATIENT_DATA)).toEqual({
       BIRTH_DATE: null,
       WEIGHT_KG: null,
-      LEADER: null,
     });
   });
 });
@@ -137,12 +134,11 @@ describe('replayAudit', () => {
     expect(replayAudit(history)).toEqual({
       BIRTH_DATE: '1994-03-07',
       WEIGHT_KG: '70.0',
-      LEADER: null,
     });
   });
 
   it('is empty without entries', () => {
-    expect(replayAudit([])).toEqual({ BIRTH_DATE: null, WEIGHT_KG: null, LEADER: null });
+    expect(replayAudit([])).toEqual({ BIRTH_DATE: null, WEIGHT_KG: null });
   });
 
   it('does not depend on the order in which the entries are given', () => {
