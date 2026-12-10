@@ -7,7 +7,7 @@
 
 import { Stack } from 'expo-router';
 import type { ReactElement } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -20,19 +20,21 @@ import { SelectField } from '../components/select-field';
 import { TermsSection } from '../components/terms-section';
 import { DATA_AUTHORIZATION_CONTENT } from '../data-authorization-content';
 import { useRegistration } from '../hooks/use-registration';
+import { useKeyboardInset } from '../../../../shared/hooks/use-keyboard-inset';
 import { AUTH_TEXTS } from '../auth-texts';
 
 export const RegistrationScreen = (): ReactElement => {
   const form = useRegistration();
   const insets = useSafeAreaInsets();
+  const keyboardInset = useKeyboardInset();
   const isBusy = form.isSubmitting;
 
   return (
     <View style={styles.root}>
       <Stack.Screen options={{ statusBarStyle: 'dark' }} />
-      <KeyboardAvoidingView
-        style={styles.keyboardAvoider}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      <View
+        style={[styles.keyboardAvoider, { paddingBottom: keyboardInset }]}
+        testID="registration-keyboard-avoider"
       >
         <ScrollView
           contentContainerStyle={[
@@ -155,7 +157,7 @@ export const RegistrationScreen = (): ReactElement => {
             </Button>
           </View>
         </ScrollView>
-      </KeyboardAvoidingView>
+      </View>
     </View>
   );
 };

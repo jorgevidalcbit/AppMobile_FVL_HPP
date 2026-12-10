@@ -68,7 +68,11 @@ describe('P-01 · what it shows', () => {
   it('asks for the level first, with two buttons and nothing preselected (CA-01.1)', async () => {
     await renderScreen();
     expect(screen.getByRole('header', { name: 'Nueva atención' })).toBeTruthy();
-    expect(screen.getByText('Nivel de complejidad del hospital')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Seleccione el nivel de complejidad para cargar la ruta clínica y las intervenciones habilitadas',
+      ),
+    ).toBeTruthy();
     for (const id of ['level-low', 'level-medium-high']) {
       expect(screen.getByTestId(id).props.accessibilityState).toMatchObject({ checked: false });
     }

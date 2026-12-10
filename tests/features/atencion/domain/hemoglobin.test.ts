@@ -33,9 +33,9 @@ describe('hemoglobinViewOf', () => {
     expect(view.notAvailableEnabled).toBe(false);
   });
 
-  it('unchecks «menor de 10» with an exact 10.0, the boundary', () => {
+  it('checks «menor o igual de 10» with an exact 10.0, the boundary (HUHPP_003)', () => {
     const view = hemoglobinViewOf(withHemoglobinValue(EMPTY_HEMOGLOBIN_INPUT, 100));
-    expect(view.under10Checked).toBe(false);
+    expect(view.under10Checked).toBe(true);
     expect(view.notAvailableEnabled).toBe(false);
   });
 

@@ -400,10 +400,10 @@ describe('confirm · an evaluation the engine or the server would refuse (EVALUA
   it('saves the out-of-range value once the user confirmed that very value', async () => {
     const s = setup();
     const attentionId = await s.startWithPatient();
-    const draft = positive({ bleedingMl: 3500 });
-    const result = await s.flow.confirm(input(attentionId, draft, { volumen_sangrado: 3500 }));
+    const draft = positive({ systolic: 260 });
+    const result = await s.flow.confirm(input(attentionId, draft, { tas: 260 }));
     expect(result.ok).toBe(true);
-    expect((await measurementsOf(s, attentionId))[0]?.bleedingMl).toBe(3500);
+    expect((await measurementsOf(s, attentionId))[0]?.systolic).toBe(260);
   });
 
   it('does not accept a confirmation given for another value', async () => {
@@ -418,11 +418,11 @@ describe('confirm · an evaluation the engine or the server would refuse (EVALUA
   it('blocks a value over an absolute ceiling even if it was confirmed (D3-12)', async () => {
     const s = setup();
     const attentionId = await s.startWithPatient();
-    const draft = positive({ bleedingMl: 10_001 });
-    const result = await s.flow.confirm(input(attentionId, draft, { volumen_sangrado: 10_001 }));
+    const draft = positive({ bleedingMl: 3_001 });
+    const result = await s.flow.confirm(input(attentionId, draft, { volumen_sangrado: 3_001 }));
     if (result.ok || result.error !== 'EVALUACION_INVALIDA') throw new Error('unexpected');
     expect(result.issues.ceilings).toEqual([
-      { field: 'bleedingMl', limit: 'max', bound: 10_000, unit: 'mL' },
+      { field: 'bleedingMl', limit: 'max', bound: 3_000, unit: 'mL' },
     ]);
     expect(await measurementsOf(s, attentionId)).toHaveLength(0);
   });

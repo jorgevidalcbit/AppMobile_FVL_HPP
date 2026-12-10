@@ -12,7 +12,7 @@
  */
 
 import type { ReactElement } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -82,13 +82,7 @@ export const EvaluationScreen = ({
   const focus = (field: string): boolean => state.focusField === field;
 
   return (
-    <KeyboardAvoidingView
-      style={[styles.root, { paddingBottom: keyboardInset }]}
-      // iOS: el pie sube con `keyboardInset`; Android: se ajusta el alto como en los ingresos.
-      enabled={Platform.OS !== 'ios'}
-      behavior="height"
-      testID="evaluation-screen"
-    >
+    <View style={[styles.root, { paddingBottom: keyboardInset }]} testID="evaluation-screen">
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -320,7 +314,7 @@ export const EvaluationScreen = ({
           testID="evaluation-cancel"
         />
       </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 };
 

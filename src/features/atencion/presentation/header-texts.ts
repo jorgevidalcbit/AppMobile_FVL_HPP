@@ -9,7 +9,7 @@ import type { ComplexityLevel, HeaderAction, HeaderStage } from '../domain';
 
 export const LEVEL_LABELS: Readonly<Record<ComplexityLevel, string>> = {
   LOW: 'Hospital de baja complejidad',
-  MEDIUM_HIGH: 'Hospital de mediana/alta complejidad',
+  MEDIUM_HIGH: 'Hospital de mediana / alta complejidad',
 };
 
 // El estadio se dice con texto además del color (CA-E06.6).

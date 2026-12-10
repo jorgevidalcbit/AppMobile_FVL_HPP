@@ -44,7 +44,8 @@ const signCount = (draft: CompleteDraft): number =>
 
 const meetsB = (draft: CompleteDraft): boolean => draft.bleedingMl >= 300 && signCount(draft) > 0;
 
-const meetsA = (draft: CompleteDraft): boolean => draft.bleedingMl >= 500;
+const meetsA = (draft: CompleteDraft): boolean =>
+  draft.bleedingMl >= 500 && draft.bleedingTime === 'LESS_THAN_2H';
 
 const confirms = (draft: CompleteDraft): boolean => meetsA(draft) || meetsB(draft);
 
@@ -86,7 +87,9 @@ describe('P38 · the result is the one the thresholds of the stories give', () =
           return;
         }
         expect(ids).toEqual(['MSG-08', 'MSG-34']);
-        expect(diagnosis.notices[0]?.text).toContain(`(${diagnosis.criterion})`);
+        expect(diagnosis.notices[0]?.text).toBe(
+          'Se ha confirmado el diagnóstico de hemorragia posparto. Por favor, comuníquese con su Hospital Padrino Urgente',
+        );
       }),
       { numRuns: RUNS },
     );

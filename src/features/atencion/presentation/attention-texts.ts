@@ -24,7 +24,8 @@ export const LANE_ACTION_LABELS: Readonly<Record<LaneAction, string>> = {
 
 export const ATTENTION_TEXTS = {
   newTitle: 'Nueva atención',
-  levelGroup: 'Nivel de complejidad del hospital',
+  levelGroup:
+    'Seleccione el nivel de complejidad para cargar la ruta clínica y las intervenciones habilitadas',
   levelHint: 'Elija una opción para continuar',
   visitDateTime: 'Fecha y hora de la visita',
   visitDateTimeHint: 'Se registra sola',

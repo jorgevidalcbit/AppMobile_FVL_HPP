@@ -103,6 +103,9 @@ export const BUNDLED_RULES_SOURCE: RulesSource = {
 export const bundledMotorVersion = (): string =>
   (require('./engine/VERSION.json') as { motorVersion: string }).motorVersion;
 
+export const bundledRulesVersion = (): string =>
+  (require('./engine/VERSION.json') as { rulesVersion: string }).rulesVersion;
+
 let bundled: MotorProvider | null = null;
 
 // Proveedor de la app: hoy solo la fuente empaquetada (HU-24 agregará versiones descargadas delante).

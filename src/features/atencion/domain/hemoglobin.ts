@@ -35,7 +35,7 @@ export type HemoglobinView = {
 // Estado que se guarda: el que sale del valor exacto si lo hay (nunca «no disponible» con valor) o el manual.
 export const hemoglobinStateOf = (input: HemoglobinInput): HemoglobinState | null => {
   if (input.tenthsGdl !== null) {
-    return input.tenthsGdl < HEMOGLOBIN_UNDER_10_TENTHS ? 'UNDER_10' : null;
+    return input.tenthsGdl <= HEMOGLOBIN_UNDER_10_TENTHS ? 'UNDER_10' : null;
   }
   return input.manualState;
 };

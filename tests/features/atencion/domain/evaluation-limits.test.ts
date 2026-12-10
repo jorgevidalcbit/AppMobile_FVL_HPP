@@ -24,11 +24,11 @@ import { completeDraft, minimalDraft } from '../../../support/measurement-fixtur
 describe('the ceilings', () => {
   it('are those of Back_FVL_HPP (TECHOS_MEDICION)', () => {
     expect(EVALUATION_CEILINGS).toEqual({
-      bleedingMl: { min: 0, max: 10_000, scale: 1, unit: 'mL' },
+      bleedingMl: { min: 0, max: 3_000, scale: 1, unit: 'mL' },
       systolic: { min: 1, max: 300, scale: 1, unit: 'mmHg' },
       diastolic: { min: 1, max: 300, scale: 1, unit: 'mmHg' },
       heartRate: { min: 1, max: 300, scale: 1, unit: 'lpm' },
-      temperatureTenthsC: { min: 250, max: 450, scale: 10, unit: '°C' },
+      temperatureTenthsC: { min: 320, max: 430, scale: 10, unit: '°C' },
       hemoglobinTenthsGdl: { min: 10, max: 300, scale: 10, unit: 'g/dL' },
     });
     expect(MAX_MEASUREMENTS).toBe(200);
@@ -44,9 +44,9 @@ describe('ceilingIssuesOf', () => {
   });
 
   it('accepts each ceiling exactly and rejects one step over it', () => {
-    expect(ceilingIssuesOf(completeDraft({ bleedingMl: 10_000 }))).toEqual([]);
-    expect(ceilingIssuesOf(completeDraft({ bleedingMl: 10_001 }))).toEqual([
-      { field: 'bleedingMl', limit: 'max', bound: 10_000, unit: 'mL' },
+    expect(ceilingIssuesOf(completeDraft({ bleedingMl: 3_000 }))).toEqual([]);
+    expect(ceilingIssuesOf(completeDraft({ bleedingMl: 3_001 }))).toEqual([
+      { field: 'bleedingMl', limit: 'max', bound: 3_000, unit: 'mL' },
     ]);
     expect(ceilingIssuesOf(completeDraft({ systolic: 300, diastolic: 299 }))).toEqual([]);
     expect(ceilingIssuesOf(completeDraft({ systolic: 301 }))).toEqual([
@@ -58,11 +58,11 @@ describe('ceilingIssuesOf', () => {
   });
 
   it('shows temperature and hemoglobin in their units, not in tenths', () => {
-    expect(ceilingIssuesOf(completeDraft({ temperatureTenthsC: 451 }))).toEqual([
-      { field: 'temperatureTenthsC', limit: 'max', bound: 45, unit: '°C' },
+    expect(ceilingIssuesOf(completeDraft({ temperatureTenthsC: 431 }))).toEqual([
+      { field: 'temperatureTenthsC', limit: 'max', bound: 43, unit: '°C' },
     ]);
-    expect(ceilingIssuesOf(completeDraft({ temperatureTenthsC: 249 }))).toEqual([
-      { field: 'temperatureTenthsC', limit: 'min', bound: 25, unit: '°C' },
+    expect(ceilingIssuesOf(completeDraft({ temperatureTenthsC: 319 }))).toEqual([
+      { field: 'temperatureTenthsC', limit: 'min', bound: 32, unit: '°C' },
     ]);
     expect(ceilingIssuesOf(completeDraft({ hemoglobinTenthsGdl: 301 }))).toEqual([
       { field: 'hemoglobinTenthsGdl', limit: 'max', bound: 30, unit: 'g/dL' },

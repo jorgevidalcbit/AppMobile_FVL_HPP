@@ -49,6 +49,18 @@ Desde el inicio, **«Iniciar atención»** abre la pantalla de nivel de compleji
 
 La app no pide ni guarda nombre, documento ni contacto de la paciente.
 
+## Versiones visibles en la aplicación
+
+En la pestaña **Información** (`/dashboard/informacion`), la tarjeta **«Versiones del sistema»** muestra de forma visible y de solo lectura:
+
+- **Aplicación (`App HPP`):** versión del *build* leída desde `app.config.ts` (`Constants.expoConfig?.version`, actualmente `1.0.0`).
+- **Motor de reglas:** versión del motor embebido (`motorVersion` de `src/core/motor/engine/VERSION.json`, expuesta a través de `getRulesEngineVersions()` en `features/atencion`).
+- **Reglas clínicas:** identificador del conjunto de parámetros/reglas activo (`rulesVersion`, p. ej. `HPP-PARAM-2026-12-03-borrador`).
+
+## Teclado y desplazamiento en formularios
+
+Todas las pantallas con campos de texto (`P-02` datos de la paciente, `P-03` evaluación clínica, `P-07` manejo inmediato, inicio de sesión por correo, registro y código de verificación) usan el hook compartido `useKeyboardInset` (`src/shared/hooks/use-keyboard-inset.ts`), que escucha `keyboardWillShow`/`keyboardWillHide` en iOS y `keyboardDidShow`/`keyboardDidHide` en Android (incluyendo Android 15+ *edge-to-edge*) y aplica `paddingBottom: keyboardInset` en el contenedor raíz para empujar el contenido desplazable y los botones inferiores por encima del teclado.
+
 ## Pruebas de extremo a extremo
 
 Los flujos de Maestro están en `e2e/maestro/` y su instalación y uso, paso a paso desde cero, en `e2e/maestro/README.md`. La verificación manual en teléfono está en `aidlc-docs/construction/uow-hu-01/code/manual-verification-device.md` (carpeta hermana de esta app).

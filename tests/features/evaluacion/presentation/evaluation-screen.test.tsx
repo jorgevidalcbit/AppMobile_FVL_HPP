@@ -12,6 +12,7 @@
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
+import { Keyboard, Platform, StyleSheet, type KeyboardEvent } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type {
@@ -440,5 +441,44 @@ describe('P-03 · «Volver»', () => {
     await fireEvent.press(screen.getByTestId('evaluation-cancel'));
     expect(props.onCancel).toHaveBeenCalledTimes(1);
     expect(mockReview).not.toHaveBeenCalled();
+  });
+});
+
+describe('P-03 · keyboard lift', () => {
+  it('pushes the view up by the keyboard height and resets to 0 on hide', async () => {
+    const listeners = new Map<string, (event: KeyboardEvent) => void>();
+    const spy = jest.spyOn(Keyboard, 'addListener').mockImplementation(((
+      name: string,
+      listener: (event: KeyboardEvent) => void,
+    ) => {
+      listeners.set(name, listener);
+      return { remove: jest.fn() };
+    }) as unknown as typeof Keyboard.addListener);
+
+    try {
+      await renderScreen();
+      const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+      const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+      expect(StyleSheet.flatten(screen.getByTestId('evaluation-screen').props.style)).toMatchObject(
+        { paddingBottom: 0 },
+      );
+
+      await act(async () => {
+        listeners.get(showEvent)?.({ endCoordinates: { height: 312 } } as KeyboardEvent);
+      });
+      expect(StyleSheet.flatten(screen.getByTestId('evaluation-screen').props.style)).toMatchObject(
+        { paddingBottom: 312 },
+      );
+
+      await act(async () => {
+        listeners.get(hideEvent)?.({ endCoordinates: { height: 0 } } as KeyboardEvent);
+      });
+      expect(StyleSheet.flatten(screen.getByTestId('evaluation-screen').props.style)).toMatchObject(
+        { paddingBottom: 0 },
+      );
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

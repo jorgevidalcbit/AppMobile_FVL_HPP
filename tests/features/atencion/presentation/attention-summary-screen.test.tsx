@@ -94,7 +94,7 @@ describe('AttentionSummaryScreen', () => {
   it('shows the level of a medium or high complexity attention and the gases as an aid (CA-01.4)', async () => {
     mockLoad.mockResolvedValue(facts('MEDIUM_HIGH'));
     await render(<AttentionSummaryScreen attentionId={HEADER_ATTENTION_ID} onBack={jest.fn()} />);
-    expect(await screen.findByText('Hospital de mediana/alta complejidad')).toBeTruthy();
+    expect(await screen.findByText('Hospital de mediana / alta complejidad')).toBeTruthy();
     expect(shown()).toEqual([...ACTION_IDS]);
     expect(screen.getByText('Gases arteriales')).toBeTruthy();
   });
@@ -102,7 +102,7 @@ describe('AttentionSummaryScreen', () => {
   it('shows the actions as a list that is enabled with the HPP confirmation, not as buttons', async () => {
     mockLoad.mockResolvedValue(facts('MEDIUM_HIGH'));
     await render(<AttentionSummaryScreen attentionId={HEADER_ATTENTION_ID} onBack={jest.fn()} />);
-    await screen.findByText('Hospital de mediana/alta complejidad');
+    await screen.findByText('Hospital de mediana / alta complejidad');
     expect(screen.getByText('Acciones disponibles al confirmar la HPP')).toBeTruthy();
     expect(screen.getByTestId('lane-action-arterial-gases').props.accessibilityRole).not.toBe(
       'button',

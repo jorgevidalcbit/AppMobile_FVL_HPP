@@ -24,14 +24,16 @@ describe('LevelSelector', () => {
   it('announces the full name of each button (CA-01.8)', async () => {
     await render(<LevelSelector value={null} onChange={jest.fn()} />);
     expect(screen.getByLabelText('Hospital de baja complejidad')).toBeTruthy();
-    expect(screen.getByLabelText('Hospital de mediana/alta complejidad')).toBeTruthy();
+    expect(screen.getByLabelText('Hospital de mediana / alta complejidad')).toBeTruthy();
   });
 
   it('groups them as a radio group with a name', async () => {
     await render(<LevelSelector value={null} onChange={jest.fn()} />);
     const group = screen.getByTestId('level-selector');
     expect(group.props.accessibilityRole).toBe('radiogroup');
-    expect(group.props.accessibilityLabel).toBe('Nivel de complejidad del hospital');
+    expect(group.props.accessibilityLabel).toBe(
+      'Seleccione el nivel de complejidad para cargar la ruta clínica y las intervenciones habilitadas',
+    );
   });
 
   it.each([

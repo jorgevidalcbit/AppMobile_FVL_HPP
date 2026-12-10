@@ -13,7 +13,7 @@
  */
 
 import { useMemo, type ReactElement } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -112,13 +112,7 @@ export const ManagementScreen = ({
   const readOnly = closedByHeader || !state.view.open;
   const done = state.view.doneAt;
   return (
-    <KeyboardAvoidingView
-      style={[styles.root, { paddingBottom: keyboardInset }]}
-      // iOS: el pie sube con `keyboardInset`; Android: se ajusta el alto como en los ingresos.
-      enabled={Platform.OS !== 'ios'}
-      behavior="height"
-      testID="management-screen"
-    >
+    <View style={[styles.root, { paddingBottom: keyboardInset }]} testID="management-screen">
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -201,7 +195,7 @@ export const ManagementScreen = ({
         )}
         {backButton}
       </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 };
 

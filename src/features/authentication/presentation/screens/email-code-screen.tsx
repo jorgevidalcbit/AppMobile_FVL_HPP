@@ -7,7 +7,7 @@
 
 import { Redirect, router, Stack, useLocalSearchParams } from 'expo-router';
 import type { ReactElement } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,6 +16,7 @@ import { getEmailIssue, normalizeEmail } from '../../domain/credentials-rules';
 import { FormField } from '../components/form-field';
 import { FORM_BOTTOM_SPACING, FORM_TOP_SPACING } from '../form-layout';
 import { formatCountdown, useEmailCode, type EmailCodeMode } from '../hooks/use-email-code';
+import { useKeyboardInset } from '../../../../shared/hooks/use-keyboard-inset';
 import { AUTH_TEXTS } from '../auth-texts';
 
 const EmailCodeForm = ({
@@ -28,14 +29,15 @@ const EmailCodeForm = ({
   const form = useEmailCode(email, mode);
   const submitLabel = mode === 'register' ? AUTH_TEXTS.confirmCode : AUTH_TEXTS.signIn;
   const insets = useSafeAreaInsets();
+  const keyboardInset = useKeyboardInset();
   const canResend = form.resendInSeconds === 0 && !form.isResending && !form.isSubmitting;
 
   return (
     <View style={styles.root}>
       <Stack.Screen options={{ statusBarStyle: 'dark' }} />
-      <KeyboardAvoidingView
-        style={styles.keyboardAvoider}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      <View
+        style={[styles.keyboardAvoider, { paddingBottom: keyboardInset }]}
+        testID="email-code-keyboard-avoider"
       >
         <ScrollView
           contentContainerStyle={[
@@ -121,7 +123,7 @@ const EmailCodeForm = ({
             </Button>
           </View>
         </ScrollView>
-      </KeyboardAvoidingView>
+      </View>
     </View>
   );
 };

@@ -7,7 +7,7 @@
 
 import { Stack } from 'expo-router';
 import type { ReactElement } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,18 +17,20 @@ import { LoginBranding } from '../components/auth-branding';
 import { FormField } from '../components/form-field';
 import { FORM_BOTTOM_SPACING, FORM_TOP_SPACING } from '../form-layout';
 import { useEmailSignIn } from '../hooks/use-email-sign-in';
+import { useKeyboardInset } from '../../../../shared/hooks/use-keyboard-inset';
 import { AUTH_TEXTS } from '../auth-texts';
 
 export const EmailSignInScreen = (): ReactElement => {
   const form = useEmailSignIn();
   const insets = useSafeAreaInsets();
+  const keyboardInset = useKeyboardInset();
 
   return (
     <View style={styles.root}>
       <Stack.Screen options={{ statusBarStyle: 'dark' }} />
-      <KeyboardAvoidingView
-        style={styles.keyboardAvoider}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      <View
+        style={[styles.keyboardAvoider, { paddingBottom: keyboardInset }]}
+        testID="email-sign-in-keyboard-avoider"
       >
         <ScrollView
           contentContainerStyle={[
@@ -106,7 +108,7 @@ export const EmailSignInScreen = (): ReactElement => {
             ) : null}
           </View>
         </ScrollView>
-      </KeyboardAvoidingView>
+      </View>
     </View>
   );
 };

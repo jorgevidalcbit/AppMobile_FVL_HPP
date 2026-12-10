@@ -145,6 +145,10 @@ export {
   type EvaluationServices,
   type ManagementServices,
 } from './infrastructure/attention-services';
+export {
+  getRulesEngineVersions,
+  type RulesEngineVersions,
+} from './infrastructure/motor-versions';
 export type { OpenAttentionSummary } from './application/open-attentions';
 export { AttentionHeader } from './presentation/components/attention-header';
 export { AlertSettingsScreen } from './presentation/components/alert-settings-screen';

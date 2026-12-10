@@ -38,10 +38,10 @@ describe('readDiagnosis · criterion A (CA-04.1, CA-04.2)', () => {
     expect(diagnosisOf([{ bleedingMl }])?.result).toBe(result);
   });
 
-  it('does not ask for the bleeding to be under two hours (V-18)', () => {
+  it('requires bleeding time under two hours for criterion A (HUHPP_004)', () => {
     expect(diagnosisOf([{ bleedingMl: 550, bleedingTime: 'TWO_HOURS_OR_MORE' }])).toMatchObject({
-      result: 'CONFIRMED',
-      criterion: 'A',
+      result: 'NOT_MET',
+      criterion: null,
     });
   });
 });
@@ -112,7 +112,9 @@ describe('readDiagnosis · the result stays (CA-04.9, CA-04.10)', () => {
   it('keeps the criterion of the first confirmation when a later measurement meets the other', () => {
     const diagnosis = diagnosisOf([{ bleedingMl: 350, systolic: 95 }, { bleedingMl: 600 }]);
     expect(diagnosis).toMatchObject({ criterion: 'B', signs: ['TAS <100'] });
-    expect(diagnosis?.notices.find((notice) => notice.id === 'MSG-08')?.text).toContain('(B)');
+    expect(diagnosis?.notices.find((notice) => notice.id === 'MSG-08')?.text).toBe(
+      'Se ha confirmado el diagnóstico de hemorragia posparto. Por favor, comuníquese con su Hospital Padrino Urgente',
+    );
   });
 
   it('turns to confirmed with the time of the measurement that confirmed it', () => {
@@ -172,22 +174,24 @@ describe('readDiagnosis · «No cumple» (CA-04.8, CA-04.11)', () => {
 });
 
 describe('readDiagnosis · the texts are the engine’s (CA-04.1, CA-04.12)', () => {
-  it('gives MSG-08 with the criterion and MSG-34, both critical', () => {
+  it('gives MSG-08 and MSG-34, both critical', () => {
     expect(diagnosisOf([{ bleedingMl: 550 }])?.notices).toEqual([
       {
         id: 'MSG-08',
-        text: 'Hemorragia posparto confirmada (A). Determine la severidad.',
+        text: 'Se ha confirmado el diagnóstico de hemorragia posparto. Por favor, comuníquese con su Hospital Padrino Urgente',
         critical: true,
       },
       { id: 'MSG-34', text: 'Comuníquese con el Hospital Padrino.', critical: true },
     ]);
   });
 
-  it('puts the letter of the criterion that confirmed in MSG-08', () => {
+  it('gives the exact confirmation message in MSG-08 for both criterion A and criterion B', () => {
     const text = (draft: object) =>
       diagnosisOf([draft])?.notices.find((notice) => notice.id === 'MSG-08')?.text;
-    expect(text({ bleedingMl: 350, systolic: 95 })).toContain('(B)');
-    expect(text({ bleedingMl: 550 })).toContain('(A)');
+    const expected =
+      'Se ha confirmado el diagnóstico de hemorragia posparto. Por favor, comuníquese con su Hospital Padrino Urgente';
+    expect(text({ bleedingMl: 350, systolic: 95 })).toBe(expected);
+    expect(text({ bleedingMl: 550 })).toBe(expected);
   });
 
   it('never gives MSG-08 or MSG-34 together with MSG-09', () => {

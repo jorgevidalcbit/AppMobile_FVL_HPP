@@ -22,6 +22,7 @@ export { createMotorAdapter } from './motor-adapter';
 export {
   BUNDLED_RULES_SOURCE,
   bundledMotorVersion,
+  bundledRulesVersion,
   createMotorProvider,
   getMotorProvider,
 } from './motor-provider';

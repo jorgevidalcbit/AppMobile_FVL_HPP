@@ -36,11 +36,11 @@ export type Ceiling = {
 };
 
 export const EVALUATION_CEILINGS: Readonly<Record<CeilingField, Ceiling>> = {
-  bleedingMl: { min: 0, max: 10_000, scale: 1, unit: 'mL' },
+  bleedingMl: { min: 0, max: 3_000, scale: 1, unit: 'mL' },
   systolic: { min: 1, max: 300, scale: 1, unit: 'mmHg' },
   diastolic: { min: 1, max: 300, scale: 1, unit: 'mmHg' },
   heartRate: { min: 1, max: 300, scale: 1, unit: 'lpm' },
-  temperatureTenthsC: { min: 250, max: 450, scale: 10, unit: '°C' },
+  temperatureTenthsC: { min: 320, max: 430, scale: 10, unit: '°C' },
   hemoglobinTenthsGdl: { min: 10, max: 300, scale: 10, unit: 'g/dL' },
 };
 

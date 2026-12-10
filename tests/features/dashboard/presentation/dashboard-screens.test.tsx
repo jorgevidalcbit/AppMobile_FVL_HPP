@@ -180,7 +180,7 @@ describe('HomeScreen · open attentions', () => {
     expect(await screen.findByText('Atenciones abiertas')).toBeTruthy();
     const first = screen.getByTestId('home-open-attention-HPP-A000-0002');
     expect(within(first).getByText('HPP-A000-0002')).toBeTruthy();
-    expect(within(first).getByText('Hospital de mediana/alta complejidad')).toBeTruthy();
+    expect(within(first).getByText('Hospital de mediana / alta complejidad')).toBeTruthy();
     expect(within(first).getByText('Inicio 03/12/2026 22:15')).toBeTruthy();
     const second = screen.getByTestId('home-open-attention-HPP-A000-0001');
     expect(within(second).getByText('Hospital de baja complejidad')).toBeTruthy();
@@ -254,6 +254,17 @@ describe('Guide and information tabs', () => {
     await fireEvent.press(screen.getByLabelText('Cerrar sesión'));
     await waitFor(() => expect(mockServices.current.signOut).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(useAuthStore.getState().status).toBe('unauthenticated'));
+  });
+
+  it('shows the application version, rules engine version and clinical rules version in the information tab', async () => {
+    await renderScreen(<InformationScreen />);
+    expect(screen.getByTestId('information-versions')).toBeTruthy();
+    expect(screen.getByText('Versiones del sistema')).toBeTruthy();
+    expect(screen.getByTestId('information-app-version')).toHaveTextContent('1.0.0');
+    expect(screen.getByTestId('information-motor-version')).toHaveTextContent('1.0.0-borrador');
+    expect(screen.getByTestId('information-rules-version')).toHaveTextContent(
+      'HPP-PARAM-2026-12-03-borrador',
+    );
   });
 });
 

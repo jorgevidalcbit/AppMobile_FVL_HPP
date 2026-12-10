@@ -56,7 +56,7 @@ describe('AttentionHeader with the data of this unit', () => {
   it('says the level of a medium or high complexity hospital', async () => {
     await render(<AttentionHeader view={viewOf([startEvent('MEDIUM_HIGH')])} {...NORMAL} />);
     expect(screen.getByTestId('header-level')).toHaveTextContent(
-      'Hospital de mediana/alta complejidad',
+      'Hospital de mediana / alta complejidad',
       { exact: false },
     );
   });

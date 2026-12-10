@@ -81,15 +81,12 @@
         ]
       },
       "criterio_a_exige_menos_2h": {
-        "valor": false,
+        "valor": true,
         "unidad": "",
         "fuente": "Decisión del motor",
-        "supuesto": true,
-        "nota": "false = el tiempo de sangrado NO interviene en el criterio A. Cambiar a true para que A exija «Menos de 2 horas».",
-        "pendientes": [
-          "N-02",
-          "V-18"
-        ]
+        "supuesto": false,
+        "nota": "true = el criterio A exige volumen ≥500 mL y tiempo de sangrado < 2 horas (HUHPP_004).",
+        "pendientes": []
       },
       "ic_estadio_i_max_excl": {
         "valor": 1,
@@ -1224,14 +1221,14 @@
         {
           "clave": "metodo_medicion",
           "id": "P03-E02",
-          "nombre": "Método de medición",
+          "nombre": "Método de medición del sangrado",
           "tipo": "L",
           "ambito": "medicion",
           "obligatorio": false,
           "valores": [
             {
               "valor": "bolsa_graduada",
-              "etiqueta": "Bolsa obstétrica graduada"
+              "etiqueta": "Bolsa graduada"
             },
             {
               "valor": "peso_compresas",
@@ -1429,18 +1426,18 @@
         {
           "clave": "hb_menor_10",
           "id": "P03-E13",
-          "nombre": "Hemoglobina menor de 10 g/dL",
+          "nombre": "Hemoglobina menor o igual de 10 g/dL",
           "tipo": "L",
           "ambito": "medicion",
           "obligatorio": false,
           "valores": [
             {
               "valor": "menor_10",
-              "etiqueta": "Menor de 10 g/dL"
+              "etiqueta": "Menor o igual de 10 g/dL"
             },
             {
               "valor": "no_disponible",
-              "etiqueta": "Dato no disponible"
+              "etiqueta": "Dato no disponible en el momento"
             }
           ],
           "hu": [
@@ -3015,7 +3012,7 @@
       "severidad": "critica",
       "pantalla": "P-05",
       "disparador": "Resultado = Hemorragia confirmada",
-      "texto": "Hemorragia posparto confirmada ({criterio}). Determine la severidad.",
+      "texto": "Se ha confirmado el diagnóstico de hemorragia posparto. Por favor, comuníquese con su Hospital Padrino Urgente",
       "respuesta": "Botón «Ver severidad»",
       "fuente": "[F] FL-B05, FL-M05; [V] §4",
       "hu": [

@@ -26,7 +26,7 @@ import type {
 // Nombre de cada campo, el mismo que el motor pone en sus mensajes (`pantallas[P-03].campos`).
 export const FIELD_NAMES: Readonly<Record<EvaluationField, string>> = {
   bleedingMl: 'Volumen de sangrado',
-  method: 'Método de medición',
+  method: 'Método de medición del sangrado',
   bleedingTime: 'Tiempo de sangrado',
   abnormalUterineTone: 'Tono uterino anormal',
   systolic: 'TAS',
@@ -36,7 +36,7 @@ export const FIELD_NAMES: Readonly<Record<EvaluationField, string>> = {
   consciousness: 'Estado de conciencia',
   skinColor: 'Color de la piel',
   capillaryRefill: 'Llenado capilar',
-  hemoglobinState: 'Hemoglobina menor de 10 g/dL',
+  hemoglobinState: 'Hemoglobina menor o igual de 10 g/dL',
   hemoglobinTenthsGdl: 'Hemoglobina (valor exacto)',
   collapseOrCoagulopathy: 'Colapso cardiovascular o coagulopatía',
 };
@@ -62,7 +62,7 @@ export const FIELD_ACCESSIBILITY_LABELS = {
 } as const;
 
 export const METHOD_LABELS: Readonly<Record<BleedingMethod, string>> = {
-  GRADUATED_BAG: 'Bolsa obstétrica graduada',
+  GRADUATED_BAG: 'Bolsa graduada',
   COMPRESS_WEIGHT: 'Peso de compresas',
   VISUAL_ESTIMATE: 'Estimación visual',
 };
@@ -91,8 +91,8 @@ export const CAPILLARY_REFILL_LABELS: Readonly<Record<CapillaryRefill, string>> 
 };
 
 export const HEMOGLOBIN_STATE_LABELS: Readonly<Record<HemoglobinState, string>> = {
-  UNDER_10: 'Menor de 10 g/dL',
-  NOT_AVAILABLE: 'Dato no disponible',
+  UNDER_10: 'Menor o igual de 10 g/dL',
+  NOT_AVAILABLE: 'Dato no disponible en el momento',
 };
 
 export const YES_LABEL = 'Sí';

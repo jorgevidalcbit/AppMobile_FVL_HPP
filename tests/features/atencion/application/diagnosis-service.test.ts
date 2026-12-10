@@ -450,7 +450,7 @@ describe('P40 · it closes only with «No cumple», and whole', () => {
           }
         }
         const confirms = (draft: CompleteDraft): boolean =>
-          draft.bleedingMl >= 500 ||
+          (draft.bleedingMl >= 500 && draft.bleedingTime === 'LESS_THAN_2H') ||
           (draft.bleedingMl >= 300 &&
             (draft.systolic < 100 ||
               draft.diastolic < 60 ||
