@@ -10,7 +10,7 @@
  * the stack has no native header and no swipe back, so P-06 brings its own way back to P-05.
  *
  * @author Jorge Vidal Orozco
- * @version 1.2.0
+ * @version 1.4.0
  */
 
 import type { ReactElement } from 'react';
@@ -21,7 +21,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../../../core/theme';
 import { Notice } from '../../../../shared/components/notice';
 import { LargeButton } from '../../../../shared/ui/large-button';
-import { type ShockAid, aidsForLevel } from '../../../atencion';
+import { DEATH_FACTOR_IDS, type ShockAid, aidsForLevel } from '../../../atencion';
+import { DeathFactorsBox } from '../diagnosis/death-factors-box';
 import { AidsList } from '../aids/aids-list';
 import { FindingsList } from './findings-list';
 import { MassiveBanner } from './massive-banner';
@@ -46,6 +47,8 @@ export type SeverityScreenProps = {
   readonly onStartManagement: () => void;
   // Abre una ayuda de consulta (HU-08); se vuelve a P-06 con «Volver».
   readonly onOpenAid: (aid: ShockAid) => void;
+  // Estadio III sin peso: abre los datos de la paciente para registrarlo (HUHPP_006, escenario 3).
+  readonly onRegisterWeight: () => void;
   // «Volver al resultado»: deja el estadio y vuelve a P-05.
   readonly onBack: () => void;
   // Solo para pruebas.
@@ -58,6 +61,7 @@ export const SeverityScreen = ({
   refreshKey,
   onStartManagement,
   onOpenAid,
+  onRegisterWeight,
   onBack,
   services,
 }: SeverityScreenProps): ReactElement => {
@@ -128,6 +132,20 @@ export const SeverityScreen = ({
               message={noticeTextOf(severity)}
             />
             <MassiveBanner massive={severity.massive} />
+            {view.weightMissing ? (
+              <View style={styles.weight} testID="severity-weight-missing">
+                <Notice message={SEVERITY_TEXTS.weightMissing} />
+                {view.open ? (
+                  <LargeButton
+                    label={SEVERITY_TEXTS.registerWeight}
+                    onPress={onRegisterWeight}
+                    variant="secondary"
+                    accessibilityHint={SEVERITY_TEXTS.registerWeightHint}
+                    testID="severity-register-weight"
+                  />
+                ) : null}
+              </View>
+            ) : null}
             <View style={styles.origin}>
               <Text variant="titleMedium" style={styles.text} accessible testID="severity-by-ic">
                 {byIcTextOf(severity)}
@@ -142,6 +160,11 @@ export const SeverityScreen = ({
               </Text>
             </View>
             <FindingsList lines={findingLinesOf(severity.findings)} />
+            {/* HUHPP_007: el aviso se puede consultar durante la atención, no solo en P-05 (V-54). */}
+            <DeathFactorsBox
+              factors={DEATH_FACTOR_IDS.map((id) => ({ id }))}
+              testID="severity-death-factors"
+            />
           </>
         )}
         <AidsList aids={aidsForLevel(view.level)} onOpen={onOpenAid} />
@@ -188,6 +211,9 @@ const styles = StyleSheet.create({
   },
   origin: {
     gap: 8,
+  },
+  weight: {
+    gap: 12,
   },
   footer: {
     paddingHorizontal: 24,

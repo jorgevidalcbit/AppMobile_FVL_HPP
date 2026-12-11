@@ -2682,10 +2682,7 @@
                   "realizada": true,
                   "via": null,
                   "dosisOrdinal": null,
-                  "causas": [
-                    "TROMBINA",
-                    "TONO"
-                  ]
+                  "causas": ["TROMBINA", "TONO"]
                 }
               },
               {
@@ -2702,9 +2699,7 @@
                   "realizada": true,
                   "via": null,
                   "dosisOrdinal": null,
-                  "causas": [
-                    "TONO"
-                  ]
+                  "causas": ["TONO"]
                 }
               },
               {
@@ -2909,9 +2904,7 @@
                   "realizada": true,
                   "via": null,
                   "dosisOrdinal": 1,
-                  "causas": [
-                    "TONO"
-                  ]
+                  "causas": ["TONO"]
                 }
               }
             ],

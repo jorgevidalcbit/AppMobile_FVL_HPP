@@ -105,8 +105,8 @@ export type {
   DiagnosisNoticeId,
   DiagnosisResult,
 } from './application/diagnosis';
-export { DEATH_FACTOR_IDS } from './application/death-factors';
 export type { Massive, MassiveNotice, MassiveVariant } from './application/massive';
+export { DEATH_FACTOR_IDS, readDeathFactors } from './application/death-factors';
 export type { DeathFactor, DeathFactorId } from './application/death-factors';
 export type { History, HistoryRow, HistoryStep, MeasurementResult } from './application/history';
 export type {
@@ -145,10 +145,7 @@ export {
   type EvaluationServices,
   type ManagementServices,
 } from './infrastructure/attention-services';
-export {
-  getRulesEngineVersions,
-  type RulesEngineVersions,
-} from './infrastructure/motor-versions';
+export { getRulesEngineVersions, type RulesEngineVersions } from './infrastructure/motor-versions';
 export type { OpenAttentionSummary } from './application/open-attentions';
 export { AttentionHeader } from './presentation/components/attention-header';
 export { AlertSettingsScreen } from './presentation/components/alert-settings-screen';

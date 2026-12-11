@@ -98,14 +98,17 @@ export const setup = (options: Options = {}) => {
     (await (await database()).first<{ total: number }>(`SELECT COUNT(*) AS total FROM ${table}`))
       ?.total ?? -1;
   // Atención abierta con la fecha de nacimiento y el peso de la paciente (lo que pide HU-03).
-  const startWithPatient = async (level: 'LOW' | 'MEDIUM_HIGH' = 'LOW'): Promise<string> => {
+  const startWithPatient = async (
+    level: 'LOW' | 'MEDIUM_HIGH' = 'LOW',
+    weightTenthsKg: number | null = 655,
+  ): Promise<string> => {
     const result = await attentions.start({ level, userId: USER });
     if (!result.ok) {
       throw new Error('should start');
     }
     await patientData.save({
       attentionId: result.attentionId,
-      data: { birthDate: '1994-03-07', weightTenthsKg: 655 },
+      data: { birthDate: '1994-03-07', weightTenthsKg },
       userId: USER,
     });
     clockState.now += 60_000;

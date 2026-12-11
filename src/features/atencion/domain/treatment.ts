@@ -254,16 +254,16 @@ export const findVoidable = (
   events: readonly TreatmentEvent[],
   eventId: string,
 ): TreatmentEvent | null =>
-  activeMarksOf(events).find(
-    (event) => event.eventId === eventId && event.item !== 'CAUSES_4T',
-  ) ?? null;
+  activeMarksOf(events).find((event) => event.eventId === eventId && event.item !== 'CAUSES_4T') ??
+  null;
 
 // Las causas 4T que valen hoy: las de la última selección por hora; nulo si nunca se eligió ninguna.
 export const latestCausesOf = (events: readonly TreatmentEvent[]): readonly Cause4T[] | null =>
   activeMarksOf(events, 'CAUSES_4T').at(-1)?.causes ?? null;
 
 export const sameCauses = (a: readonly Cause4T[], b: readonly Cause4T[]): boolean =>
-  a.length === b.length && sortedCauses(a).every((cause, index) => cause === sortedCauses(b)[index]);
+  a.length === b.length &&
+  sortedCauses(a).every((cause, index) => cause === sortedCauses(b)[index]);
 
 export type EngineMarkings = {
   // Un elemento marcado es `true`; uno sin marcar no aparece (el motor lo toma como sin responder).

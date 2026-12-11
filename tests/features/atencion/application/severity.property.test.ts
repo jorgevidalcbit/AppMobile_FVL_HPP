@@ -1,9 +1,8 @@
 /**
  * Property tests of the stage of the hemorrhage (HU-07): P41 the stage of the engine is the one an
  * independent oracle gives from the thresholds of the stories, for any sequence of measurements
- * (values stuck to each threshold), and the measurement that assigned it is the first eligible one
- * that reached it; P42 the stage never goes down as measurements are added and never goes up
- * without a measurement that gives it; P43 the stage does not depend on the data of the patient,
+ * (values stuck to each threshold), and the measurement that assigned it is the last eligible one;
+ * P42 the stage is worked out again with every measurement, also downwards (V-52); P43 the stage does not depend on the data of the patient,
  * nor on the order the measurements were saved in, and it is the stage the header shows.
  * 100 runs locally, 1 000 in CI (`FC_RUNS`).
  *
@@ -40,7 +39,9 @@ const signCount = (draft: CompleteDraft): number =>
   ].filter(Boolean).length;
 
 const confirms = (draft: CompleteDraft): boolean =>
-  draft.bleedingMl >= 500 || (draft.bleedingMl >= 300 && signCount(draft) > 0);
+  // Criterio A: 500 mL o más y menos de 2 horas de sangrado (CA-04.13); criterio B: 300 mL con signos.
+  (draft.bleedingMl >= 500 && draft.bleedingTime === 'LESS_THAN_2H') ||
+  (draft.bleedingMl >= 300 && signCount(draft) > 0);
 
 const stageByIc = (draft: CompleteDraft): 1 | 2 | 3 => {
   if (200 * draft.heartRate < 199 * draft.systolic) {
@@ -69,9 +70,9 @@ const oracle = (drafts: readonly CompleteDraft[]) => {
   if (firstConfirmed === -1) {
     return { stage: null, number: null };
   }
+  // El estadio se recalcula con cada evaluación (V-52): es el de la última medición elegible.
   const eligible: readonly number[] = drafts.slice(firstConfirmed).map(stageOfDraft);
-  const stage = Math.max(...eligible);
-  return { stage, number: firstConfirmed + eligible.indexOf(stage) + 1 };
+  return { stage: eligible[eligible.length - 1]!, number: drafts.length };
 };
 
 const anyDraft = fc.oneof(thresholdDraftArbitrary, thresholdDraftArbitrary, calmDraftArbitrary);
@@ -79,7 +80,7 @@ const anyDraft = fc.oneof(thresholdDraftArbitrary, thresholdDraftArbitrary, calm
 const sequences = fc.array(anyDraft, { minLength: 1, maxLength: 5 });
 
 describe('P41 · the stage is the one the thresholds of the stories give', () => {
-  it('is the greatest stage of the measurements from the first one that confirms', () => {
+  it('is the stage of the last measurement, from the first one that confirms', () => {
     fc.assert(
       fc.property(sequences, (drafts) => {
         const expected = oracle(drafts);
@@ -125,41 +126,16 @@ describe('P41 · the stage is the one the thresholds of the stories give', () =>
   });
 });
 
-describe('P42 · the stage never goes down', () => {
-  it('does not go down when a measurement is added, whatever it says', () => {
-    fc.assert(
-      fc.property(sequences, anyDraft, (drafts, added) => {
-        const before = severityOf(drafts)?.stage ?? 0;
-        const after = severityOf([...drafts, added])?.stage ?? 0;
-        expect(after).toBeGreaterThanOrEqual(before);
-      }),
-      { numRuns: RUNS },
-    );
-  });
-
-  it('is monotone along the sequence: each prefix has a stage not above the next prefix', () => {
-    fc.assert(
-      fc.property(fc.array(anyDraft, { minLength: 2, maxLength: 5 }), (drafts) => {
-        const stages = drafts.map((_, index) => severityOf(drafts.slice(0, index + 1))?.stage ?? 0);
-        for (let index = 1; index < stages.length; index += 1) {
-          expect(stages[index]).toBeGreaterThanOrEqual(stages[index - 1]!);
-        }
-      }),
-      { numRuns: RUNS },
-    );
-  });
-
-  it('keeps the stage and the measurement that gave it if what is added gives no more', () => {
+describe('P42 · the stage follows the last measurement (V-52)', () => {
+  it('can go down or up when a measurement is added: it is the stage of the added one', () => {
     fc.assert(
       fc.property(
         sequences.filter((drafts) => oracle(drafts).stage !== null),
         anyDraft,
         (drafts, added) => {
-          const before = severityOf(drafts)!;
-          const after = severityOf([...drafts, added])!;
-          if (after.stage === before.stage) {
-            expect(after.assignedBy.number).toBe(before.assignedBy.number);
-          }
+          const after = severityOf([...drafts, added]);
+          expect(after?.stage).toBe(stageOfDraft(added));
+          expect(after?.assignedBy.number).toBe(drafts.length + 1);
         },
       ),
       { numRuns: RUNS },

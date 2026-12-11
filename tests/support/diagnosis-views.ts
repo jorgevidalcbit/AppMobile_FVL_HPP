@@ -9,21 +9,13 @@
 
 import type { LoadDiagnosisResult } from '../../src/features/atencion/application/clinical-flow-service';
 import {
-  DEATH_FACTOR_IDS,
+  readDeathFactors,
   type DeathFactor,
-  type DeathFactorId,
 } from '../../src/features/atencion/application/death-factors';
 import type { Diagnosis } from '../../src/features/atencion/application/diagnosis';
 
-// Los siete factores de «Probabilidad de muerte»; solo hemoglobina e IC tienen campo (HU-09).
-export const deathFactorsOf = (
-  highlighted: readonly DeathFactorId[] = [],
-): readonly DeathFactor[] =>
-  DEATH_FACTOR_IDS.map((id) => ({
-    id,
-    hasField: id === 'hemoglobin' || id === 'shock-index',
-    highlighted: highlighted.includes(id),
-  }));
+// Los siete factores de «Probabilidad de muerte»: solo información (HU-09, V-53).
+export const deathFactorsOf = (): readonly DeathFactor[] => readDeathFactors();
 
 // 04/12/2026 03:30 UTC es 22:30 del 3 de diciembre en Colombia (UTC-5).
 export const CONFIRMED_AT = Date.UTC(2026, 11, 4, 3, 30);

@@ -267,11 +267,11 @@ describe('loadHeaderFacts · stage of the hemorrhage (HU-07, D7-13)', () => {
     expect((await headerOf(s, 1, READY)).stage).toBe(2);
   });
 
-  it('keeps the stage when a later measurement is milder, and raises it when it is worse', async () => {
+  it('works the stage out again with the last measurement, down or up (V-52)', async () => {
     const s = await seeded();
     await addMeasurement(s, 1, 1, 2_000_000, STAGE_II);
     await addMeasurement(s, 1, 2, 3_000_000, NOT_MET);
-    expect(await stageOf(s)).toBe(2);
+    expect(await stageOf(s)).toBe(1);
     await addMeasurement(s, 1, 3, 4_000_000, STAGE_III);
     expect(await stageOf(s)).toBe(3);
   });

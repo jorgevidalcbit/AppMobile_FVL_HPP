@@ -184,50 +184,22 @@ describe('P-05 · the box «Probabilidad de muerte» (HU-09)', () => {
     await renderScreen();
     expect(await screen.findByTestId('death-factors')).toBeTruthy();
     FACTOR_IDS.forEach((id) => expect(screen.getByTestId(`death-factor-${id}`)).toBeTruthy());
-    expect(screen.getByTestId('death-factors-summary')).toHaveTextContent(
-      'Ningún factor marcado con los datos de la última medición.',
-      { exact: false },
+    expect(screen.getByTestId('death-factors-reminder')).toHaveTextContent(
+      'Recuerde revisar la Probabilidad de muerte',
     );
   });
 
-  it('marks the highlighted factors as «Presente» by text and announces them as «presente» (CA-09.8)', async () => {
-    mockLoad.mockResolvedValue(
-      viewOf(confirmedDiagnosis({ deathFactors: deathFactorsOf(['hemoglobin', 'shock-index']) })),
-    );
-    await renderScreen();
-    expect(await screen.findByTestId('death-factor-hemoglobin-badge')).toHaveTextContent(
-      'Presente',
-    );
-    expect(screen.getByTestId('death-factor-shock-index-badge')).toHaveTextContent('Presente');
-    expect(screen.getByTestId('death-factor-hemoglobin').props.accessibilityLabel).toBe(
-      'Hemoglobina menor o igual a 10: presente',
-    );
-    expect(screen.getByTestId('death-factor-shock-index').props.accessibilityLabel).toBe(
-      'IC mayor a 1,4: presente',
-    );
-    expect(screen.getByTestId('death-factors-summary')).toHaveTextContent(
-      '2 factores presentes según la última medición.',
-      { exact: false },
-    );
-  });
-
-  it('lists the five factors without field unmarked and says so, never as present (CA-09.5)', async () => {
-    mockLoad.mockResolvedValue(
-      viewOf(confirmedDiagnosis({ deathFactors: deathFactorsOf(['hemoglobin']) })),
-    );
+  it('shows the factors as plain information: nothing marked, no counts, no notes (V-53, HUHPP_007)', async () => {
+    mockLoad.mockResolvedValue(viewOf(confirmedDiagnosis()));
     await renderScreen();
     await screen.findByTestId('death-factors');
-    (
-      ['third-stage', 'base-deficit', 'management-delay', 'major-surgery', 'fibrinogen'] as const
-    ).forEach((id) => {
-      expect(screen.getByTestId(`death-factor-${id}-badge`)).toHaveTextContent(
-        'Sin dato en la app',
-      );
-      expect(screen.getByTestId(`death-factor-${id}`).props.accessibilityLabel).not.toContain(
-        'presente',
-      );
-    });
-    expect(screen.getByTestId('death-factors-note')).toBeTruthy();
+    expect(screen.getByTestId('death-factor-hemoglobin-label')).toHaveTextContent(
+      'Hemoglobina menor a 10',
+    );
+    expect(screen.queryByTestId('death-factor-hemoglobin-badge')).toBeNull();
+    expect(screen.queryByTestId('death-factors-summary')).toBeNull();
+    expect(screen.queryByTestId('death-factors-note')).toBeNull();
+    expect(screen.queryByText('Presente')).toBeNull();
   });
 
   it('draws no box with «No cumple» and none without a result', async () => {

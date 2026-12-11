@@ -25,8 +25,13 @@ describe('indeterminate results (CA-E08.3)', () => {
   });
 
   it('a criterion that is already true decides even if another datum is missing', () => {
-    // 600 mL cumple A sin necesitar la TAS.
-    const result = derived({ volumen_sangrado: 600, tad: 70, fc: 90 });
+    // 600 mL con menos de 2 horas cumple A sin necesitar la TAS (CA-04.13).
+    const result = derived({
+      volumen_sangrado: 600,
+      tiempo_sangrado: 'menos_2h',
+      tad: 70,
+      fc: 90,
+    });
     expect(result.criterio_a).toBe(true);
     expect(result.diagnostico_positivo).toBe(true);
   });

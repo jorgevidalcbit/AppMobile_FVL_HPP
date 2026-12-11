@@ -69,7 +69,8 @@ const DIAGNOSIS_SCREEN = 'P-05';
 // cálculo es menor (R-RE-02) y MSG-11 si el estadio sube (R-RE-01).
 // Pantalla a la que vuelve una reevaluación sin origen conocido: el resultado del diagnóstico.
 const FALLBACK_RETURN_SCREEN = 'P-05';
-const MSG_REEVALUATION = 'MSG-12';
+// MSG-12 ya no se dice desde V-52 (el estadio se recalcula); el tipo del aviso lo conserva.
+type MsgReevaluation = 'MSG-12';
 const MSG_STAGE_RAISED = 'MSG-11';
 // Resultado con el que el motor cierra una atención desde P-05 (R-DX-06).
 const NOT_MET_CLOSING = 'no_cumple';
@@ -126,7 +127,7 @@ export type EvaluationDerived = {
 // Aviso que el motor da al guardar una reevaluación, con su texto: MSG-12 (el estadio se mantiene) o
 // MSG-11 (el estadio subió). Es lo que el usuario lee además del color del estadio (CA-06.10).
 export type ReevaluationNotice = {
-  readonly id: typeof MSG_REEVALUATION | typeof MSG_STAGE_RAISED;
+  readonly id: MsgReevaluation | typeof MSG_STAGE_RAISED;
   readonly text: string;
 };
 
@@ -164,6 +165,9 @@ export type SeverityView = {
   readonly open: boolean;
   // Nivel de la atención: decide qué ayudas de consulta ofrece P-06 (HU-08, CA-08.1, CA-08.2).
   readonly level: ComplexityLevel;
+  // Estadio III sin el peso de la paciente: la app lo pide, porque la dosis de norepinefrina por kg lo
+  // necesita (HUHPP_006, escenario 3). No bloquea nada.
+  readonly weightMissing: boolean;
 };
 
 export type LoadSeverityResult =
@@ -589,10 +593,12 @@ export const createClinicalFlowService = ({
       const stage = derivadas.estadio_calculado;
       const stageBefore = review.estado.sesion.estadio_actual;
       const stageAfter = decision.estado.sesion.estadio_actual;
-      const raised = isNumber(stageBefore) && isNumber(stageAfter) && stageAfter > stageBefore;
-      const notice = decision.alertas.find(
-        (alert) => alert.msg === (raised ? MSG_STAGE_RAISED : MSG_REEVALUATION),
-      );
+      // El estadio se recalcula con cada evaluación, hacia arriba o hacia abajo (V-52): si cambia, el
+      // motor dice MSG-11 con el estadio nuevo y pasa al manejo de ese estadio.
+      const changed = isNumber(stageBefore) && isNumber(stageAfter) && stageAfter !== stageBefore;
+      const notice = changed
+        ? decision.alertas.find((alert) => alert.msg === MSG_STAGE_RAISED)
+        : undefined;
       return {
         ok: true,
         measurementId: measurement.eventId,
@@ -607,10 +613,7 @@ export const createClinicalFlowService = ({
           firstConfirmation:
             !review.estado.sesion.hpp_confirmada && decision.estado.sesion.hpp_confirmada,
         },
-        notices:
-          notice === undefined
-            ? []
-            : [{ id: raised ? MSG_STAGE_RAISED : MSG_REEVALUATION, text: notice.texto }],
+        notices: notice === undefined ? [] : [{ id: MSG_STAGE_RAISED, text: notice.texto }],
       };
     },
 
@@ -657,7 +660,10 @@ export const createClinicalFlowService = ({
       const open = isOpen(context.attention);
       // Sin mediciones no hay estadio que calcular, ni hacen falta las reglas (CA-07.7).
       if (context.measurements.length === 0) {
-        return { ok: true, view: { severity: null, open, level: context.level } };
+        return {
+          ok: true,
+          view: { severity: null, open, level: context.level, weightMissing: false },
+        };
       }
       const state = motorOf();
       if (state.status !== 'ready') {
@@ -669,16 +675,18 @@ export const createClinicalFlowService = ({
         patient: context.patient,
         measurements: context.measurements,
       });
+      const severity = readSeverity({
+        motor: state.motor,
+        state: rebuilt,
+        measurements: context.measurements,
+      });
       return {
         ok: true,
         view: {
           level: context.level,
-          severity: readSeverity({
-            motor: state.motor,
-            state: rebuilt,
-            measurements: context.measurements,
-          }),
+          severity,
           open,
+          weightMissing: severity?.stage === 3 && context.patient.weightTenthsKg === null,
         },
       };
     },

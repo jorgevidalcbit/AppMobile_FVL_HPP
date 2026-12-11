@@ -66,11 +66,7 @@ export const InformationScreen = (): ReactElement => {
 
   return (
     <UpcomingScreen title="Información">
-      <View
-        style={styles.versionsCard}
-        accessibilityRole="summary"
-        testID="information-versions"
-      >
+      <View style={styles.versionsCard} accessibilityRole="summary" testID="information-versions">
         <Text variant="titleSmall" style={styles.versionsTitle} accessibilityRole="header">
           Versiones del sistema
         </Text>

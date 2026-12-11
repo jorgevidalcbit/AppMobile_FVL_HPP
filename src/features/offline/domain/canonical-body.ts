@@ -764,7 +764,9 @@ export const buildAttentionBody = (snapshot: AttentionSnapshot): AttentionBody =
             via: event.route,
             dosisOrdinal: event.ordinal,
             causas:
-              event.causes === null ? null : canonicalCauses(event.causes.map((c) => CAUSE_TO_BODY[c])),
+              event.causes === null
+                ? null
+                : canonicalCauses(event.causes.map((c) => CAUSE_TO_BODY[c])),
           },
         })),
       ],

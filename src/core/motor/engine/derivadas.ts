@@ -228,10 +228,10 @@ export const DERIVADAS: Record<string, FnDerivada> = {
     return t != null && c.ahora != null ? (c.ahora - t) / 60000 : null;
   },
 
-  /** Resaltado informativo de Hb: casilla «menor de 10» o valor exacto ≤ corte (SUPUESTO V-44). */
+  /** Resaltado informativo de Hb: casilla «menor de 10» o valor exacto estrictamente menor que el corte (HUHPP_007: «menor a 10»; cierra V-44). */
   hb_resaltar: (c) => {
     const hb = num(c.datos.hb_valor);
-    return c.datos.hb_menor_10 === 'menor_10' || (hb != null && hb <= p(c, 'hb_resaltar_max'));
+    return c.datos.hb_menor_10 === 'menor_10' || (hb != null && hb < p(c, 'hb_resaltar_max'));
   },
   ic_pm_resaltar: (c) => {
     const ic = num(c.d.ic_cmp);

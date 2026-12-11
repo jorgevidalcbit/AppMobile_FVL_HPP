@@ -101,9 +101,9 @@ describe('readSeverity · no stage to show (CA-07.7)', () => {
 });
 
 describe('readSeverity · the stage never goes down and names its measurement (CA-07.8)', () => {
-  it('keeps stage II when a later measurement is milder, and names the first one', () => {
+  it('lowers to stage I when a later measurement is milder, and names that one (V-52)', () => {
     const severity = severityOf([{ bleedingMl: 1200, ...withIc(0.8) }, { bleedingMl: 600 }]);
-    expect(severity).toMatchObject({ stage: 2, assignedBy: { number: 1, bleedingMl: 1200 } });
+    expect(severity).toMatchObject({ stage: 1, assignedBy: { number: 2, bleedingMl: 600 } });
   });
 
   it('rises when a later measurement is worse and names that one', () => {
@@ -111,13 +111,13 @@ describe('readSeverity · the stage never goes down and names its measurement (C
     expect(severity).toMatchObject({ stage: 3, assignedBy: { number: 2, bleedingMl: 1600 } });
   });
 
-  it('takes the stage from the first measurement that reached it', () => {
+  it('takes the stage from the last measurement that calculated it', () => {
     const severity = severityOf([
       { bleedingMl: 600, ...withIc(0.8) },
       { bleedingMl: 1100, ...withIc(0.8) },
       { bleedingMl: 1200, ...withIc(0.8) },
     ]);
-    expect(severity).toMatchObject({ stage: 2, assignedBy: { number: 2, bleedingMl: 1100 } });
+    expect(severity).toMatchObject({ stage: 2, assignedBy: { number: 3, bleedingMl: 1200 } });
   });
 
   it('does not take a stage from a measurement before the confirmation', () => {

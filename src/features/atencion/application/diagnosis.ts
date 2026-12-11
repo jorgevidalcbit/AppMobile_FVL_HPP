@@ -126,7 +126,7 @@ export const readDiagnosis = ({
       confirmedAt,
       confirmedOffsetMin: offsetAt(measurements, confirmedAt),
       notices: noticesOf(motor, state, confirming),
-      deathFactors: readDeathFactors({ motor, state }),
+      deathFactors: readDeathFactors(),
     };
   }
   if (sesion.resultado_diagnostico === 'no_cumple') {

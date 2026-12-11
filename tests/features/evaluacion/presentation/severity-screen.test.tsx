@@ -45,7 +45,12 @@ const services: SeverityServices = {
 };
 
 const renderScreen = async () => {
-  const handlers = { onStartManagement: jest.fn(), onOpenAid: jest.fn(), onBack: jest.fn() };
+  const handlers = {
+    onStartManagement: jest.fn(),
+    onOpenAid: jest.fn(),
+    onRegisterWeight: jest.fn(),
+    onBack: jest.fn(),
+  };
   await render(
     <SafeAreaProvider initialMetrics={METRICS}>
       <SeverityScreen attentionId="a-1" userId="user-1" services={services} {...handlers} />
@@ -175,6 +180,57 @@ describe('P-06 · the consultation aids (HU-08, CA-08.1, CA-08.2, CA-08.4)', () 
   });
 });
 
+describe('P-06 · the notice «Probabilidad de muerte» (HUHPP_007, V-54)', () => {
+  it('shows the notice with its sentence and the seven factors while the stage is shown, and does not block', async () => {
+    mockLoad.mockResolvedValue(severityViewOf(stageTwoSeverity()));
+    await renderScreen();
+    expect(await screen.findByTestId('severity-death-factors')).toBeTruthy();
+    expect(screen.getByTestId('severity-death-factors-reminder')).toHaveTextContent(
+      'Recuerde revisar la Probabilidad de muerte',
+    );
+    expect(screen.getByTestId('death-factor-fibrinogen-label')).toHaveTextContent(
+      'Fibrinógeno menor a 200',
+    );
+    expect(screen.getByTestId('severity-start-management')).toBeTruthy();
+  });
+
+  it('does not show it without a stage (no confirmed hemorrhage)', async () => {
+    mockLoad.mockResolvedValue(severityViewOf(null));
+    await renderScreen();
+    await screen.findByTestId('severity-undetermined');
+    expect(screen.queryByTestId('severity-death-factors')).toBeNull();
+  });
+});
+
+describe('P-06 · the weight at Estadio III (HUHPP_006, escenario 3)', () => {
+  it('asks for the weight when the stage is III and it is not registered, and opens the patient data', async () => {
+    mockLoad.mockResolvedValue(severityViewOf(stageThreeSeverity(), true, 'LOW', true));
+    const handlers = await renderScreen();
+    expect(await screen.findByTestId('severity-weight-missing')).toHaveTextContent(
+      SEVERITY_TEXTS.weightMissing,
+      { exact: false },
+    );
+    await fireEvent.press(screen.getByTestId('severity-register-weight'));
+    expect(handlers.onRegisterWeight).toHaveBeenCalledTimes(1);
+    // No bloquea: el manejo se puede iniciar.
+    expect(screen.getByTestId('severity-start-management')).toBeTruthy();
+  });
+
+  it('says nothing when the weight is registered', async () => {
+    mockLoad.mockResolvedValue(severityViewOf(stageThreeSeverity()));
+    await renderScreen();
+    await screen.findByTestId('severity-by-ic');
+    expect(screen.queryByTestId('severity-weight-missing')).toBeNull();
+  });
+
+  it('does not offer to register it on a closed attention', async () => {
+    mockLoad.mockResolvedValue(severityViewOf(stageThreeSeverity(), false, 'LOW', true));
+    await renderScreen();
+    await screen.findByTestId('severity-weight-missing');
+    expect(screen.queryByTestId('severity-register-weight')).toBeNull();
+  });
+});
+
 describe('P-06 · the mark of massive hemorrhage (HU-10, CA-10.6 to CA-10.8, CA-10.11)', () => {
   it('shows the banner «Hemorragia masiva» with MSG-13 of the engine in medium or high complexity', async () => {
     mockLoad.mockResolvedValue(
@@ -191,15 +247,16 @@ describe('P-06 · the mark of massive hemorrhage (HU-10, CA-10.6 to CA-10.8, CA-
     );
   });
 
-  it('shows only the mark, with no protocol of massive transfusion, in low complexity (V-13)', async () => {
+  it('shows the urgent referral to the Hospital Padrino, with no massive transfusion, in low complexity (HUHPP_006)', async () => {
     mockLoad.mockResolvedValue(
       severityViewOf(stageThreeSeverity({ massive: massiveMark('baja') })),
     );
     await renderScreen();
     const message = await screen.findByTestId('severity-massive-message');
-    expect(message).toHaveTextContent('Hemorragia masiva (sangrado >2.000 mL o IC >1,7).', {
-      exact: false,
-    });
+    expect(message).toHaveTextContent(
+      'Remisión urgente e inmediata como urgencia vital al Hospital Padrino.',
+      { exact: false },
+    );
     expect(message.props.children).not.toContain('transfusión');
   });
 

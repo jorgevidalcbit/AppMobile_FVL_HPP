@@ -78,50 +78,42 @@ describe('confirm · the first confirmation is not a reevaluation (CA-06.6)', ()
   });
 });
 
-describe('confirm · a reevaluation with a lower stage (CA-06.3, MSG-12)', () => {
-  it('keeps the stage of the attention, says MSG-12 and goes back to the screen it started from', async () => {
+describe('confirm · a reevaluation with a lower stage (CA-06.3, V-52)', () => {
+  it('works the stage out again, goes to the management P-07 and says MSG-11 with the new stage', async () => {
     const { s, attentionId } = await confirmedAtStageTwo();
     const result = await confirm(s, attentionId, withIc(0.8), 'P-06');
     expect(result).toMatchObject({
       ok: true,
-      next: 'P-06',
+      next: 'P-07',
       derived: {
         calculatedStage: 1,
         stageBefore: 2,
-        stageAfter: 2,
+        stageAfter: 1,
         firstConfirmation: false,
       },
-      notices: [
-        {
-          id: 'MSG-12',
-          text: 'La nueva medición corresponde a Estadio I; la atención se mantiene en Estadio II.',
-        },
-      ],
+      notices: [{ id: 'MSG-11', text: 'Estadio I. Inicie manejo inmediato.' }],
     });
+    expect(await stepOf(s, attentionId)).toBe('P07');
   });
 
-  it('says the notice with the text of the rules, not a copy in the app', async () => {
+  it('does not say MSG-12 any more: the stage is not kept', async () => {
     const { s, attentionId } = await confirmedAtStageTwo();
     const result = await confirm(s, attentionId, withIc(0.8), 'P-05');
-    const template = (rules.mensajes as unknown as Record<string, { texto: string }>)['MSG-12']!
-      .texto;
-    expect(result.ok && result.notices[0]?.text).toBe(
-      template.replace('{x}', 'I').replace('{y}', 'II'),
-    );
+    expect(result.ok && result.notices.map((notice) => notice.id)).toEqual(['MSG-11']);
   });
 
-  it('saves the measurement as any other, and the attention goes to the step of that screen', async () => {
+  it('saves the measurement as any other', async () => {
     const { s, attentionId } = await confirmedAtStageTwo();
     await confirm(s, attentionId, withIc(0.8), 'P-06');
     expect(await countMeasurements(s, attentionId)).toBe(2);
-    expect(await stepOf(s, attentionId)).toBe('P06');
   });
 
-  it('keeps the stage of the attention on the next reading: the stage never goes down', async () => {
+  it('gives the lower stage on the next reading, with the measurement that calculated it', async () => {
     const { s, attentionId } = await confirmedAtStageTwo();
     await confirm(s, attentionId, withIc(0.8), 'P-06');
     const severity = await s.flow.loadSeverity(attentionId, USER);
-    expect(severity.ok && severity.view.severity?.stage).toBe(2);
+    expect(severity.ok && severity.view.severity?.stage).toBe(1);
+    expect(severity.ok && severity.view.severity?.assignedBy.number).toBe(2);
   });
 });
 
@@ -164,10 +156,10 @@ describe('confirm · a reevaluation with a higher stage (CA-06.2, MSG-11)', () =
 });
 
 describe('confirm · a reevaluation that does not meet the definition (N-12)', () => {
-  it('saves it, keeps the diagnosis and goes back to the origin with no notice', async () => {
+  it('saves it and keeps the diagnosis; the stage is worked out again with it (V-52)', async () => {
     const { s, attentionId } = await confirmedAtStageTwo();
     const result = await confirm(s, attentionId, NOT_MET, 'P-06');
-    expect(result).toMatchObject({ ok: true, next: 'P-06', derived: { stageAfter: 2 } });
+    expect(result).toMatchObject({ ok: true, next: 'P-07', derived: { stageAfter: 1 } });
     expect(await countMeasurements(s, attentionId)).toBe(2);
     const diagnosis = await s.flow.loadDiagnosis(attentionId, USER);
     expect(diagnosis.ok && diagnosis.view.diagnosis?.result).toBe('CONFIRMED');

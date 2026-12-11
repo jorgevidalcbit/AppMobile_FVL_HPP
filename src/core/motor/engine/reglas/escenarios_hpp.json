@@ -2687,8 +2687,8 @@
   },
   {
    "id": "E15",
-   "nombre": "Reevaluación desde P-08 · el estadio calculado es MENOR → se mantiene el estadio (MSG-12)",
-   "descripcion": "Con la atención en Estadio II, una medición nueva da Estadio I: la HPP no se revierte ni el estadio baja; se informa con MSG-12 y se regresa a la pantalla de origen.",
+   "nombre": "Reevaluación desde P-08 · el estadio calculado es MENOR → el estadio baja y pasa al manejo del estadio nuevo",
+   "descripcion": "Con la atención en Estadio II, una medición nueva da Estadio I: la HPP no se revierte y el estadio se recalcula hacia abajo (HUHPP_006, escenario 8; V-52); se archiva el manejo anterior, se muestra MSG-11 y se pasa al manejo del Estadio I (P-07).",
    "tipo": "reevaluacion",
    "inicio": "2026-12-03T15:00:00-05:00",
    "hu": [
@@ -2697,7 +2697,7 @@
    ],
    "reglas": [
     "R-RE-02",
-    "R-ES-02"
+    "R-ES-01"
    ],
    "pasos": [
     {
@@ -2810,20 +2810,21 @@
      "accion": "confirmar",
      "t": 6,
      "esperado": {
-      "siguiente": "P-08",
-      "estadio": 2,
+      "siguiente": "P-07",
+      "estadio": 1,
       "alertas": [
-       "MSG-12"
+       "MSG-11"
       ],
       "reglas": [
-       "R-RE-02"
+       "R-RE-02",
+       "R-ES-01"
       ],
-      "archivoManejo": 0,
+      "archivoManejo": 1,
       "mediciones": 2,
       "sin": [
        "R-RE-01",
        "R-RE-03",
-       "R-ES-01"
+       "MSG-12"
       ],
       "sesion": {
        "hpp_confirmada": true
@@ -4010,7 +4011,7 @@
   },
   {
    "id": "E23",
-   "nombre": "Resaltes en P-05 (Hb ≤10, IC >1,4) e historial de mediciones (P-13)",
+   "nombre": "Resaltes en P-05 (Hb <10, IC >1,4) e historial de mediciones (P-13)",
    "descripcion": "Con Hb 9,5 g/dL e IC 1,53 la lista de probabilidad de muerte resalta «Hemoglobina ≤ 10» e «IC > 1,4» (HU-09). «Historial» abre P-13 y «Volver» regresa a la pantalla de origen.",
    "tipo": "otro",
    "inicio": "2026-12-03T15:00:00-05:00",

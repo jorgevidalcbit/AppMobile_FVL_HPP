@@ -60,7 +60,29 @@ describe('loadSeverity', () => {
     const attentionId = await s.startWithPatient();
     expect(await s.flow.loadSeverity(attentionId, USER)).toEqual({
       ok: true,
-      view: { severity: null, open: true, level: 'LOW' },
+      view: { severity: null, open: true, level: 'LOW', weightMissing: false },
+    });
+  });
+
+  it('asks for the weight only at Estadio III without it (HUHPP_006, escenario 3)', async () => {
+    const s = setup();
+    const noWeight = await s.startWithPatient('LOW', null);
+    await measure(s, noWeight, STAGE_III());
+    expect(await s.flow.loadSeverity(noWeight, USER)).toMatchObject({
+      ok: true,
+      view: { severity: { stage: 3 }, weightMissing: true },
+    });
+    const withWeight = await s.startWithPatient('LOW');
+    await measure(s, withWeight, STAGE_III());
+    expect(await s.flow.loadSeverity(withWeight, USER)).toMatchObject({
+      ok: true,
+      view: { severity: { stage: 3 }, weightMissing: false },
+    });
+    const stageTwo = await s.startWithPatient('LOW', null);
+    await measure(s, stageTwo, STAGE_II());
+    expect(await s.flow.loadSeverity(stageTwo, USER)).toMatchObject({
+      ok: true,
+      view: { severity: { stage: 2 }, weightMissing: false },
     });
   });
 
@@ -101,14 +123,14 @@ describe('loadSeverity', () => {
     ]);
   });
 
-  it('raises the stage with a worse measurement and keeps it with a milder one', async () => {
+  it('raises the stage with a worse measurement and lowers it with a milder one (V-52)', async () => {
     const s = setup();
     const attentionId = await s.startWithPatient();
     await measure(s, attentionId, STAGE_II());
     await measure(s, attentionId, draft());
     expect(await s.flow.loadSeverity(attentionId, USER)).toMatchObject({
       ok: true,
-      view: { severity: { stage: 2, assignedBy: { number: 1 } } },
+      view: { severity: { stage: 1, assignedBy: { number: 2 } } },
     });
     await measure(s, attentionId, STAGE_III());
     expect(await s.flow.loadSeverity(attentionId, USER)).toMatchObject({
@@ -123,7 +145,7 @@ describe('loadSeverity', () => {
     await measure(s, attentionId, draft());
     expect(await s.flow.loadSeverity(attentionId, USER)).toEqual({
       ok: true,
-      view: { severity: null, open: true, level: 'LOW' },
+      view: { severity: null, open: true, level: 'LOW', weightMissing: false },
     });
   });
 

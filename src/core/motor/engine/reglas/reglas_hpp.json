@@ -260,12 +260,10 @@
       "hb_resaltar_max": {
         "valor": 10,
         "unidad": "g/dL",
-        "fuente": "[F] FL-B06 («menor o igual a 10»)",
-        "supuesto": true,
-        "nota": "Corte provisional ≤10 (V-44). [V] §3 dice «menor de 10».",
-        "pendientes": [
-          "V-44"
-        ]
+        "fuente": "HUHPP_007 v1.0 (07/12/2026): «Hemoglobina menor a 10»",
+        "supuesto": false,
+        "nota": "El factor se resalta con Hb estrictamente menor al corte (10 g/dL no se resalta). Cierra V-44 con HUHPP_007.",
+        "pendientes": []
       },
       "ic_resaltar_pm": {
         "valor": 1.4,
@@ -552,7 +550,7 @@
         "P-05"
       ],
       "coberturaDoc01": "C",
-      "queDecideDoc01": "Nada que cambie la ruta. El resaltado de Hb ≤10 / IC >1,4 es propuesto",
+      "queDecideDoc01": "Nada que cambie la ruta. El resaltado de Hb <10 / IC >1,4 es propuesto",
       "bloquesFlujograma": [
         "FL-B06",
         "M06"
@@ -2469,7 +2467,7 @@
     {
       "id": "resaltar_hb",
       "pantalla": "P-05",
-      "nombre": "Resaltar «Hemoglobina menor o igual a 10»",
+      "nombre": "Resaltar «Hemoglobina menor a 10»",
       "hu": [
         "HU-09"
       ]
@@ -2893,7 +2891,7 @@
     },
     {
       "clave": "hb_resaltar",
-      "descripcion": "Hb ≤10 g/dL por casilla o valor exacto",
+      "descripcion": "Hb menor a 10 g/dL por casilla o valor exacto",
       "depende": [
         "hb_menor_10",
         "hb_valor"
@@ -3062,7 +3060,8 @@
         "HU-06",
         "HU-07"
       ],
-      "propuesto": false
+      "propuesto": false,
+      "notaUso": "Sin uso desde 2026-12-11 (V-52): el estadio ya no se mantiene cuando una reevaluación calcula uno menor."
     },
     "MSG-13": {
       "id": "MSG-13",
@@ -3070,7 +3069,7 @@
       "severidad": "critica",
       "pantalla": "P-06, P-10, P-00",
       "disparador": "Marca de hemorragia masiva = Sí",
-      "texto": "Mediana/alta: «Hemorragia masiva (sangrado >2.000 mL o IC >1,7). Utilice el protocolo de transfusión masiva de su institución.» Baja: pendiente (V-13)",
+      "texto": "Mediana/alta: «Hemorragia masiva (sangrado >2.000 mL o IC >1,7). Utilice el protocolo de transfusión masiva de su institución.» Baja: «Remisión urgente e inmediata como urgencia vital al Hospital Padrino.» (HUHPP_006)",
       "respuesta": "Botón para ir a P-10",
       "fuente": "[V] §4; [F] FL-M30, FL-M31",
       "hu": [
@@ -3080,9 +3079,9 @@
       "propuesto": false,
       "textos": {
         "mediana_alta": "Hemorragia masiva (sangrado >2.000 mL o IC >1,7). Utilice el protocolo de transfusión masiva de su institución.",
-        "baja": "Hemorragia masiva (sangrado >2.000 mL o IC >1,7)."
+        "baja": "Remisión urgente e inmediata como urgencia vital al Hospital Padrino."
       },
-      "notaVariante": "Texto de la variante «baja»: SUPUESTO (V-13). El catálogo lo deja pendiente; se muestra solo la marca, sin paquete de transfusión masiva."
+      "notaVariante": "Texto de la variante «baja»: «Remisión urgente e inmediata como urgencia vital al Hospital Padrino.» (HUHPP_006 v1.0, escenario 5). Sin paquete de transfusión masiva: solo aplica en mediana/alta."
     },
     "MSG-14": {
       "id": "MSG-14",
@@ -4607,7 +4606,7 @@
     },
     {
       "id": "R-ES-01",
-      "nombre": "Asignar Estadio I (el estadio no baja dentro de la atención)",
+      "nombre": "Asignar Estadio I (el estadio se recalcula con cada evaluación; HUHPP_006, escenario 8)",
       "hu": [
         "HU-07"
       ],
@@ -4646,7 +4645,7 @@
               },
               {
                 "var": "estadio_actual",
-                "op": "<",
+                "op": "!=",
                 "valor": 1
               }
             ]
@@ -4658,7 +4657,7 @@
           "tipo": "establecer",
           "var": "estadio_actual",
           "valor": 1,
-          "modo": "max"
+          "modo": "reemplazar"
         }
       ],
       "trazabilidad": {
@@ -4678,8 +4677,7 @@
         ],
         "supuestos": [
           "V-03",
-          "V-21",
-          "N-04"
+          "V-52"
         ],
         "notas": "Criterios de estadio solo de [V] §4 para ambos carriles (V-03, opción A). El flujograma literal queda documentado en doc 01 §6.5. Solo se dispara si el estadio calculado SUBE respecto al actual (el estadio no baja: V-21); la acción «max» queda como segunda protección."
       },
@@ -4687,7 +4685,7 @@
     },
     {
       "id": "R-ES-02",
-      "nombre": "Asignar Estadio II (el estadio no baja dentro de la atención)",
+      "nombre": "Asignar Estadio II (el estadio se recalcula con cada evaluación; HUHPP_006, escenario 8)",
       "hu": [
         "HU-07"
       ],
@@ -4726,7 +4724,7 @@
               },
               {
                 "var": "estadio_actual",
-                "op": "<",
+                "op": "!=",
                 "valor": 2
               }
             ]
@@ -4738,7 +4736,7 @@
           "tipo": "establecer",
           "var": "estadio_actual",
           "valor": 2,
-          "modo": "max"
+          "modo": "reemplazar"
         }
       ],
       "trazabilidad": {
@@ -4758,8 +4756,7 @@
         ],
         "supuestos": [
           "V-03",
-          "V-21",
-          "N-04"
+          "V-52"
         ],
         "notas": "Criterios de estadio solo de [V] §4 para ambos carriles (V-03, opción A). El flujograma literal queda documentado en doc 01 §6.5. Solo se dispara si el estadio calculado SUBE respecto al actual (el estadio no baja: V-21); la acción «max» queda como segunda protección."
       },
@@ -4767,7 +4764,7 @@
     },
     {
       "id": "R-ES-03",
-      "nombre": "Asignar Estadio III (el estadio no baja dentro de la atención)",
+      "nombre": "Asignar Estadio III (el estadio se recalcula con cada evaluación; HUHPP_006, escenario 8)",
       "hu": [
         "HU-07"
       ],
@@ -4806,7 +4803,7 @@
               },
               {
                 "var": "estadio_actual",
-                "op": "<",
+                "op": "!=",
                 "valor": 3
               }
             ]
@@ -4818,7 +4815,7 @@
           "tipo": "establecer",
           "var": "estadio_actual",
           "valor": 3,
-          "modo": "max"
+          "modo": "reemplazar"
         }
       ],
       "trazabilidad": {
@@ -4838,8 +4835,7 @@
         ],
         "supuestos": [
           "V-03",
-          "V-21",
-          "N-04"
+          "V-52"
         ],
         "notas": "Criterios de estadio solo de [V] §4 para ambos carriles (V-03, opción A). El flujograma literal queda documentado en doc 01 §6.5. Solo se dispara si el estadio calculado SUBE respecto al actual (el estadio no baja: V-21); la acción «max» queda como segunda protección."
       },
@@ -5012,7 +5008,7 @@
     },
     {
       "id": "R-MA-03",
-      "nombre": "MSG-13 · Hemorragia masiva en baja: solo la marca (texto pendiente)",
+      "nombre": "MSG-13 · Hemorragia masiva en baja: remisión urgente e inmediata al Hospital Padrino",
       "hu": [
         "HU-10"
       ],
@@ -5059,7 +5055,7 @@
         ],
         "notas": ""
       },
-      "supuesto": true
+      "supuesto": false
     },
     {
       "id": "R-MA-04",
@@ -5220,13 +5216,13 @@
           "N-05",
           "N-04"
         ],
-        "notas": "R-ES-01..03 suben el estadio con 'max'; esta regla decide el destino (la condición se evalúa con el estadio anterior)."
+        "notas": "R-ES-01..03 reemplazan el estadio; esta regla decide el destino (la condición se evalúa con el estadio anterior)."
       },
       "supuesto": true
     },
     {
       "id": "R-RE-02",
-      "nombre": "Reevaluación con HPP confirmada: el cálculo es menor → MSG-12, se mantiene el estadio y vuelve a la pantalla de origen",
+      "nombre": "Reevaluación con HPP confirmada: el estadio calculado es menor → el estadio baja, MSG-11 y manejo del estadio nuevo (P-07)",
       "hu": [
         "HU-06",
         "HU-07"
@@ -5255,22 +5251,20 @@
       },
       "acciones": [
         {
+          "tipo": "reiniciar_manejo"
+        },
+        {
           "tipo": "alerta",
-          "msg": "MSG-12",
+          "msg": "MSG-11",
           "params": {
-            "x": {
-              "var": "estadio_menor_romano"
-            },
-            "y": {
-              "var": "estadio_romano"
+            "n": {
+              "var": "estadio_calc_romano"
             }
           }
         },
         {
           "tipo": "navegar",
-          "destino": {
-            "var": "pantalla_retorno"
-          }
+          "destino": "P-07"
         }
       ],
       "trazabilidad": {
@@ -5284,9 +5278,9 @@
         "supuestos": [
           "N-05",
           "N-12",
-          "V-21"
+          "V-52"
         ],
-        "notas": "El estadio no baja solo (V-21). Una medición que «no cumple» no revierte el diagnóstico (N-12)."
+        "notas": "HUHPP_006 escenario 8: el estadio se determina de nuevo con la nueva evaluación, también hacia abajo (cierra V-21/N-04; V-52). R-ES-01..03 reemplazan el estadio; esta regla decide el destino (la condición se evalúa con el estadio anterior). Una medición que «no cumple» no revierte el diagnóstico (N-12)."
       },
       "supuesto": true
     },
@@ -8348,7 +8342,7 @@
     },
     {
       "id": "R-PM-01",
-      "nombre": "Resaltar «Hemoglobina menor o igual a 10» en la lista de probabilidad de muerte",
+      "nombre": "Resaltar «Hemoglobina menor a 10» en la lista de probabilidad de muerte",
       "hu": [
         "HU-09"
       ],
@@ -8392,7 +8386,7 @@
         "supuestos": [
           "V-44"
         ],
-        "notas": ""
+        "notas": "Sin uso en la app desde V-53 (HUHPP_007 pide mostrar los factores solo como información, sin marcar ninguno). La regla se conserva en el motor."
       },
       "supuesto": true
     },
@@ -8442,7 +8436,7 @@
         "supuestos": [
           "V-44"
         ],
-        "notas": ""
+        "notas": "Sin uso en la app desde V-53 (HUHPP_007 pide mostrar los factores solo como información, sin marcar ninguno). La regla se conserva en el motor."
       },
       "supuesto": true
     },
@@ -9297,9 +9291,30 @@
     {
       "id": "V-44",
       "tema": "Corte de hemoglobina",
-      "valorAplicado": "≤10 g/dL, solo como resaltado informativo (parámetro hb_resaltar_max)",
-      "tipo": "decide_tu_provisional",
+      "valorAplicado": "Menor a 10 g/dL (HUHPP_007 v1.0, 07/12/2026), solo como resaltado informativo (parámetro hb_resaltar_max)",
+      "tipo": "decidido_por_cliente",
       "referencia": "doc 01 §7.1 #6"
+    },
+    {
+      "id": "V-52",
+      "tema": "Recalcular el estadio con la nueva evaluación",
+      "valorAplicado": "El estadio y el escenario de atención se determinan de nuevo con cada evaluación confirmada, también hacia abajo (HUHPP_006 v1.0, escenario 8). Si el estadio cambia, se archiva el manejo anterior y se pasa al manejo del estadio nuevo (P-07); MSG-12 ya no se usa",
+      "tipo": "decidido_por_cliente",
+      "referencia": "HUHPP_006 v1.0"
+    },
+    {
+      "id": "V-53",
+      "tema": "Resaltado de los factores de probabilidad de muerte",
+      "valorAplicado": "La app muestra los siete factores solo como información, sin marcar ninguno (HUHPP_007 v1.0). Las reglas R-PM-01 y R-PM-02 siguen en el motor pero la app no las usa",
+      "tipo": "decidido_por_cliente",
+      "referencia": "HUHPP_007 v1.0"
+    },
+    {
+      "id": "V-54",
+      "tema": "Aviso de probabilidad de muerte durante la atención",
+      "valorAplicado": "El aviso se muestra en P-05 al confirmar la HPP y también en P-06, sin bloquear el flujo (HUHPP_007 v1.0)",
+      "tipo": "decidido_por_cliente",
+      "referencia": "HUHPP_007 v1.0"
     },
     {
       "id": "N-14",
@@ -9353,8 +9368,8 @@
     {
       "id": "V-13",
       "tema": "Hemorragia masiva en baja",
-      "valorAplicado": "Se muestra la marca (MSG-13 variante baja), sin paquete de transfusión masiva ni ruta nueva",
-      "tipo": "supuesto",
+      "valorAplicado": "Se muestra la marca con la alerta «Remisión urgente e inmediata como urgencia vital al Hospital Padrino.» (HUHPP_006 v1.0, escenario 5), sin paquete de transfusión masiva ni ruta nueva",
+      "tipo": "decidido_por_cliente",
       "referencia": "doc 01 §6.1"
     },
     {
@@ -9367,7 +9382,7 @@
     {
       "id": "V-21",
       "tema": "Bajar el estadio manualmente",
-      "valorAplicado": "No se permite (RN-06.2 literal)",
+      "valorAplicado": "El estadio no se baja a mano (RN-06.2): solo lo cambia el cálculo con una nueva evaluación (V-52)",
       "tipo": "supuesto",
       "referencia": "doc 01 §6.1"
     },
@@ -9486,7 +9501,7 @@
     {
       "id": "N-04",
       "tema": "Estadio actual y marca masiva",
-      "valorAplicado": "Una sola variable «estadio_actual», no decreciente; la marca masiva activa se mantiene",
+      "valorAplicado": "Una sola variable «estadio_actual», que se recalcula con cada evaluación (HUHPP_006 escenario 8; V-52); la marca masiva activa se mantiene",
       "tipo": "supuesto",
       "referencia": "doc 01 §6.1"
     },

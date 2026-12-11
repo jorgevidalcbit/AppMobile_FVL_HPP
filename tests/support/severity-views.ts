@@ -4,7 +4,7 @@
  * notice is the one the engine gives for each stage.
  *
  * @author Jorge Vidal Orozco
- * @version 1.2.0
+ * @version 1.3.0
  */
 
 import type { LoadSeverityResult } from '../../src/features/atencion/application/clinical-flow-service';
@@ -25,7 +25,9 @@ const NO_FINDINGS = {
 // La marca de hemorragia masiva en «Sí» con el MSG-13 del motor de cada nivel (HU-10).
 export const MASSIVE_MEDIUM_HIGH_TEXT =
   'Hemorragia masiva (sangrado >2.000 mL o IC >1,7). Utilice el protocolo de transfusión masiva de su institución.';
-export const MASSIVE_LOW_TEXT = 'Hemorragia masiva (sangrado >2.000 mL o IC >1,7).';
+// Baja complejidad (HUHPP_006, escenario 5): la alerta roja es la remisión urgente.
+export const MASSIVE_LOW_TEXT =
+  'Remisión urgente e inmediata como urgencia vital al Hospital Padrino.';
 
 export const NO_MASSIVE: Massive = {
   marked: false,
@@ -103,7 +105,8 @@ export const severityViewOf = (
   severity: Severity | null,
   open = true,
   level: ComplexityLevel = 'LOW',
+  weightMissing = false,
 ): LoadSeverityResult => ({
   ok: true,
-  view: { severity, open, level },
+  view: { severity, open, level, weightMissing },
 });

@@ -1,13 +1,13 @@
 /**
  * Reading the stage of the hemorrhage of an attention (HU-07, P-06) from the state the rules engine
  * rebuilds from the saved measurements. The stage is calculated, never stored (D7-03): it is the
- * engine's `estadio_actual`, the greatest stage any eligible measurement gave, and it never goes
- * down (V-21). The stage by IC and the stage by volume are those of the measurement that assigned
+ * engine's `estadio_actual`, the stage the last eligible measurement gave: it is worked out again with
+ * every evaluation, also downwards (HUHPP_006, scenario 8; V-52). The stage by IC and the stage by volume are those of the measurement that assigned
  * it (D7-06). The mark of massive hemorrhage (HU-10) comes with it. The thresholds belong to the
  * engine: this module copies none. Pure code apart from the engine calls.
  *
  * @author Jorge Vidal Orozco
- * @version 1.1.0
+ * @version 1.2.0
  */
 
 import type { EstadoSesion, MotorPort } from '../../../core/motor';
@@ -133,7 +133,8 @@ export const readSeverity = ({
   if (firstPositive === -1) {
     return null;
   }
-  const index = state.mediciones.findIndex(
+  // La medición que dejó el estadio vigente es la última elegible que lo calculó (V-52).
+  const index = state.mediciones.findLastIndex(
     (measurement, position) => position >= firstPositive && measurement.estadio_calculado === stage,
   );
   const assigning = state.mediciones[index];

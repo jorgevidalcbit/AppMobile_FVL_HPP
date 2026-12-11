@@ -32,6 +32,11 @@ export const SEVERITY_TEXTS = {
   findingsNote: 'Son informativos: no cambian el estadio.',
   // P06-S06 (HU-10): el título del banner de la marca; el aviso que lo acompaña es MSG-13 del motor.
   massiveTitle: 'Hemorragia masiva',
+  // Estadio III sin peso (HUHPP_006, escenario 3): se pide para la dosis de norepinefrina por kg.
+  weightMissing:
+    'Registre el peso: se necesita para calcular la dosis de norepinefrina por kilogramo.',
+  registerWeight: 'Registrar peso',
+  registerWeightHint: 'Abre los datos básicos de la atención para registrar el peso',
   startManagement: 'Iniciar manejo inmediato',
   startManagementHint: 'Abre el manejo inmediato del estadio',
   undetermined: 'Todavía no se asignó un estadio.',

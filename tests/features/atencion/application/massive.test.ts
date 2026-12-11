@@ -20,7 +20,7 @@ import { measurementsOf, PATIENT } from '../../../support/diagnosis-fixtures';
 
 const MSG_13_MEDIUM_HIGH =
   'Hemorragia masiva (sangrado >2.000 mL o IC >1,7). Utilice el protocolo de transfusión masiva de su institución.';
-const MSG_13_LOW = 'Hemorragia masiva (sangrado >2.000 mL o IC >1,7).';
+const MSG_13_LOW = 'Remisión urgente e inmediata como urgencia vital al Hospital Padrino.';
 
 // 100/60 y FC 110 dan un IC de 1,10; el volumen y la FC se cambian en cada caso.
 const BASE = { systolic: 100, diastolic: 60, heartRate: 110, bleedingMl: 700 };
@@ -117,7 +117,7 @@ describe('readMassive · the notice MSG-13 (CA-10.7, CA-10.8)', () => {
     });
   });
 
-  it('is only the mark, with no package of massive transfusion, in low complexity (V-13)', () => {
+  it('is the urgent referral, with no package of massive transfusion, in low complexity (V-13, HUHPP_006)', () => {
     expect(massiveOf([{ bleedingMl: 2100 }], 'LOW')).toEqual({
       marked: true,
       undetermined: false,

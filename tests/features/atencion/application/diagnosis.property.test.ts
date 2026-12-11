@@ -110,7 +110,7 @@ const withoutFactors = (diagnosis: Diagnosis | null) =>
       };
 
 describe('HU-09 · the factors of «Probabilidad de muerte»', () => {
-  it('are seven once confirmed and none otherwise, and the five without field are never highlighted', () => {
+  it('are seven once confirmed and none otherwise, and carry nothing but their identifier (V-53)', () => {
     fc.assert(
       fc.property(sequences, (drafts) => {
         const diagnosis = diagnosisOf(drafts)!;
@@ -119,9 +119,7 @@ describe('HU-09 · the factors of «Probabilidad de muerte»', () => {
           return;
         }
         expect(diagnosis.deathFactors).toHaveLength(7);
-        expect(
-          diagnosis.deathFactors.filter((factor) => !factor.hasField && factor.highlighted),
-        ).toEqual([]);
+        diagnosis.deathFactors.forEach((factor) => expect(Object.keys(factor)).toEqual(['id']));
       }),
       { numRuns: RUNS },
     );

@@ -40,6 +40,9 @@ export default function SeverityRoute(): ReactElement {
     },
     [attentionId],
   );
+  const registerWeight = useCallback((): void => {
+    router.push(`/atencion/${attentionId}/paciente?modo=editar`);
+  }, [attentionId]);
   // P-06 se abre encima de P-05; si se abrió sola, se abre el resultado.
   const back = useCallback((): void => {
     if (router.canGoBack()) {
@@ -56,6 +59,7 @@ export default function SeverityRoute(): ReactElement {
       refreshKey={focusCount.toString()}
       onStartManagement={startManagement}
       onOpenAid={openAid}
+      onRegisterWeight={registerWeight}
       onBack={back}
     />
   );
