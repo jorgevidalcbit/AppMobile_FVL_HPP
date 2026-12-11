@@ -7,7 +7,7 @@
  * reader gets the same stages as text on the card and on the enlarged picture (CA-03.18).
  *
  * @author Jorge Vidal Orozco
- * @version 1.2.0
+ * @version 1.3.0
  */
 
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -35,15 +35,44 @@ const ASPECT_RATIO = 1157 / 658;
 
 const THUMBNAIL_WIDTH = 96;
 
-// Ancho de la imagen ampliada: unas tres veces el de la pantalla, casi el tamaño real de la imagen
-// (el texto pasa de unos 5 dp a unos 14 dp en un teléfono), con un piso para pantallas angostas y un
-// techo cerca de ese tamaño para que no se vea más borrosa en una tableta.
-const ZOOM_FACTOR = 3;
-const ZOOM_MIN_WIDTH = 1000;
-const ZOOM_MAX_WIDTH = 1400;
+// Niveles de ampliación: el nivel 1 ajusta la imagen al ancho de la pantalla (se ve completa) y cada
+// nivel siguiente la agranda otro ancho de pantalla. Se abre en el 1, con la imagen completa; el 3 es casi el tamaño real
+// (el texto pasa de unos 5 dp a unos 14 dp en un teléfono). Sin biblioteca de gestos, los botones +/−
+// dan el mismo control en Android y en iOS.
+export const ZOOM_LEVEL_MIN = 1;
+export const ZOOM_LEVEL_MAX = 5;
+export const ZOOM_LEVEL_DEFAULT = 1;
+const ZOOM_MAX_WIDTH = 2400;
 
-export const zoomedImageWidth = (windowWidth: number): number =>
-  Math.round(Math.min(Math.max(windowWidth * ZOOM_FACTOR, ZOOM_MIN_WIDTH), ZOOM_MAX_WIDTH));
+export const zoomedImageWidth = (windowWidth: number, level: number = ZOOM_LEVEL_DEFAULT): number =>
+  Math.round(Math.min(windowWidth * level, ZOOM_MAX_WIDTH));
+
+type ZoomButtonProps = {
+  readonly icon: 'magnify-plus-outline' | 'magnify-minus-outline';
+  readonly label: string;
+  readonly disabled: boolean;
+  readonly onPress: () => void;
+  readonly testID: string;
+};
+
+const ZoomButton = ({ icon, label, disabled, onPress, testID }: ZoomButtonProps): ReactElement => (
+  <Pressable
+    onPress={onPress}
+    disabled={disabled}
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    accessibilityState={{ disabled }}
+    style={[styles.zoomButton, disabled && styles.zoomButtonDisabled]}
+    testID={testID}
+  >
+    <MaterialCommunityIcons
+      name={icon}
+      size={30}
+      color={colors.authAction}
+      importantForAccessibility="no"
+    />
+  </Pressable>
+);
 
 export type ShockIndexReferenceProps = {
   readonly testID?: string;
@@ -53,9 +82,14 @@ export const ShockIndexReference = ({
   testID = 'shock-index-reference',
 }: ShockIndexReferenceProps): ReactElement => {
   const [zoomed, setZoomed] = useState(false);
+  const [level, setLevel] = useState(ZOOM_LEVEL_DEFAULT);
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const width = zoomedImageWidth(window.width);
+  const width = zoomedImageWidth(window.width, level);
+  const close = (): void => {
+    setZoomed(false);
+    setLevel(ZOOM_LEVEL_DEFAULT);
+  };
 
   return (
     <View>
@@ -89,12 +123,7 @@ export const ShockIndexReference = ({
           importantForAccessibility="no"
         />
       </Pressable>
-      <Modal
-        visible={zoomed}
-        animationType="fade"
-        statusBarTranslucent
-        onRequestClose={() => setZoomed(false)}
-      >
+      <Modal visible={zoomed} animationType="fade" statusBarTranslucent onRequestClose={close}>
         <View
           style={[styles.modal, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]}
           accessibilityViewIsModal
@@ -103,17 +132,42 @@ export const ShockIndexReference = ({
           <Text variant="titleMedium" style={styles.modalTitle} accessibilityRole="header">
             {EVALUATION_TEXTS.shockIndexReference}
           </Text>
-          <Text variant="bodyMedium" style={styles.scrollHint}>
+          <View style={styles.controls}>
+            <ZoomButton
+              icon="magnify-minus-outline"
+              label={EVALUATION_TEXTS.shockIndexZoomOut}
+              disabled={level <= ZOOM_LEVEL_MIN}
+              onPress={() => setLevel((l) => Math.max(ZOOM_LEVEL_MIN, l - 1))}
+              testID={`${testID}-zoom-out`}
+            />
+            <Pressable
+              onPress={() => setLevel(ZOOM_LEVEL_MIN)}
+              accessibilityRole="button"
+              accessibilityLabel={EVALUATION_TEXTS.shockIndexZoomFit}
+              style={styles.fit}
+              testID={`${testID}-zoom-fit`}
+            >
+              <Text variant="labelLarge" style={styles.fitText}>
+                {EVALUATION_TEXTS.shockIndexZoomFit}
+              </Text>
+            </Pressable>
+            <ZoomButton
+              icon="magnify-plus-outline"
+              label={EVALUATION_TEXTS.shockIndexZoomIn}
+              disabled={level >= ZOOM_LEVEL_MAX}
+              onPress={() => setLevel((l) => Math.min(ZOOM_LEVEL_MAX, l + 1))}
+              testID={`${testID}-zoom-in`}
+            />
+          </View>
+          <Text variant="bodySmall" style={styles.scrollHint}>
             {EVALUATION_TEXTS.shockIndexZoomScroll}
           </Text>
           <ScrollView
             style={styles.scroll}
             contentContainerStyle={styles.scrollContent}
-            minimumZoomScale={1}
-            maximumZoomScale={3}
             testID={`${testID}-scroll-vertical`}
           >
-            <ScrollView horizontal testID={`${testID}-scroll`}>
+            <ScrollView horizontal style={styles.sheet} testID={`${testID}-scroll`}>
               <Image
                 source={SOURCE}
                 style={{ width, height: width / ASPECT_RATIO }}
@@ -127,7 +181,7 @@ export const ShockIndexReference = ({
           </ScrollView>
           <LargeButton
             label={EVALUATION_TEXTS.shockIndexZoomClose}
-            onPress={() => setZoomed(false)}
+            onPress={close}
             testID={`${testID}-close`}
           />
         </View>
@@ -172,7 +226,7 @@ const styles = StyleSheet.create({
   modal: {
     flex: 1,
     gap: 12,
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
     backgroundColor: colors.authBackground,
   },
   modalTitle: {
@@ -188,5 +242,42 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
+  },
+  sheet: {
+    flexGrow: 0,
+    backgroundColor: colors.surface,
+    borderRadius: 8,
+  },
+  controls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  zoomButton: {
+    width: 56,
+    height: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: colors.authAction,
+    backgroundColor: colors.surface,
+  },
+  zoomButtonDisabled: {
+    opacity: 0.4,
+  },
+  fit: {
+    flex: 1,
+    height: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: colors.authAction,
+    backgroundColor: colors.surface,
+  },
+  fitText: {
+    color: colors.authAction,
+    fontWeight: '700',
   },
 });

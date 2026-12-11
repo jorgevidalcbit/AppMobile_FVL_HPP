@@ -12,7 +12,7 @@
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
-import { Keyboard, Platform, StyleSheet, type KeyboardEvent } from 'react-native';
+import { Dimensions, Keyboard, Platform, StyleSheet, type KeyboardEvent } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type {
@@ -242,14 +242,38 @@ describe('P-03 · shock index in real time (CA-03.2)', () => {
     expect(screen.queryByTestId('shock-index-reference-zoom')).toBeNull();
   });
 
-  it('shows the enlarged picture much wider than the screen so its text can be read', async () => {
+  it('opens the enlarged picture at the minimum size and lets it scroll when zoomed in', async () => {
     await renderScreen();
     await fireEvent.press(screen.getByTestId('shock-index-reference-open'));
-    const { width } = StyleSheet.flatten(
-      screen.getByTestId('shock-index-reference-zoom').props.style,
-    ) as { width: number };
-    expect(width).toBeGreaterThanOrEqual(1000);
+    const widthOf = (): number =>
+      (
+        StyleSheet.flatten(screen.getByTestId('shock-index-reference-zoom').props.style) as {
+          width: number;
+        }
+      ).width;
+    const start = widthOf();
+    expect(start).toBe(zoomedImageWidth(Dimensions.get('window').width, 1));
+    expect(screen.getByTestId('shock-index-reference-zoom-out')).toBeDisabled();
     expect(screen.getByTestId('shock-index-reference-scroll').props.horizontal).toBe(true);
+  });
+
+  it('zooms the enlarged picture in, out and back to fit the screen', async () => {
+    await renderScreen();
+    await fireEvent.press(screen.getByTestId('shock-index-reference-open'));
+    const widthOf = (): number =>
+      (
+        StyleSheet.flatten(screen.getByTestId('shock-index-reference-zoom').props.style) as {
+          width: number;
+        }
+      ).width;
+    const start = widthOf();
+    await fireEvent.press(screen.getByTestId('shock-index-reference-zoom-in'));
+    await fireEvent.press(screen.getByTestId('shock-index-reference-zoom-in'));
+    expect(widthOf()).toBe(start * 3);
+    await fireEvent.press(screen.getByTestId('shock-index-reference-zoom-out'));
+    expect(widthOf()).toBe(start * 2);
+    await fireEvent.press(screen.getByTestId('shock-index-reference-zoom-fit'));
+    expect(widthOf()).toBe(start);
   });
 
   it('says it to the screen reader as a polite live region', async () => {
@@ -553,9 +577,10 @@ describe('P-03 · keyboard lift', () => {
 });
 
 describe('zoomedImageWidth', () => {
-  it('is about three times the screen, never under 1000 nor over 1400', () => {
-    expect(zoomedImageWidth(390)).toBe(1170);
-    expect(zoomedImageWidth(320)).toBe(1000);
-    expect(zoomedImageWidth(800)).toBe(1400);
+  it('opens fitted to the screen at level 1, grows by one screen width per level and stops at the cap', () => {
+    expect(zoomedImageWidth(390)).toBe(390);
+    expect(zoomedImageWidth(390, 3)).toBe(1170);
+    expect(zoomedImageWidth(390, 5)).toBe(1950);
+    expect(zoomedImageWidth(800, 5)).toBe(2400);
   });
 });
