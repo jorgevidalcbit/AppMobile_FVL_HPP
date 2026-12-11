@@ -184,3 +184,4 @@ export {
 } from './header-layout';
 export { actionsForLevel, LANE_ACTIONS, type LaneAction } from './lane-actions';
 export { formatVisitClock, formatVisitDateTime } from './visit-time';
+export { currentUterineToneOf, uterineToneHistoryOf, type UterineToneRecord } from './uterine-tone';

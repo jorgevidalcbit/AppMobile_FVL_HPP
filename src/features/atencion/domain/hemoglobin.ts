@@ -1,9 +1,10 @@
 /**
- * Hemoglobin field of P-03 (D3-14, CA-03.7). Two exclusive boxes («Menor de 10 g/dL» and «Dato no
- * disponible») and an optional exact value that adjust each other:
+ * Hemoglobin field of P-03 (D3-14, CA-03.7). Two exclusive boxes («Hemoglobina menor o igual de
+ * 10 g/dL» and «Dato no disponible») and an optional exact value that adjust each other:
  *
- * - With an exact value, «menor de 10» is checked by itself when the value is below 10.0 and
- *   unchecked otherwise; neither box can be changed by hand and «no disponible» shows unchecked.
+ * - With an exact value, «menor o igual de 10» is checked by itself when the value is 10.0 or below
+ *   (HUHPP_003) and unchecked otherwise; neither box can be changed by hand and «no disponible»
+ *   shows unchecked.
  * - Without it, the boxes are the manual choice of the person (one at most).
  * - Erasing the exact value gives the manual choice back, as it was before typing.
  *

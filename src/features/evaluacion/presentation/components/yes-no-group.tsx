@@ -1,6 +1,8 @@
 /**
  * Sí / No of P-03 (abnormal uterine tone, collapse or coagulopathy): a `ChoiceGroup` with the two
- * options side by side. The value can stay unanswered: touching the chosen option again clears it.
+ * options side by side. With `optionLabels` the options say their own text (the uterine tone tells
+ * when to choose each one, HUHPP_003) and, being longer, are stacked. The value can stay unanswered:
+ * touching the chosen option again clears it.
  *
  * @author Jorge Vidal Orozco
  * @version 1.0.0
@@ -13,13 +15,21 @@ import { ChoiceGroup } from './choice-group';
 
 type YesNo = 'yes' | 'no';
 
-const OPTIONS = [
-  { value: 'yes', label: YES_LABEL },
-  { value: 'no', label: NO_LABEL },
-] as const;
+type YesNoOption = { readonly value: YesNo; readonly label: string };
+
+export type YesNoLabels = { readonly yes: string; readonly no: string };
+
+const DEFAULT_LABELS: YesNoLabels = { yes: YES_LABEL, no: NO_LABEL };
+
+const optionsOf = (labels: YesNoLabels): readonly [YesNoOption, YesNoOption] => [
+  { value: 'yes', label: labels.yes },
+  { value: 'no', label: labels.no },
+];
 
 export type YesNoGroupProps = {
   readonly label: string;
+  // Texto de cada opción; por defecto «Sí» y «No».
+  readonly optionLabels?: YesNoLabels;
   readonly value: boolean | null;
   readonly onChange: (value: boolean) => void;
   readonly error?: string;
@@ -33,6 +43,7 @@ const choiceOf = (value: boolean | null): YesNo | null =>
 
 export const YesNoGroup = ({
   label,
+  optionLabels,
   value,
   onChange,
   error,
@@ -42,10 +53,10 @@ export const YesNoGroup = ({
 }: YesNoGroupProps): ReactElement => (
   <ChoiceGroup<YesNo>
     label={label}
-    options={OPTIONS}
+    options={optionsOf(optionLabels ?? DEFAULT_LABELS)}
     value={choiceOf(value)}
     onChange={(choice) => onChange(choice === 'yes')}
-    horizontal
+    horizontal={optionLabels === undefined}
     error={error}
     focusSignal={focusSignal}
     shouldFocus={shouldFocus}

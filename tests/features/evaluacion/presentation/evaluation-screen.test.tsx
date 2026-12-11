@@ -23,8 +23,12 @@ import type {
 } from '../../../../src/features/atencion/application/clinical-flow-service';
 import { AttentionReadOnlyProvider } from '../../../../src/features/atencion/presentation/read-only-context';
 import { EvaluationScreen } from '../../../../src/features/evaluacion/presentation/components/evaluation-screen';
+import { zoomedImageWidth } from '../../../../src/features/evaluacion/presentation/components/shock-index-reference';
 import { useEvaluationDraftStore } from '../../../../src/features/evaluacion/presentation/evaluation-draft-store';
-import { EVALUATION_TEXTS } from '../../../../src/features/evaluacion/presentation/evaluation-texts';
+import {
+  EVALUATION_TEXTS,
+  SHOCK_INDEX_REFERENCE_LABEL,
+} from '../../../../src/features/evaluacion/presentation/evaluation-texts';
 import type { EvaluationFormServices } from '../../../../src/features/evaluacion/presentation/use-evaluation-form';
 
 jest.mock('../../../../src/features/atencion/infrastructure/attention-services', () => ({
@@ -135,6 +139,34 @@ describe('P-03 · what it shows', () => {
     expect(screen.getByLabelText('Temperatura en grados Celsius')).toBeTruthy();
   });
 
+  it('names the three vital signs as the approved document does (HUHPP_003)', async () => {
+    await renderScreen();
+    expect(screen.getByText(/Presión arterial sistólica \(TAS\)/)).toBeTruthy();
+    expect(screen.getByText(/Presión arterial diastólica \(TAD\)/)).toBeTruthy();
+    expect(screen.getByText(/Frecuencia cardíaca \(FC\)/)).toBeTruthy();
+  });
+
+  it('offers the graduated bag with its capacity and its graduation (HUHPP_003)', async () => {
+    await renderScreen();
+    expect(
+      screen.getByLabelText('Bolsa graduada (1,5 litros con graduación cada 100 mL)'),
+    ).toBeTruthy();
+    expect(screen.getByLabelText('Peso de compresas')).toBeTruthy();
+    expect(screen.getByLabelText('Estimación visual')).toBeTruthy();
+  });
+
+  it('tells when to choose each option of the abnormal uterine tone (HUHPP_003)', async () => {
+    await renderScreen();
+    const yes = screen.getByLabelText('Seleccione "Sí" si el útero está blando o atónico');
+    const no = screen.getByLabelText('Seleccione "No" si el útero está firme');
+    expect(yes).toBeTruthy();
+    expect(no).toBeTruthy();
+    expect(checked('evaluation-uterine-tone-yes')).toMatchObject({ checked: false });
+    await fireEvent.press(yes);
+    expect(checked('evaluation-uterine-tone-yes')).toMatchObject({ checked: true });
+    expect(checked('evaluation-uterine-tone-no')).toMatchObject({ checked: false });
+  });
+
   it('has no field for the respiratory rate (CA-03.8)', async () => {
     await renderScreen();
     expect(screen.queryByLabelText(/respiratoria/i)).toBeNull();
@@ -181,6 +213,43 @@ describe('P-03 · shock index in real time (CA-03.2)', () => {
     expect(screen.getByTestId('shock-index-value')).toHaveTextContent('1,00', { exact: false });
     await type('evaluation-systolic', '');
     expect(screen.getByTestId('shock-index-value')).toHaveTextContent('—', { exact: false });
+  });
+
+  it('shows a small card with the shock stages under the index, described for a screen reader (CA-03.18)', async () => {
+    await renderScreen();
+    const card = screen.getByTestId('shock-index-reference-open');
+    expect(card.props.accessibilityRole).toBe('button');
+    expect(card.props.accessibilityLabel).toBe(SHOCK_INDEX_REFERENCE_LABEL);
+    expect(screen.getByText(EVALUATION_TEXTS.shockIndexReference)).toBeTruthy();
+    expect(screen.getByText(EVALUATION_TEXTS.shockIndexReferenceTap)).toBeTruthy();
+    const { width } = StyleSheet.flatten(
+      screen.getByTestId('shock-index-reference').props.style,
+    ) as {
+      width: number;
+    };
+    expect(width).toBeLessThanOrEqual(120);
+    expect(screen.queryByTestId('shock-index-reference-zoom')).toBeNull();
+  });
+
+  it('enlarges the picture full screen when the card is touched and closes it again (CA-03.18)', async () => {
+    await renderScreen();
+    await fireEvent.press(screen.getByTestId('shock-index-reference-open'));
+    const zoomed = screen.getByTestId('shock-index-reference-zoom');
+    expect(zoomed.props.accessibilityRole).toBe('image');
+    expect(zoomed.props.accessibilityLabel).toBe(SHOCK_INDEX_REFERENCE_LABEL);
+    expect(screen.getByText(EVALUATION_TEXTS.shockIndexZoomScroll)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('shock-index-reference-close'));
+    expect(screen.queryByTestId('shock-index-reference-zoom')).toBeNull();
+  });
+
+  it('shows the enlarged picture much wider than the screen so its text can be read', async () => {
+    await renderScreen();
+    await fireEvent.press(screen.getByTestId('shock-index-reference-open'));
+    const { width } = StyleSheet.flatten(
+      screen.getByTestId('shock-index-reference-zoom').props.style,
+    ) as { width: number };
+    expect(width).toBeGreaterThanOrEqual(1000);
+    expect(screen.getByTestId('shock-index-reference-scroll').props.horizontal).toBe(true);
   });
 
   it('says it to the screen reader as a polite live region', async () => {
@@ -480,5 +549,13 @@ describe('P-03 · keyboard lift', () => {
     } finally {
       spy.mockRestore();
     }
+  });
+});
+
+describe('zoomedImageWidth', () => {
+  it('is about three times the screen, never under 1000 nor over 1400', () => {
+    expect(zoomedImageWidth(390)).toBe(1170);
+    expect(zoomedImageWidth(320)).toBe(1000);
+    expect(zoomedImageWidth(800)).toBe(1400);
   });
 });

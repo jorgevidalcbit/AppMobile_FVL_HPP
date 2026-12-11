@@ -23,7 +23,7 @@ export const LANE_ACTION_LABELS: Readonly<Record<LaneAction, string>> = {
 };
 
 export const ATTENTION_TEXTS = {
-  newTitle: 'Nueva atención',
+  newTitle: 'Inicio de la atención',
   levelGroup:
     'Seleccione el nivel de complejidad para cargar la ruta clínica y las intervenciones habilitadas',
   levelHint: 'Elija una opción para continuar',

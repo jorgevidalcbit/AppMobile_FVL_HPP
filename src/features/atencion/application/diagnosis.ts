@@ -79,9 +79,9 @@ const offsetAt = (measurements: readonly MeasurementEvent[], at: number | null):
     : ([...measurements].sort(compareEvents).find((event) => event.occurredAt === at)?.offsetMin ??
       null);
 
-// Los avisos de P-05 con los datos de la medición que confirmó (si la hubo): el texto de MSG-08 lleva
-// la letra del criterio y el motor la saca de los datos de la última medición, así que con una
-// medición posterior mostraría otra letra (o ninguna) y contradiría el criterio ya confirmado.
+// Los avisos de P-05 con los datos de la medición que confirmó (si la hubo), no con los de la última:
+// el motor decide los avisos con los datos que recibe, así que con una medición posterior que ya no
+// cumple podrían cambiar o desaparecer y contradirían el diagnóstico ya confirmado (D4-19).
 const noticesOf = (
   motor: MotorPort,
   state: EstadoSesion,

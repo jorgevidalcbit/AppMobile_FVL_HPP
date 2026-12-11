@@ -19,9 +19,12 @@ export {
   type HeaderView,
   type VisitState,
   actionsForLevel,
+  currentUterineToneOf,
   formatVisitClock,
   formatVisitDateTime,
   type LaneAction,
+  uterineToneHistoryOf,
+  type UterineToneRecord,
   // Evaluación clínica (HU-03): lo que el módulo `evaluacion` usa del núcleo.
   BLEEDING_METHODS,
   BLEEDING_TIMES,

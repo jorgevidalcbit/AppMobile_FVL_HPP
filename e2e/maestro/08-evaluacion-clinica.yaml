@@ -1,4 +1,4 @@
-# HU-03 · CA-03.1 a CA-03.13
+# HU-03 · CA-03.1 a CA-03.13 y CA-03.18
 # P-03 «Evaluación clínica» y P-04 «Resumen antes de confirmar»: campos obligatorios (MSG-02),
 # TAD menor que TAS (MSG-05), valor fuera de rango con «Corregir» y «Confirmar» (MSG-04), IC en
 # tiempo real, hemoglobina con casillas excluyentes, resumen, «Corregir datos» que conserva lo
@@ -58,6 +58,21 @@ appId: co.fvl.hpp
 - assertVisible:
     id: 'shock-index-value'
     text: '1,10'
+# Bajo el IC hay una tarjeta pequeña con los estadios del choque (CA-03.18): tocarla abre la imagen a
+# pantalla completa para leerla y «Cerrar» vuelve a la evaluación.
+- scrollUntilVisible:
+    element:
+      id: 'shock-index-reference-open'
+- tapOn:
+    id: 'shock-index-reference-open'
+- assertVisible:
+    id: 'shock-index-reference-zoom'
+- tapOn:
+    id: 'shock-index-reference-close'
+- scrollUntilVisible:
+    element:
+      id: 'shock-index-value'
+    direction: UP
 - tapOn:
     id: 'evaluation-review'
 - assertVisible: 'La presión diastólica debe ser menor que la sistólica. Revise los valores.'

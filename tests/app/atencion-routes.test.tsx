@@ -833,7 +833,11 @@ const confirmTypedEvaluation = async (): Promise<void> => {
 };
 
 describe('reevaluation from P-05 (HU-06, CA-06.4, CA-06.5)', () => {
-  beforeEach(confirmedAtStageTwo);
+  // «Reevaluar» en P-05 solo se ofrece con el resultado «No cumple con la definición» (CA-06.4).
+  beforeEach(() => {
+    confirmedAtStageTwo();
+    mockLoadDiagnosis.mockResolvedValue(viewOf(notMetDiagnosis()));
+  });
 
   it('goes back to P-05 after confirming, with the origin handed to the rules, and no notice', async () => {
     answerWith(reevaluationResult('P-05', [], { before: 2, after: 2 }));

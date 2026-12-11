@@ -1,6 +1,6 @@
 /**
  * Property tests (PBT-01) for the hemoglobin field: P30 the saved state follows the exact value
- * (below 10 means «menor de 10», never «no disponible» with a value) and, without a value, it is
+ * (10.0 or below means «menor o igual de 10», never «no disponible» with a value; HUHPP_003) and, without a value, it is
  * the manual choice; P30b after any sequence of presses and typing the boxes are never both
  * checked and erasing the value gives back the manual choice.
  *
@@ -46,14 +46,14 @@ const apply = (input: HemoglobinInput, next: Step): HemoglobinInput => {
 };
 
 describe('P30: the saved hemoglobin state follows the exact value', () => {
-  it('is «menor de 10» exactly below 10.0 and never «no disponible» with a value', () => {
+  it('is «menor o igual de 10» up to and including 10.0 and never «no disponible» with a value', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 400 }),
         fc.constantFrom('UNDER_10', 'NOT_AVAILABLE', null),
         (tenths, manualState) => {
           const state = hemoglobinStateOf({ manualState, tenthsGdl: tenths });
-          expect(state).toBe(tenths < 100 ? 'UNDER_10' : null);
+          expect(state).toBe(tenths <= 100 ? 'UNDER_10' : null);
         },
       ),
     );

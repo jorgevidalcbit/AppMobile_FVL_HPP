@@ -36,9 +36,12 @@ import {
   CONSCIOUSNESS_LABELS,
   EVALUATION_TEXTS,
   FIELD_ACCESSIBILITY_LABELS,
+  FIELD_LABELS,
   FIELD_NAMES,
-  METHOD_LABELS,
+  METHOD_OPTION_LABELS,
   SKIN_COLOR_LABELS,
+  UTERINE_TONE_NO_LABEL,
+  UTERINE_TONE_YES_LABEL,
 } from '../evaluation-texts';
 import { useEvaluationForm, type EvaluationFormServices } from '../use-evaluation-form';
 import { ChoiceGroup } from './choice-group';
@@ -46,6 +49,7 @@ import { HemoglobinField } from './hemoglobin-field';
 import { NumberField } from './number-field';
 import { RangeWarnings } from './range-warnings';
 import { ShockIndexBadge } from './shock-index-badge';
+import { ShockIndexReference } from './shock-index-reference';
 import { YesNoGroup } from './yes-no-group';
 
 export type EvaluationScreenProps = {
@@ -126,7 +130,7 @@ export const EvaluationScreen = ({
           />
           <ChoiceGroup
             label={FIELD_NAMES.method}
-            options={options(BLEEDING_METHODS, METHOD_LABELS)}
+            options={options(BLEEDING_METHODS, METHOD_OPTION_LABELS)}
             value={form.method}
             onChange={(value) => state.select('method', value)}
             error={errors.method}
@@ -155,7 +159,7 @@ export const EvaluationScreen = ({
             {EVALUATION_TEXTS.vitalsBlock}
           </Text>
           <NumberField
-            label={FIELD_NAMES.systolic}
+            label={FIELD_LABELS.systolic}
             unit="mmHg"
             accessibilityLabel={FIELD_ACCESSIBILITY_LABELS.systolic}
             value={form.texts.systolic}
@@ -170,7 +174,7 @@ export const EvaluationScreen = ({
             testID="evaluation-systolic"
           />
           <NumberField
-            label={FIELD_NAMES.diastolic}
+            label={FIELD_LABELS.diastolic}
             unit="mmHg"
             accessibilityLabel={FIELD_ACCESSIBILITY_LABELS.diastolic}
             value={form.texts.diastolic}
@@ -185,7 +189,7 @@ export const EvaluationScreen = ({
             testID="evaluation-diastolic"
           />
           <NumberField
-            label={FIELD_NAMES.heartRate}
+            label={FIELD_LABELS.heartRate}
             unit="lpm"
             accessibilityLabel={FIELD_ACCESSIBILITY_LABELS.heartRate}
             value={form.texts.heartRate}
@@ -200,6 +204,7 @@ export const EvaluationScreen = ({
             testID="evaluation-heart-rate"
           />
           <ShockIndexBadge text={state.shockIndex} />
+          <ShockIndexReference />
           <NumberField
             label={FIELD_NAMES.temperatureTenthsC}
             unit="°C"
@@ -223,6 +228,7 @@ export const EvaluationScreen = ({
           </Text>
           <YesNoGroup
             label={FIELD_NAMES.abnormalUterineTone}
+            optionLabels={{ yes: UTERINE_TONE_YES_LABEL, no: UTERINE_TONE_NO_LABEL }}
             value={form.abnormalUterineTone}
             onChange={(value) => state.select('abnormalUterineTone', value)}
             error={errors.abnormalUterineTone}

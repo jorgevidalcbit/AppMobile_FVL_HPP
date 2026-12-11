@@ -30,6 +30,7 @@ import {
 } from '../use-patient-data';
 import { BirthDateField } from './birth-date-field';
 import { RangeConfirmation } from './range-confirmation';
+import { VisitDateTime } from './visit-date-time';
 import { WeightField } from './weight-field';
 
 export type PatientDataScreenProps = {
@@ -119,6 +120,8 @@ export const PatientDataScreen = ({
           focusSignal={state.focusSignal}
           shouldFocus={state.focusField === 'weight'}
         />
+        {/* HUHPP_002: la fecha y hora de la visita se muestran en el formulario y no se editan. */}
+        {state.visitDateTime === null ? null : <VisitDateTime value={state.visitDateTime} />}
         <RangeConfirmation
           warnings={state.pending}
           disabled={state.submitting}

@@ -19,7 +19,8 @@ export const DIAGNOSIS_TEXTS = {
   confirmedTitle: 'Hemorragia confirmada',
   notMetTitle: 'No cumple con la definición',
   // P05-S02 (propuesto): el criterio que confirmó y, con B, los signos anormales de esa medición.
-  criterionA: 'Criterio A: volumen de 500 mL o más.',
+  // El criterio A exige a la vez 500 mL o más y un tiempo de sangrado menor de 2 horas (HUHPP_004).
+  criterionA: 'Criterio A: volumen de 500 mL o más con tiempo de sangrado menor de 2 horas.',
   criterionB: (signs: string): string =>
     `Criterio B: volumen de 300 mL o más con al menos un signo anormal: ${signs}.`,
   confirmedAt: (clock: string): string => `Hora de confirmación: ${clock}`,

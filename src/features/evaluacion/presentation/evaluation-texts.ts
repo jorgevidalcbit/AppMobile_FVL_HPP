@@ -41,6 +41,15 @@ export const FIELD_NAMES: Readonly<Record<EvaluationField, string>> = {
   collapseOrCoagulopathy: 'Colapso cardiovascular o coagulopatía',
 };
 
+// Rótulo que ve la persona en P-03 (HUHPP_003). Es el nombre del motor salvo en los tres signos
+// vitales, que el documento aprobado nombra completos y con la sigla entre paréntesis.
+export const FIELD_LABELS: Readonly<Record<EvaluationField, string>> = {
+  ...FIELD_NAMES,
+  systolic: 'Presión arterial sistólica (TAS)',
+  diastolic: 'Presión arterial diastólica (TAD)',
+  heartRate: 'Frecuencia cardíaca (FC)',
+};
+
 // El campo dentro de una frase («El valor de TAS…»).
 export const SENTENCE_NAMES = {
   bleedingMl: 'volumen de sangrado',
@@ -65,6 +74,14 @@ export const METHOD_LABELS: Readonly<Record<BleedingMethod, string>> = {
   GRADUATED_BAG: 'Bolsa graduada',
   COMPRESS_WEIGHT: 'Peso de compresas',
   VISUAL_ESTIMATE: 'Estimación visual',
+};
+
+// Texto de cada opción en el selector de P-03 (HUHPP_003). La bolsa graduada lleva su capacidad y su
+// graduación; el motor la llama solo «Bolsa graduada» (el resumen usa ese nombre corto), y una prueba
+// comprueba que el texto del motor sea el comienzo del de la opción.
+export const METHOD_OPTION_LABELS: Readonly<Record<BleedingMethod, string>> = {
+  ...METHOD_LABELS,
+  GRADUATED_BAG: 'Bolsa graduada (1,5 litros con graduación cada 100 mL)',
 };
 
 export const BLEEDING_TIME_LABELS: Readonly<Record<BleedingTime, string>> = {
@@ -98,6 +115,18 @@ export const HEMOGLOBIN_STATE_LABELS: Readonly<Record<HemoglobinState, string>> 
 export const YES_LABEL = 'Sí';
 export const NO_LABEL = 'No';
 
+// «Tono uterino anormal» (HUHPP_003): cada opción dice cuándo se elige. «Sí» (útero blando o atónico)
+// cuenta para la condición B del diagnóstico; «No» (útero firme), no.
+export const UTERINE_TONE_YES_LABEL = 'Seleccione "Sí" si el útero está blando o atónico';
+export const UTERINE_TONE_NO_LABEL = 'Seleccione "No" si el útero está firme';
+
+// Descripción de la imagen de apoyo bajo el índice de choque (HUHPP_003): lo mismo que dice la imagen,
+// con coma decimal como el resto de la app. Los cortes son los de la imagen aprobada (Estadio I «menor
+// a 0,9»); las reglas del motor usan «menor de 1» (V-03, HU-07) y no se cambian aquí.
+export const SHOCK_INDEX_REFERENCE_LABEL =
+  'Clasificación de las etapas del choque hipovolémico de acuerdo con el índice de choque. ' +
+  'Estadio I: menor a 0,9. Estadio II: de 1 a 1,4. Estadio III: mayor a 1,4. Estadio IV: colapso.';
+
 export const EVALUATION_TEXTS = {
   title: 'Evaluación clínica',
   bleedingBlock: 'Sangrado',
@@ -114,6 +143,11 @@ export const EVALUATION_TEXTS = {
   shockIndex: 'Índice de choque (IC)',
   shockIndexEmpty: '—',
   shockIndexHint: 'Se calcula con la FC y la TAS',
+  shockIndexReference: 'Clasificación del choque',
+  shockIndexReferenceTap: 'Toque para ampliar la imagen',
+  shockIndexZoomHint: 'Se abre a pantalla completa para leer mejor los estadios del choque.',
+  shockIndexZoomScroll: 'Deslice para ver toda la imagen.',
+  shockIndexZoomClose: 'Cerrar',
   requiredMark: 'obligatorio',
   optionalMark: 'opcional',
   requiredField: 'Dato obligatorio.',

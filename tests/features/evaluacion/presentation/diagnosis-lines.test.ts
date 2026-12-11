@@ -29,7 +29,9 @@ describe('titleOf', () => {
 
 describe('criterionTextOf', () => {
   it('says criterion A with its threshold', () => {
-    expect(criterionTextOf(confirmedDiagnosis())).toBe('Criterio A: volumen de 500 mL o más.');
+    expect(criterionTextOf(confirmedDiagnosis())).toBe(
+      'Criterio A: volumen de 500 mL o más con tiempo de sangrado menor de 2 horas.',
+    );
   });
 
   it('says criterion B with the abnormal signs, in the order they come', () => {

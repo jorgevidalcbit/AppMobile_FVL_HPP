@@ -52,6 +52,9 @@ export type PatientDataView = {
   readonly data: PatientData;
   // Fecha local de la visita: la edad se calcula a esa fecha y no cambia con el paso de los días.
   readonly visitDate: LocalDate;
+  // Instante de la visita y su desplazamiento horario: P-02 los muestra (HUHPP_002, «Fecha y Hora de la Visita»).
+  readonly visitAt: number;
+  readonly visitOffsetMin: number;
   readonly ageYears: number | null;
   // Una atención cerrada es de solo lectura.
   readonly editable: boolean;
@@ -209,6 +212,8 @@ export const createPatientDataService = ({
     return {
       data,
       visitDate,
+      visitAt: attention.openedAt,
+      visitOffsetMin: attention.openedOffsetMin,
       ageYears: birth === null ? null : ageInYears(birth, visitDate),
       editable: isOpen(attention),
     };

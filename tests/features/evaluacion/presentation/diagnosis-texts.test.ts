@@ -54,7 +54,9 @@ describe('the actions of P-05 are the ones the rules name', () => {
 
 describe('the own texts of P-05', () => {
   it('says the criteria with their thresholds', () => {
-    expect(DIAGNOSIS_TEXTS.criterionA).toBe('Criterio A: volumen de 500 mL o más.');
+    expect(DIAGNOSIS_TEXTS.criterionA).toBe(
+      'Criterio A: volumen de 500 mL o más con tiempo de sangrado menor de 2 horas.',
+    );
     expect(DIAGNOSIS_TEXTS.criterionB('TAS <100, FC >100')).toBe(
       'Criterio B: volumen de 300 mL o más con al menos un signo anormal: TAS <100, FC >100.',
     );

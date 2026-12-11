@@ -111,7 +111,7 @@ describe('P-05 · A · hemorragia confirmada (CA-04.1, CA-04.2)', () => {
       { exact: false },
     );
     expect(screen.getByTestId('diagnosis-criterion')).toHaveTextContent(
-      'Criterio A: volumen de 500 mL o más.',
+      'Criterio A: volumen de 500 mL o más con tiempo de sangrado menor de 2 horas.',
       { exact: false },
     );
     expect(await screen.findByTestId('diagnosis-contact-notice')).toHaveTextContent(

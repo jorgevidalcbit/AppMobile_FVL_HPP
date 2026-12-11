@@ -98,6 +98,12 @@ describe('P-02 · what it shows', () => {
     expect(screen.getByLabelText('Fecha de nacimiento, obligatoria')).toBeTruthy();
   });
 
+  it('shows the date and time of the visit, read-only and automatic (HUHPP_002)', async () => {
+    await renderScreen();
+    expect(screen.getByTestId('visit-date-time-value')).toHaveTextContent('04/12/2026 10:15');
+    expect(screen.getByLabelText('Fecha y hora de la visita: 04/12/2026 10:15')).toBeTruthy();
+  });
+
   it('starts empty on the first capture and says nothing about the age', async () => {
     await renderScreen();
     for (const id of ['birth-day', 'birth-month', 'birth-year', 'patient-weight']) {

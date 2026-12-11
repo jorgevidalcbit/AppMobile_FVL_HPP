@@ -17,10 +17,15 @@ export const TEST_CLOCK: Clock = {
 };
 
 export const VISIT_DATE = { year: 2026, month: 12, day: 4 } as const;
+// El instante de la visita del reloj de pruebas (10:15 en Colombia) y su desplazamiento.
+export const VISIT_AT = Date.UTC(2026, 11, 4, 15, 15);
+export const VISIT_OFFSET_MIN = -300;
 
 export const emptyPatientView = (overrides: Partial<PatientDataView> = {}): PatientDataView => ({
   data: { birthDate: null, weightTenthsKg: null },
   visitDate: VISIT_DATE,
+  visitAt: VISIT_AT,
+  visitOffsetMin: VISIT_OFFSET_MIN,
   ageYears: null,
   editable: true,
   ...overrides,
@@ -30,6 +35,8 @@ export const emptyPatientView = (overrides: Partial<PatientDataView> = {}): Pati
 export const filledPatientView = (overrides: Partial<PatientDataView> = {}): PatientDataView => ({
   data: { birthDate: '1995-03-15', weightTenthsKg: 650 },
   visitDate: VISIT_DATE,
+  visitAt: VISIT_AT,
+  visitOffsetMin: VISIT_OFFSET_MIN,
   ageYears: 31,
   editable: true,
   ...overrides,

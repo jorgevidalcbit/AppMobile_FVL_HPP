@@ -149,6 +149,34 @@ describe('readDiagnosis · the result stays (CA-04.9, CA-04.10)', () => {
   });
 });
 
+describe('readDiagnosis · each evaluation is judged with its own data (HUHPP_006)', () => {
+  const resultsOf = (drafts: Parameters<typeof measurementsOf>[0]): readonly string[] =>
+    stateOf(measurementsOf(drafts)).mediciones.map((measurement) => measurement.resultado);
+
+  it('does not carry the abnormal tone of an earlier evaluation into the next one', () => {
+    // La primera confirma por el tono (300 mL); la segunda no lo registra y no tiene ningún signo.
+    expect(
+      resultsOf([
+        { bleedingMl: 300, abnormalUterineTone: true },
+        { bleedingMl: 300, abnormalUterineTone: null },
+      ]),
+    ).toEqual(['hpp', 'no_cumple']);
+  });
+
+  it('does not carry the abnormal signs of an earlier evaluation into the next one', () => {
+    expect(
+      resultsOf([
+        { bleedingMl: 350, systolic: 95 },
+        { bleedingMl: 350, systolic: 120 },
+      ]),
+    ).toEqual(['hpp', 'no_cumple']);
+  });
+
+  it('judges again a negative evaluation and confirms with the new data only', () => {
+    expect(resultsOf([{ bleedingMl: 100 }, { bleedingMl: 550 }])).toEqual(['no_cumple', 'hpp']);
+  });
+});
+
 describe('readDiagnosis · «No cumple» (CA-04.8, CA-04.11)', () => {
   it('gives the notice MSG-09 of the engine and no time', () => {
     expect(diagnosisOf([{ bleedingMl: 499 }])).toEqual({

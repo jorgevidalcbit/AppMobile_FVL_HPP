@@ -123,7 +123,9 @@ describe('P-04 · what it shows', () => {
       expect(screen.getByTestId(`evaluation-summary-${block}`)).toBeTruthy();
     }
     expect(spoken('evaluation-summary-row-bleedingMl')).toBe('Volumen de sangrado: 600 mL');
-    expect(spoken('evaluation-summary-row-method')).toBe('Método de medición: Bolsa graduada');
+    expect(spoken('evaluation-summary-row-method')).toBe(
+      'Método de medición del sangrado: Bolsa graduada',
+    );
     expect(spoken('evaluation-summary-row-systolic')).toBe('TAS: 100 mmHg');
     expect(spoken('evaluation-summary-row-heartRate')).toBe('FC: 110 lpm');
     expect(spoken('evaluation-summary-row-temperatureTenthsC')).toBe('Temperatura: 36,5 °C');

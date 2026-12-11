@@ -11,6 +11,7 @@
  */
 
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { LoadHistoryResult } from '../../../../src/features/atencion/application/clinical-flow-service';
@@ -173,10 +174,10 @@ describe('P-13 · the table (CA-E09.1, CA-E09.3, CA-E09.4)', () => {
     mockLoad.mockResolvedValue(historyViewOf());
     await renderScreen(5);
     const large = (await screen.findByTestId('history-cell-1-dateTime')).props.style;
+    // El Text de react-native-paper anida los estilos; flatten los aplana a cualquier profundidad.
     const widthOf = (style: unknown): number =>
-      (Array.isArray(style) ? style : [style])
-        .flat()
-        .reduce<number>((width, item) => item?.width ?? width, 0);
+      (StyleSheet.flatten(style as Parameters<typeof StyleSheet.flatten>[0]) as { width?: number })
+        .width ?? 0;
     expect(widthOf(normal)).toBe(150);
     expect(widthOf(large)).toBe(300);
   });

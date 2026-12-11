@@ -16,7 +16,7 @@ import type {
   SavePatientDataInput,
   SavePatientDataResult,
 } from '../application/patient-data-service';
-import { localDateOf, type RangeWarning } from '../domain';
+import { formatVisitDateTime, localDateOf, type RangeWarning } from '../domain';
 import { getAttentionServices } from '../infrastructure/attention-services';
 import { useAttentionStore } from './attention-store';
 import { saveErrorMessage } from './attention-texts';
@@ -65,6 +65,8 @@ export type PatientDataState = {
   readonly focusSignal: number;
   readonly focusField: FormState['focusField'];
   readonly ageYears: number | null;
+  // Fecha y hora de la visita ya formateadas (`dd/mm/aaaa hh:mm`); nulo mientras no se lee la atención.
+  readonly visitDateTime: string | null;
   readonly pending: readonly RangeWarning[];
   readonly submitting: boolean;
   readonly saveError: string | null;
@@ -230,6 +232,7 @@ export const usePatientData = ({
     focusSignal: form.errorCount,
     focusField: form.focusField,
     ageYears,
+    visitDateTime: view === null ? null : formatVisitDateTime(view.visitAt, view.visitOffsetMin),
     pending: form.pending,
     submitting,
     saveError,

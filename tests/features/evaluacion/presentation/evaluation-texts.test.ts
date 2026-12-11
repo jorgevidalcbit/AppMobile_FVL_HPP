@@ -30,13 +30,18 @@ import {
   CONSCIOUSNESS_LABELS,
   EVALUATION_TEXTS,
   FIELD_ACCESSIBILITY_LABELS,
+  FIELD_LABELS,
   FIELD_NAMES,
   HEMOGLOBIN_STATE_LABELS,
   METHOD_LABELS,
+  METHOD_OPTION_LABELS,
   NO_LABEL,
   saveErrorMessage,
+  SHOCK_INDEX_REFERENCE_LABEL,
   SKIN_COLOR_LABELS,
   unreadableMessage,
+  UTERINE_TONE_NO_LABEL,
+  UTERINE_TONE_YES_LABEL,
   YES_LABEL,
 } from '../../../../src/features/evaluacion/presentation/evaluation-texts';
 import { completeDraft } from '../../../support/measurement-fixtures';
@@ -77,7 +82,47 @@ describe('names of the fields', () => {
   });
 });
 
+describe('labels of the fields on screen (HUHPP_003)', () => {
+  it('are the names of the engine, except the three vital signs that the document names in full', () => {
+    expect(FIELD_LABELS.systolic).toBe('Presión arterial sistólica (TAS)');
+    expect(FIELD_LABELS.diastolic).toBe('Presión arterial diastólica (TAD)');
+    expect(FIELD_LABELS.heartRate).toBe('Frecuencia cardíaca (FC)');
+    const same = (Object.keys(FIELD_NAMES) as EvaluationField[]).filter(
+      (field) => !['systolic', 'diastolic', 'heartRate'].includes(field),
+    );
+    for (const field of same) {
+      expect(FIELD_LABELS[field]).toBe(FIELD_NAMES[field]);
+    }
+  });
+
+  it('keep the acronym of the engine between parentheses, so both name the same field', () => {
+    for (const field of ['systolic', 'diastolic', 'heartRate'] as const) {
+      expect(FIELD_LABELS[field].endsWith(`(${FIELD_NAMES[field]})`)).toBe(true);
+    }
+  });
+});
+
 describe('labels of the options', () => {
+  it.each(BLEEDING_METHODS.map((value) => [value]))(
+    'the option of method %s starts with the label of the engine',
+    (value) => {
+      expect(METHOD_OPTION_LABELS[value].startsWith(METHOD_LABELS[value])).toBe(true);
+    },
+  );
+
+  it('says the capacity and the graduation of the graduated bag, with «mL»', () => {
+    expect(METHOD_OPTION_LABELS.GRADUATED_BAG).toBe(
+      'Bolsa graduada (1,5 litros con graduación cada 100 mL)',
+    );
+    expect(METHOD_OPTION_LABELS.COMPRESS_WEIGHT).toBe('Peso de compresas');
+    expect(METHOD_OPTION_LABELS.VISUAL_ESTIMATE).toBe('Estimación visual');
+  });
+
+  it('tells when to choose each option of the abnormal uterine tone', () => {
+    expect(UTERINE_TONE_YES_LABEL).toBe('Seleccione "Sí" si el útero está blando o atónico');
+    expect(UTERINE_TONE_NO_LABEL).toBe('Seleccione "No" si el útero está firme');
+  });
+
   it.each(BLEEDING_METHODS.map((value) => [value]))('method %s', (value) => {
     expect(METHOD_LABELS[value]).toBe(engineLabel('method', { method: value }));
   });
@@ -188,5 +233,18 @@ describe('texts that must not name the patient', () => {
   it('has none of the patient data fields', () => {
     const all = JSON.stringify(EVALUATION_TEXTS);
     expect(all).not.toMatch(/nombre de la paciente|documento|cédula/i);
+  });
+});
+
+describe('SHOCK_INDEX_REFERENCE_LABEL', () => {
+  it('says the four stages of the picture of HUHPP_003 with their cuts', () => {
+    for (const part of [
+      'Estadio I: menor a 0,9',
+      'Estadio II: de 1 a 1,4',
+      'Estadio III: mayor a 1,4',
+      'Estadio IV: colapso',
+    ]) {
+      expect(SHOCK_INDEX_REFERENCE_LABEL).toContain(part);
+    }
   });
 });

@@ -1,4 +1,4 @@
-# HU-02 · CA-02.1, CA-02.2, CA-02.5, CA-02.6, CA-02.7
+# HU-02 · CA-02.1, CA-02.2, CA-02.5, CA-02.6, CA-02.7, CA-02.11
 # P-02 «Datos de la paciente»: fecha obligatoria (MSG-02), fecha futura (MSG-03), edad al escribir,
 # valor fuera de rango con «Corregir» (MSG-04), guardado y edición desde el resumen.
 appId: co.fvl.hpp
@@ -19,6 +19,14 @@ appId: co.fvl.hpp
     id: 'birth-date-field'
 - assertVisible:
     id: 'patient-weight'
+# La fecha y hora de la visita se muestran en el formulario y no se editan (CA-02.11).
+- scrollUntilVisible:
+    element:
+      id: 'visit-date-time'
+- scrollUntilVisible:
+    direction: UP
+    element:
+      id: 'birth-date-field'
 - assertNotVisible: 'Nombre'
 - assertNotVisible: 'Documento'
 # Sin fecha: MSG-02 sobre el campo y la pantalla no avanza (CA-02.1).

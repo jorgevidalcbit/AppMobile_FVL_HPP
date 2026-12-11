@@ -67,7 +67,7 @@ beforeEach(() => {
 describe('P-01 · what it shows', () => {
   it('asks for the level first, with two buttons and nothing preselected (CA-01.1)', async () => {
     await renderScreen();
-    expect(screen.getByRole('header', { name: 'Nueva atención' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Inicio de la atención' })).toBeTruthy();
     expect(
       screen.getByText(
         'Seleccione el nivel de complejidad para cargar la ruta clínica y las intervenciones habilitadas',
