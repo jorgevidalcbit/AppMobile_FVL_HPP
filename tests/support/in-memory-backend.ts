@@ -8,6 +8,7 @@
 
 import type { Environment } from '../../src/core/config/environment';
 import {
+  CONFIRMATION_RESENT_RESPONSE,
   LOGIN_CODE,
   LOGOUT_RESPONSE,
   REFRESH_RESPONSE,
@@ -24,6 +25,7 @@ export type Route = (request: RecordedRequest) => Reply;
 export const TEST_ENVIRONMENT: Environment = {
   appEnvironment: 'qas',
   apiBaseUrl: 'https://api.ejemplo.test/backend/qas/v1',
+  hppBaseUrl: 'https://api.ejemplo.test/backend/qas/v1',
 };
 
 export const createInMemoryBackend = () => {
@@ -36,6 +38,7 @@ export const createInMemoryBackend = () => {
       return { status: 201, data: successEnvelope({ api_key: `api-key-${issued}` }) };
     },
     '/auth/login': () => ({ status: 200, data: REQUEST_CODE_RESPONSE }),
+    '/auth/confirm-email/resend': () => ({ status: 200, data: CONFIRMATION_RESENT_RESPONSE }),
     '/auth/login/code': (request) => {
       const { email, codigo } = request.data as { email: string; codigo: string };
       if (unregistered.has(email)) {

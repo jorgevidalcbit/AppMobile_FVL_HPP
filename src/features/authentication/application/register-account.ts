@@ -1,9 +1,9 @@
 /**
- * Registration and email confirmation use cases, with local validation before calling the
- * backend.
+ * Registration, email confirmation and confirmation code resend use cases, with local
+ * validation before calling the backend.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { createAppError } from '../../../core/errors/app-error';
@@ -52,4 +52,18 @@ export const confirmEmail =
       throw invalidInput();
     }
     await registration.confirmEmail(normalizedEmail, normalizedCode);
+  };
+
+export const resendConfirmation =
+  ({
+    registration,
+  }: {
+    readonly registration: Pick<RegistrationRepository, 'resendConfirmation'>;
+  }) =>
+  async (email: string): Promise<void> => {
+    const normalizedEmail = normalizeEmail(email);
+    if (getEmailIssue(normalizedEmail) !== null) {
+      throw invalidInput();
+    }
+    await registration.resendConfirmation(normalizedEmail);
   };

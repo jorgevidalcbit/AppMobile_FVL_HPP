@@ -42,7 +42,7 @@ import type {
 import { signOut } from '../application/logout';
 import { enrollPin, readPinLock, unlockWithPin } from '../application/pin-access';
 import { attemptRefresh, type RefreshOutcome } from '../application/refresh-session';
-import { confirmEmail, registerAccount } from '../application/register-account';
+import { confirmEmail, registerAccount, resendConfirmation } from '../application/register-account';
 import { restoreSession } from '../application/restore-session';
 import { signInWithEmailCode, startEmailSignIn } from '../application/sign-in-with-email-code';
 import { syncSessionIfNeeded, type SessionSyncOutcome } from '../application/sync-session';
@@ -92,6 +92,8 @@ export type AuthServices = {
   readonly catalog: CatalogRepository;
   readonly registerAccount: ReturnType<typeof registerAccount>;
   readonly confirmEmail: ReturnType<typeof confirmEmail>;
+  // Código de confirmación nuevo para una cuenta que no lo recibió o cuyo código venció.
+  readonly resendConfirmation: ReturnType<typeof resendConfirmation>;
 };
 
 export type AuthServicesDeps = {
@@ -188,7 +190,18 @@ export const createAuthServices = (deps: AuthServicesDeps): AuthServices => {
     localData,
     now,
   };
-  const outboxTransport: OutboxTransport = createHttpOutboxTransport(() => httpClient);
+  // El envío de atenciones va al servicio HPP, que cuelga de otro prefijo; comparte API Key y sesión.
+  const hppHttpClient = createAuthenticatedHttpClient({
+    baseUrl: deps.environment.hppBaseUrl,
+    getApiKey: installationKey.load,
+    renewApiKey: installationKeys.renew,
+    adapter: deps.httpAdapter,
+    getAccessToken: async () => (await tokenStore.load())?.accessToken ?? null,
+    refreshSession: refresh,
+    onSessionRejected: () => syncChannel.publish('reauth-required'),
+    onSessionRefreshed: () => syncChannel.publish('sync-ok'),
+  });
+  const outboxTransport: OutboxTransport = createHttpOutboxTransport(() => hppHttpClient);
   const syncOutbox = async (): Promise<OutboxCycleResult | null> =>
     (await tokenStore.load())
       ? offline().sync({
@@ -269,6 +282,7 @@ export const createAuthServices = (deps: AuthServicesDeps): AuthServices => {
     catalog: createHttpCatalogRepository(apiKeyHttp),
     registerAccount: registerAccount({ registration }),
     confirmEmail: confirmEmail({ registration, policy: EMAIL_CODE_POLICY }),
+    resendConfirmation: resendConfirmation({ registration }),
   };
 };
 

@@ -23,6 +23,7 @@ describe('loadEnvironment', () => {
     ).toEqual({
       appEnvironment,
       apiBaseUrl: `https://api.example.com/backend/${appEnvironment}/v1`,
+      hppBaseUrl: `https://api.example.com/backend/${appEnvironment}/v1`,
     });
   });
 
@@ -89,6 +90,7 @@ describe('getEnvironment', () => {
     expect(getEnvironment()).toEqual({
       appEnvironment: 'qas',
       apiBaseUrl: 'https://api.example.com/backend/qas/v1',
+      hppBaseUrl: 'https://api.example.com/backend/qas/v1',
     });
   });
 });
@@ -139,4 +141,48 @@ describe('configuration errors', () => {
       expect(isConfigurationError(value)).toBe(false);
     },
   );
+
+  it('usa el prefijo opcional de la ruta (API Gateway de AWS)', () => {
+    expect(
+      loadEnvironment({
+        EXPO_PUBLIC_APP_ENV: 'dev',
+        EXPO_PUBLIC_API_HOST: 'https://api.example.com',
+        EXPO_PUBLIC_API_PATH_PREFIX: 'fvl',
+      }).apiBaseUrl,
+    ).toBe('https://api.example.com/fvl/dev/v1');
+  });
+
+  it('rechaza un prefijo inválido', () => {
+    expect(() =>
+      loadEnvironment({
+        EXPO_PUBLIC_APP_ENV: 'dev',
+        EXPO_PUBLIC_API_HOST: 'https://api.example.com',
+        EXPO_PUBLIC_API_PATH_PREFIX: '../x',
+      }),
+    ).toThrow();
+  });
+
+  it('separates the HPP service prefix from the one of login and catalogs', () => {
+    expect(
+      loadEnvironment({
+        EXPO_PUBLIC_APP_ENV: 'dev',
+        EXPO_PUBLIC_API_HOST: 'https://api.example.com',
+        EXPO_PUBLIC_HPP_PATH_PREFIX: 'hpp',
+      }),
+    ).toEqual({
+      appEnvironment: 'dev',
+      apiBaseUrl: 'https://api.example.com/backend/dev/v1',
+      hppBaseUrl: 'https://api.example.com/hpp/dev/v1',
+    });
+  });
+
+  it('rejects an invalid HPP prefix', () => {
+    expect(() =>
+      loadEnvironment({
+        EXPO_PUBLIC_APP_ENV: 'dev',
+        EXPO_PUBLIC_API_HOST: 'https://api.example.com',
+        EXPO_PUBLIC_HPP_PATH_PREFIX: 'a/b',
+      }),
+    ).toThrow();
+  });
 });

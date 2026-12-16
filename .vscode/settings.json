@@ -1,0 +1,22 @@
+{
+    "sqltools.connections": [
+        {
+            "connectionTimeout": 15,
+            "mssqlOptions": {
+                "appName": "SQLTools",
+                "useUTC": true,
+                "encrypt": true,
+                "trustServerCertificate": true
+            },
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "hpp-dev-sql.cul4syiguuqq.us-east-1.rds.amazonaws.com",
+            "port": 1433,
+            "driver": "MSSQL",
+            "name": "Dev_HPP",
+            "username": "Admin",
+            "password": "Admin123",
+            "database": "BD_CONTROL_PRENATAL"
+        }
+    ]
+}

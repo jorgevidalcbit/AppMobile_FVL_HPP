@@ -367,6 +367,22 @@ describe('email code sign in against the real contract', () => {
     await expect(s.signIn(LOGIN_CODE)).rejects.toMatchObject({ code: 'network' });
   });
 
+  it.each(['dev', 'qas', 'prd'] as const)(
+    'resends the confirmation code with POST /auth/confirm-email/resend {email} and the API key in %s',
+    async (appEnvironment) => {
+      const s = setupLogin(appEnvironment);
+      await s.services.resendConfirmation(` ${EMAIL.toUpperCase()} `);
+      const resend = s.backend.calls('/auth/confirm-email/resend');
+      expect(resend).toHaveLength(1);
+      expect(resend[0]?.data).toEqual({ email: EMAIL });
+      expect(resend[0]?.headers['X-API-Key']).toBe('guardada');
+      // Reenviar la confirmación no inicia sesión ni toca el ingreso por código.
+      expect(s.backend.calls('/auth/login')).toHaveLength(0);
+      expect(s.backend.calls('/auth/login/code')).toHaveLength(0);
+      expect(s.storage.values.has('fvl.auth.access-token')).toBe(false);
+    },
+  );
+
   it('registers in any environment without a password', async () => {
     const s = setupLogin('prd');
     s.backend.routes['/auth/register'] = () => ({ status: 201, data: ACCOUNT_REGISTERED_RESPONSE });

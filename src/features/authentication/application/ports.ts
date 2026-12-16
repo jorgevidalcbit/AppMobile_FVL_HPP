@@ -112,4 +112,7 @@ export type CatalogRepository = {
 export type RegistrationRepository = {
   readonly register: (registration: Registration) => Promise<void>;
   readonly confirmEmail: (email: string, code: string) => Promise<void>;
+  // Pide un código de confirmación nuevo (el anterior deja de servir). El servidor responde igual
+  // exista o no la cuenta, así que un éxito no prueba que se haya enviado nada.
+  readonly resendConfirmation: (email: string) => Promise<void>;
 };

@@ -8,6 +8,7 @@
 import {
   confirmEmail,
   registerAccount,
+  resendConfirmation,
 } from '../../../../src/features/authentication/application/register-account';
 import { EMAIL_CODE_POLICY } from '../../../../src/features/authentication/domain/email-code-policy';
 
@@ -60,5 +61,35 @@ describe('confirmEmail', () => {
       ),
     ).rejects.toMatchObject({ code: 'invalid-input' });
     expect(confirm).not.toHaveBeenCalled();
+  });
+});
+
+describe('resendConfirmation', () => {
+  it('sends the normalized email', async () => {
+    const resend = jest.fn(async () => undefined);
+    await resendConfirmation({ registration: { resendConfirmation: resend } })(
+      ' Ana@Ejemplo.TEST ',
+    );
+    expect(resend).toHaveBeenCalledWith('ana@ejemplo.test');
+  });
+
+  it.each(['', 'ana', 'ana@ejemplo'])(
+    'rejects the invalid email "%s" without calling the backend',
+    async (email) => {
+      const resend = jest.fn(async () => undefined);
+      await expect(
+        resendConfirmation({ registration: { resendConfirmation: resend } })(email),
+      ).rejects.toMatchObject({ code: 'invalid-input' });
+      expect(resend).not.toHaveBeenCalled();
+    },
+  );
+
+  it('lets the backend error through unchanged', async () => {
+    const failure = new Error('red');
+    await expect(
+      resendConfirmation({
+        registration: { resendConfirmation: jest.fn(async () => Promise.reject(failure)) },
+      })('ana@ejemplo.test'),
+    ).rejects.toBe(failure);
   });
 });

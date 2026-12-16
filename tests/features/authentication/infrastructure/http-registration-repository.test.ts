@@ -8,6 +8,7 @@
 import { createHttpRegistrationRepository } from '../../../../src/features/authentication/infrastructure/http-registration-repository';
 import {
   ACCOUNT_REGISTERED_RESPONSE,
+  CONFIRMATION_RESENT_RESPONSE,
   EMAIL_CONFIRMED_RESPONSE,
   FIXTURE_EMAIL,
   serverError,
@@ -121,6 +122,56 @@ describe('createHttpRegistrationRepository.confirmEmail', () => {
     });
     await expect(
       createHttpRegistrationRepository({ http }).confirmEmail(FIXTURE_EMAIL, '123456'),
+    ).rejects.toMatchObject({ code: 'timeout' });
+  });
+});
+
+describe('createHttpRegistrationRepository.resendConfirmation', () => {
+  it('posts only the email to /auth/confirm-email/resend', async () => {
+    const { registration, requests } = build(answering(CONFIRMATION_RESENT_RESPONSE));
+    await registration.resendConfirmation(FIXTURE_EMAIL);
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatchObject({
+      url: '/auth/confirm-email/resend',
+      method: 'post',
+      data: { email: FIXTURE_EMAIL },
+    });
+    expect(requests[0]?.data).not.toHaveProperty('codigo');
+  });
+
+  it.each([
+    ['without data', successEnvelope(null)],
+    ['without correo_enviado', successEnvelope({})],
+    ['with correo_enviado false', successEnvelope({ correo_enviado: false })],
+  ])('rejects a 200 %s as invalid-response', async (_description, body) => {
+    const { registration } = build(answering(body));
+    await expect(registration.resendConfirmation(FIXTURE_EMAIL)).rejects.toMatchObject({
+      code: 'invalid-response',
+    });
+  });
+
+  it.each([
+    ['VALIDACION_FALLIDA', 'invalid-input', 400],
+    ['RATE_LIMIT_EXCEDIDO', 'rate-limited', 429],
+    ['ERROR_INTERNO', 'unknown', 500],
+  ] as const)('maps %s keeping its codigo', async (codigo, code, status) => {
+    const { registration } = build(async () => serverError(codigo));
+    await expect(registration.resendConfirmation(FIXTURE_EMAIL)).rejects.toMatchObject({
+      code,
+      status,
+      serverCode: codigo,
+    });
+  });
+
+  it('maps a timeout to timeout', async () => {
+    const { http } = createRecordingHttp(async () => {
+      throw Object.assign(new Error('timeout of 15000ms exceeded'), {
+        isAxiosError: true,
+        code: 'ECONNABORTED',
+      });
+    });
+    await expect(
+      createHttpRegistrationRepository({ http }).resendConfirmation(FIXTURE_EMAIL),
     ).rejects.toMatchObject({ code: 'timeout' });
   });
 });

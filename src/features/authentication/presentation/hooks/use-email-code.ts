@@ -1,9 +1,9 @@
 /**
- * Email code screen logic for sign in and registration: verification, local resend wait and
- * messages.
+ * Email code screen logic for sign in, registration and confirmation of an existing account:
+ * verification, resend (with a local wait) and messages.
  *
  * @author Juan David Romero
- * @version 1.1.0
+ * @version 1.2.0
  */
 
 import { router } from 'expo-router';
@@ -36,7 +36,7 @@ const verifyErrorMessage = (
     : toErrorMessage(
         cause,
         VERIFY_MESSAGE,
-        mode === 'register' ? 'EX-05' : accessOfflineId(isInitialInstall),
+        mode === 'sign-in' ? accessOfflineId(isInitialInstall) : 'EX-05',
       );
 const RESEND_MESSAGE = errorMessage('N-14');
 
@@ -54,7 +54,9 @@ export const formatCountdown = (seconds: number): string =>
     '0',
   )}`;
 
-export type EmailCodeMode = 'sign-in' | 'register';
+// `register`: recién registrada, el código acaba de salir. `confirm`: cuenta ya creada que aún no
+// confirma (código perdido o vencido): puede pedir uno nuevo sin esperar.
+export type EmailCodeMode = 'sign-in' | 'register' | 'confirm';
 
 export type EmailCodeController = {
   readonly code: string;
@@ -85,7 +87,9 @@ export const useEmailCode = (
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResending, setIsResending] = useState(false);
-  const [resendAt, setResendAt] = useState(() => Date.now() + policy.resendAfterMs);
+  const [resendAt, setResendAt] = useState(
+    () => Date.now() + (mode === 'confirm' ? 0 : policy.resendAfterMs),
+  );
   const [resendInSeconds, setResendInSeconds] = useState(() => secondsUntil(resendAt));
 
   useEffect(() => {
@@ -126,7 +130,7 @@ export const useEmailCode = (
     setNotice(null);
     setIsSubmitting(true);
     const verify =
-      mode === 'register'
+      mode !== 'sign-in'
         ? () =>
             getAuthServices()
               .confirmEmail(email, code)
@@ -144,14 +148,18 @@ export const useEmailCode = (
   }, [applyOutcome, canSubmit, code, email, isInitialInstall, mode]);
 
   const resend = useCallback((): void => {
-    if (mode === 'register' || resendInSeconds > 0 || isResending) {
+    if (resendInSeconds > 0 || isResending) {
       return;
     }
     setError(null);
     setNotice(null);
     setIsResending(true);
     CAPTCHA_CHALLENGE('request-code')
-      .then(() => getAuthServices().requestEmailCode(email))
+      .then(() =>
+        mode === 'sign-in'
+          ? getAuthServices().requestEmailCode(email)
+          : getAuthServices().resendConfirmation(email),
+      )
       .then(() => {
         setCodeValue('');
         setNotice(RESENT_MESSAGE);

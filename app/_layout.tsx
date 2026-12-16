@@ -13,6 +13,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { paperTheme } from '../src/core/theme';
 import { AppErrorScreen } from '../src/shared/components/app-error-screen';
+import { EnvironmentLabel } from '../src/shared/components/environment-label';
 import { OfflineIndicator } from '../src/shared/components/offline-indicator';
 import {
   hideNativeSplash,
@@ -82,6 +83,7 @@ export default function RootLayout(): ReactElement {
           </Stack.Protected>
         </Stack>
         <OfflineIndicator />
+        <EnvironmentLabel />
       </PaperProvider>
     </SafeAreaProvider>
   );

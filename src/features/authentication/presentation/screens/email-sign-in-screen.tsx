@@ -1,8 +1,9 @@
 /**
- * Email sign in screen: asks for the email and opens the registration.
+ * Email sign in screen: asks for the email, opens the registration and the confirmation of an
+ * account whose code never arrived.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { Stack } from 'expo-router';
@@ -93,6 +94,16 @@ export const EmailSignInScreen = (): ReactElement => {
               accessibilityLabel={AUTH_TEXTS.register}
             >
               {AUTH_TEXTS.register}
+            </Button>
+            <Button
+              mode="text"
+              onPress={form.openConfirmation}
+              disabled={form.isSubmitting}
+              textColor={colors.authAction}
+              accessibilityRole="button"
+              accessibilityLabel={AUTH_TEXTS.confirmEmail}
+            >
+              {AUTH_TEXTS.confirmEmail}
             </Button>
             {form.canReturnToPin ? (
               <Button

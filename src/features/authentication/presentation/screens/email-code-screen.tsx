@@ -1,8 +1,8 @@
 /**
- * Email code screen for sign in and email confirmation.
+ * Email code screen for sign in and email confirmation, with resend in both.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { Redirect, router, Stack, useLocalSearchParams } from 'expo-router';
@@ -19,6 +19,9 @@ import { formatCountdown, useEmailCode, type EmailCodeMode } from '../hooks/use-
 import { useKeyboardInset } from '../../../../shared/hooks/use-keyboard-inset';
 import { AUTH_TEXTS } from '../auth-texts';
 
+// Cualquier otro valor (o ninguno) es el ingreso con código.
+const CONFIRMATION_MODES: readonly EmailCodeMode[] = ['register', 'confirm'];
+
 const EmailCodeForm = ({
   email,
   mode,
@@ -27,7 +30,7 @@ const EmailCodeForm = ({
   readonly mode: EmailCodeMode;
 }): ReactElement => {
   const form = useEmailCode(email, mode);
-  const submitLabel = mode === 'register' ? AUTH_TEXTS.confirmCode : AUTH_TEXTS.signIn;
+  const submitLabel = mode === 'sign-in' ? AUTH_TEXTS.signIn : AUTH_TEXTS.confirmCode;
   const insets = useSafeAreaInsets();
   const keyboardInset = useKeyboardInset();
   const canResend = form.resendInSeconds === 0 && !form.isResending && !form.isSubmitting;
@@ -77,22 +80,20 @@ const EmailCodeForm = ({
             </Text>
           ) : null}
 
-          {mode === 'sign-in' ? (
-            <Button
-              mode="text"
-              onPress={form.resend}
-              disabled={!canResend}
-              loading={form.isResending}
-              textColor={colors.authAction}
-              accessibilityRole="button"
-              accessibilityLabel={AUTH_TEXTS.resendCode}
-              accessibilityState={{ disabled: !canResend }}
-            >
-              {form.resendInSeconds > 0
-                ? AUTH_TEXTS.resendCodeIn(formatCountdown(form.resendInSeconds))
-                : AUTH_TEXTS.resendCode}
-            </Button>
-          ) : null}
+          <Button
+            mode="text"
+            onPress={form.resend}
+            disabled={!canResend}
+            loading={form.isResending}
+            textColor={colors.authAction}
+            accessibilityRole="button"
+            accessibilityLabel={AUTH_TEXTS.resendCode}
+            accessibilityState={{ disabled: !canResend }}
+          >
+            {form.resendInSeconds > 0
+              ? AUTH_TEXTS.resendCodeIn(formatCountdown(form.resendInSeconds))
+              : AUTH_TEXTS.resendCode}
+          </Button>
 
           <View style={styles.actions}>
             <Button
@@ -134,7 +135,7 @@ export const EmailCodeScreen = (): ReactElement => {
   if (getEmailIssue(email)) {
     return <Redirect href="/email-sign-in" />;
   }
-  const mode: EmailCodeMode = params.mode === 'register' ? 'register' : 'sign-in';
+  const mode: EmailCodeMode = CONFIRMATION_MODES.find((item) => item === params.mode) ?? 'sign-in';
   return <EmailCodeForm key={`${mode}:${email}`} email={email} mode={mode} />;
 };
 

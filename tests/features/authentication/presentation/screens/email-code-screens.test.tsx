@@ -338,6 +338,26 @@ describe('EmailSignInScreen registration', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/register');
   });
 
+  it('opens the confirmation of the typed email without asking the backend anything', async () => {
+    await renderScreen(<EmailSignInScreen />);
+    await fireEvent.changeText(screen.getByLabelText('Correo electrónico'), ' Ana@Ejemplo.TEST ');
+    await fireEvent.press(screen.getByLabelText('Confirmar mi correo'));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/email-code',
+      params: { email: 'ana@ejemplo.test', mode: 'confirm' },
+    });
+    expect(mockServices.current.startEmailSignIn).not.toHaveBeenCalled();
+    expect(mockServices.current.resendConfirmation).not.toHaveBeenCalled();
+    expect(mockCaptcha).not.toHaveBeenCalled();
+  });
+
+  it('asks for a valid email instead of opening the confirmation without one', async () => {
+    await renderScreen(<EmailSignInScreen />);
+    await fireEvent.press(screen.getByLabelText('Confirmar mi correo'));
+    expect(await screen.findByText(errorMessage('N-06'))).toBeTruthy();
+    expect(mockRouter.push).not.toHaveBeenCalled();
+  });
+
   it('shows N-18 when it comes back from a confirmed registration', async () => {
     mockParams.current = { confirmed: '1' };
     await renderScreen(<EmailSignInScreen />);
@@ -391,7 +411,9 @@ describe('EmailCodeScreen in register mode', () => {
 
   it('confirms the email, never signs in and returns to the email screen', async () => {
     await renderScreen(<EmailCodeScreen />);
-    expect(screen.queryByLabelText('Reenviar código')).toBeNull();
+    // Recién registrada: el código acaba de salir, así que el reenvío espera el minuto de la política.
+    expect(screen.getByText('Reenviar código en 1:00')).toBeTruthy();
+    expect(isDisabled('Reenviar código')).toBe(true);
     await fireEvent.changeText(screen.getByLabelText('Código'), '123456');
     await fireEvent.press(screen.getByLabelText('Confirmar'));
     await waitFor(() =>
@@ -420,6 +442,84 @@ describe('EmailCodeScreen in register mode', () => {
     await fireEvent.press(screen.getByLabelText('Confirmar'));
     expect(await screen.findByText(errorMessage(id))).toBeTruthy();
     expect(mockRouter.dismissTo).not.toHaveBeenCalled();
+  });
+});
+
+describe('EmailCodeScreen in confirm mode', () => {
+  beforeEach(() => {
+    mockParams.current = { email: 'ana@ejemplo.test', mode: 'confirm' };
+  });
+
+  it('lets the user ask for a new code right away and says nothing was just sent', async () => {
+    await renderScreen(<EmailCodeScreen />);
+    expect(screen.queryByText(errorMessage('EX-07'))).toBeNull();
+    expect(screen.getByText('Reenviar código')).toBeTruthy();
+    expect(isDisabled('Reenviar código')).toBe(false);
+  });
+
+  it('resends the confirmation code, not the access code, then waits before another resend', async () => {
+    await renderScreen(<EmailCodeScreen />);
+    await fireEvent.press(screen.getByLabelText('Reenviar código'));
+    expect(await screen.findByText(errorMessage('N-21'))).toBeTruthy();
+    expect(mockServices.current.resendConfirmation).toHaveBeenCalledWith('ana@ejemplo.test');
+    expect(mockServices.current.requestEmailCode).not.toHaveBeenCalled();
+    expect(mockCaptcha).toHaveBeenCalledWith('request-code');
+    expect(screen.getByText('Reenviar código en 1:00')).toBeTruthy();
+    expect(isDisabled('Reenviar código')).toBe(true);
+  });
+
+  it('shows the central message of the limit when resending hits it', async () => {
+    mockServices.current = fakeServices({
+      resendConfirmation: jest.fn(async () =>
+        Promise.reject(createAppError('rate-limited', 'x', 429, 'RATE_LIMIT_EXCEDIDO')),
+      ),
+    });
+    await renderScreen(<EmailCodeScreen />);
+    await fireEvent.press(screen.getByLabelText('Reenviar código'));
+    expect(await screen.findByText(errorMessage('N-04'))).toBeTruthy();
+    expect(screen.queryByText(errorMessage('N-21'))).toBeNull();
+  });
+
+  it('shows the offline message when resending without network', async () => {
+    mockServices.current = fakeServices({
+      resendConfirmation: jest.fn(async () => Promise.reject(createAppError('network', 'x'))),
+    });
+    await renderScreen(<EmailCodeScreen />);
+    await fireEvent.press(screen.getByLabelText('Reenviar código'));
+    expect(await screen.findByText(errorMessage('EX-19'))).toBeTruthy();
+  });
+
+  it('confirms the email like the registration does and never signs in', async () => {
+    await renderScreen(<EmailCodeScreen />);
+    await fireEvent.changeText(screen.getByLabelText('Código'), '123456');
+    await fireEvent.press(screen.getByLabelText('Confirmar'));
+    await waitFor(() =>
+      expect(mockServices.current.confirmEmail).toHaveBeenCalledWith('ana@ejemplo.test', '123456'),
+    );
+    expect(mockServices.current.signInWithEmailCode).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(mockRouter.dismissTo).toHaveBeenCalledWith({
+        pathname: '/email-sign-in',
+        params: { confirmed: '1' },
+      }),
+    );
+  });
+
+  it('shows the offline message of the confirmation when verifying without network', async () => {
+    mockServices.current = fakeServices({
+      confirmEmail: jest.fn(async () => Promise.reject(createAppError('network', 'x'))),
+    });
+    await renderScreen(<EmailCodeScreen />);
+    await fireEvent.changeText(screen.getByLabelText('Código'), '123456');
+    await fireEvent.press(screen.getByLabelText('Confirmar'));
+    expect(await screen.findByText(errorMessage('EX-05'))).toBeTruthy();
+  });
+
+  it('ignores an unknown mode and falls back to the sign in', async () => {
+    mockParams.current = { email: 'ana@ejemplo.test', mode: 'otro' };
+    await renderScreen(<EmailCodeScreen />);
+    expect(screen.getByLabelText('Ingresar')).toBeTruthy();
+    expect(screen.queryByLabelText('Confirmar')).toBeNull();
   });
 });
 
@@ -586,6 +686,20 @@ describe('EmailCodeScreen', () => {
       expect(mockServices.current.startEmailSignIn).not.toHaveBeenCalled();
       expect(mockCaptcha).toHaveBeenCalledWith('request-code');
       expect(screen.getByText('Reenviar código en 1:00')).toBeTruthy();
+    });
+
+    it('resends the confirmation code after registering once the wait is over', async () => {
+      mockParams.current = { email: 'ana@ejemplo.test', mode: 'register' };
+      await renderScreen(<EmailCodeScreen />);
+      expect(isDisabled('Reenviar código')).toBe(true);
+      await act(async () => {
+        jest.advanceTimersByTime(60_000);
+      });
+      expect(isDisabled('Reenviar código')).toBe(false);
+      await fireEvent.press(screen.getByLabelText('Reenviar código'));
+      expect(await screen.findByText(errorMessage('N-21'))).toBeTruthy();
+      expect(mockServices.current.resendConfirmation).toHaveBeenCalledWith('ana@ejemplo.test');
+      expect(mockServices.current.requestEmailCode).not.toHaveBeenCalled();
     });
   });
 });

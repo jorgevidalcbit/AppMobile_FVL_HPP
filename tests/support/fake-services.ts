@@ -38,5 +38,6 @@ export const fakeServices = (overrides: Partial<AuthServices> = {}): AuthService
   },
   registerAccount: jest.fn(async () => undefined),
   confirmEmail: jest.fn(async () => undefined),
+  resendConfirmation: jest.fn(async () => undefined),
   ...overrides,
 });

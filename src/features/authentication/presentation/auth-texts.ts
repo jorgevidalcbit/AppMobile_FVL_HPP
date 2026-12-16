@@ -9,6 +9,7 @@ export const AUTH_TEXTS = {
   emailLabel: 'Correo electrónico',
   sendCode: 'Enviar código',
   register: 'Registrarme',
+  confirmEmail: 'Confirmar mi correo',
   backToPin: 'Volver al PIN',
   codeTitle: 'Revisa tu correo',
   codeLabel: 'Código',

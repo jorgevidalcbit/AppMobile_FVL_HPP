@@ -1,9 +1,9 @@
 /**
  * Email sign in screen logic: email validation, registered email check and navigation to the
- * code or the PIN.
+ * code, the PIN or the confirmation of an account that never got its code.
  *
  * @author Juan David Romero
- * @version 1.1.0
+ * @version 1.2.0
  */
 
 import { router, useLocalSearchParams } from 'expo-router';
@@ -40,6 +40,7 @@ export type EmailSignInController = {
   readonly returnToPin: () => void;
   readonly confirmedMessage: string | null;
   readonly openRegistration: () => void;
+  readonly openConfirmation: () => void;
 };
 
 export const useEmailSignIn = (): EmailSignInController => {
@@ -103,5 +104,13 @@ export const useEmailSignIn = (): EmailSignInController => {
     returnToPin: () => setStatus('locked'),
     confirmedMessage: confirmed === '1' ? errorMessage('N-18') : null,
     openRegistration: () => router.push('/register'),
+    // No revela si la cuenta existe: solo abre la pantalla donde se digita o se pide un código nuevo.
+    openConfirmation: () => {
+      if (emailIssue !== null) {
+        setEmailTouched(true);
+        return;
+      }
+      router.push({ pathname: '/email-code', params: { email: normalizedEmail, mode: 'confirm' } });
+    },
   };
 };

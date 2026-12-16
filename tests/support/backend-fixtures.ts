@@ -86,6 +86,9 @@ export const ACCOUNT_REGISTERED_RESPONSE = successEnvelope({
 
 export const EMAIL_CONFIRMED_RESPONSE = successEnvelope({ usuario: publicUser('A') });
 
+// POST /auth/confirm-email/resend responde siempre igual, exista o no la cuenta.
+export const CONFIRMATION_RESENT_RESPONSE = successEnvelope({ correo_enviado: true });
+
 // Estado HTTP de cada código (los del servidor; la app decide solo por `codigo`).
 export const SERVER_ERROR_STATUS = {
   VALIDACION_FALLIDA: 400,
