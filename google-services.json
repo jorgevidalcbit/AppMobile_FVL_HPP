@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "804323293884",
+    "project_id": "valle-lili-hpp",
+    "storage_bucket": "valle-lili-hpp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:804323293884:android:1e1c25335e8c8b1c2deeb9",
+        "android_client_info": {
+          "package_name": "co.fvl.hpp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAMEeMEUPvXE7JMNi2l9D4a-oIXdSJjU2s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

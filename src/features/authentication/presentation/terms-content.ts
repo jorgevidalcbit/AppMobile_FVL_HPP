@@ -1,121 +1,126 @@
 /**
- * Texts of the terms and conditions consent (sample text pending the official one).
+ * Texts of the terms and conditions consent: official text of Fundación Valle del Lili for the
+ * HPP, CPN and AP applications (TyCApps.docx, received 2026-12-17). Do not edit the wording here:
+ * the source copy lives in aidlc-docs/construction/textos-legales/.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 2.0.0
  */
 
 const TERMS_TITLE = 'Términos y condiciones';
 
-const SAMPLE_TERMS_TEXT_TO_REPLACE_WITH_FVL_OFFICIAL = `1. Objeto y alcance
+const TERMS_TEXT = `TÉRMINOS Y CONDICIONES DE USO Y AVISO DE PRIVACIDAD
 
-Estos términos y condiciones regulan el acceso y el uso de las aplicaciones móviles de la Fundación Valle del Lili (en adelante, "la Fundación") destinadas al acompañamiento de la salud materna y perinatal: la aplicación de Hemorragia Posparto (HPP), la aplicación de Atención Prenatal (AP) y la aplicación de Control Prenatal (CPN), en adelante "la Aplicación". Al crear su cuenta y marcar la casilla de aceptación, usted declara que ha leído, entendido y aceptado estos términos. Si no está de acuerdo con ellos, le pedimos que no use la Aplicación.
+Aplicaciones HPP, CPN y AP
 
-La Aplicación es una herramienta de apoyo para el personal de salud y para las personas autorizadas por la Fundación. No reemplaza el criterio clínico del profesional ni la atención presencial, y no debe usarse para atender urgencias. Ante una emergencia, comuníquese de inmediato con la línea de emergencias o acuda al servicio de urgencias más cercano.
+1. Objeto. Los presentes términos y condiciones regulan el acceso y uso de las aplicaciones HPP (Hemorragia Postparto), CPN (Control Prenatal) y AP (Atención del Parto), desarrolladas por Fundación Valle del Lili para apoyar procesos clínicos en las instituciones participantes del programa Hospital Padrino.
 
-2. Definiciones
+2. Usuarios autorizados. El acceso estará restringido a Profesionales de la salud, Personal asistencial autorizado, Investigadores autorizados, Usuarios previamente habilitados por las instituciones participantes y por Fundación Valle del Lili.
 
-Para efectos de estos términos se entiende por:
-- Usuario: la persona que crea una cuenta y usa la Aplicación.
-- Cuenta: el registro personal del usuario, asociado a un correo electrónico verificado.
-- Código de verificación: el código de un solo uso que la Fundación envía al correo del usuario para confirmar su identidad.
-- PIN: la clave numérica de cuatro dígitos que el usuario crea en su dispositivo para ingresar a diario.
-- Datos personales: cualquier información vinculada o que pueda asociarse a una persona natural determinada o determinable.
-- Datos sensibles: los datos que afectan la intimidad del titular o cuyo uso indebido puede generar discriminación, entre ellos los datos relativos a la salud.
-- Titular: la persona natural cuyos datos personales son objeto de tratamiento.
-- Tratamiento: cualquier operación sobre datos personales, como la recolección, el almacenamiento, el uso, la circulación o la supresión.
+3. Naturaleza de la herramienta. Las aplicaciones constituyen herramientas de apoyo clínico.
 
-3. Uso permitido de la Aplicación
+Las recomendaciones, alertas, cálculos, modelos predictivos y resultados generados por las aplicaciones:
+- No constituyen un diagnóstico médico.
+- No reemplazan el juicio clínico.
+- No sustituyen la valoración profesional del paciente.
 
-Usted se compromete a usar la Aplicación solo para los fines asistenciales, educativos y de seguimiento para los que fue diseñada, de acuerdo con su rol registrado. En particular, usted se obliga a:
-- Registrar información veraz, completa y actualizada.
-- No compartir su cuenta, su PIN ni los códigos de verificación con otras personas.
-- No intentar acceder a información de pacientes o de otros usuarios sin autorización.
-- No copiar, modificar, descompilar ni alterar el funcionamiento de la Aplicación.
-- No usar la Aplicación para fines comerciales, publicitarios o contrarios a la ley, la moral o el orden público.
-- Informar de inmediato a la Fundación cualquier uso no autorizado de su cuenta o cualquier falla de seguridad que detecte.
+La responsabilidad sobre la valoración, diagnóstico, tratamiento, seguimiento y demás decisiones clínicas corresponde exclusivamente al profesional tratante y a la institución responsable de la atención
 
-El incumplimiento de estas obligaciones podrá dar lugar a la suspensión o cancelación de la cuenta, sin perjuicio de las acciones legales que correspondan.
+4. Tratamiento de información clínica. Las aplicaciones han sido diseñadas para apoyar procesos clínicos mediante el análisis de variables clínicas y operativas sin requerir la identificación directa de los pacientes.
 
-4. Cuenta y verificación por correo
+Los usuarios se abstendrán de ingresar nombres completos, números de identificación, direcciones, números telefónicos, correos electrónicos, fotografías, imágenes diagnósticas identificables o cualquier otro dato que permita identificar directa o indirectamente a una persona, salvo que dicha información sea requerida por una funcionalidad expresamente habilitada y autorizada.
 
-Para usar la Aplicación debe registrarse con un correo electrónico al que tenga acceso, su rol, su departamento y su municipio. La Fundación enviará un código de verificación a ese correo; la cuenta solo queda activa cuando usted lo ingresa en la Aplicación dentro del tiempo indicado.
+Se encuentra prohibido cualquier intento de reidentificación de personas a partir de la información procesada por las aplicaciones.
 
-Cada vez que ingrese con su correo recibirá un código nuevo. El código es personal, de un solo uso y vence a los pocos minutos. La Fundación nunca le pedirá el código ni su PIN por teléfono, mensaje de texto o redes sociales.
+5. Responsabilidad de las instituciones participantes. Las instituciones responsables de la atención garantizan que la información incorporada en las aplicaciones cuenta con la base jurídica necesaria para su uso y tratamiento conforme a la normativa aplicable.
 
-Usted es responsable de mantener la seguridad de su correo electrónico. Si pierde el acceso a él, comuníquese con la Fundación por los canales indicados en el numeral 13.
+Asimismo, garantizan el cumplimiento de las disposiciones relacionadas con:
+- Protección de datos personales.
+- Historia clínica.
+- Investigación en salud.
+- Seguridad de la información.
+- Confidencialidad de la información clínica.
 
-5. Tratamiento de datos personales y datos sensibles de salud
+6. Confidencialidad. Toda la información a la que acceda el usuario mediante las aplicaciones tendrá carácter confidencial.
 
-5.1. Responsable. La Fundación Valle del Lili es la responsable del tratamiento de los datos personales que usted registra en la Aplicación, de acuerdo con la Ley 1581 de 2012, el Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015) y su Política de Tratamiento de Datos Personales.
+Los usuarios se obligan a:
+- No divulgar información obtenida a través de la plataforma.
+- No utilizar la información para fines distintos a los autorizados.
+- No extraer información para usos personales o comerciales.
+- Mantener la reserva profesional y legal correspondiente.
 
-5.2. Finalidades. Sus datos serán tratados para:
-- Crear y administrar su cuenta y verificar su identidad.
-- Permitir el registro y la consulta de la información clínica necesaria para el seguimiento de las gestantes y de las puérperas.
-- Generar alertas y recordatorios asociados a la atención.
-- Elaborar estadísticas e indicadores, siempre que sea posible con datos anonimizados.
-- Cumplir las obligaciones legales y los requerimientos de las autoridades competentes.
-- Atender sus solicitudes, quejas y reclamos.
+El usuario se obliga a:
+- No divulgar información clínica.
+- No compartir credenciales.
+- No descargar información para fines no autorizados.
+- No utilizar la información para finalidades diferentes a las permitidas.
 
-5.3. Datos sensibles. La Aplicación trata datos relativos a la salud, que la ley considera sensibles. Usted no está obligado a autorizar el tratamiento de datos sensibles; sin embargo, sin ellos algunas funciones de la Aplicación no podrán prestarse. Cuando usted registre información de pacientes, declara que cuenta con la autorización previa, expresa e informada de cada titular o que actúa bajo una de las excepciones previstas en la ley.
+7. Trazabilidad y auditoría
 
-5.4. Consentimiento. Al aceptar estos términos, usted otorga su autorización previa, expresa e informada para el tratamiento de sus datos personales y de sus datos sensibles con las finalidades descritas.
+Fundación Valle del Lili podrá registrar eventos relacionados con:
+- Autenticación.
+- Accesos.
+- Cierre de sesiones.
+- Consultas realizadas.
+- Uso de funcionalidades.
+- Generación de reportes.
+- Actividades administrativas.
+- Eventos de seguridad.
 
-5.5. Derechos del titular. Como titular, usted tiene derecho a:
-- Conocer, actualizar y rectificar sus datos personales.
-- Solicitar prueba de la autorización otorgada.
-- Ser informado sobre el uso que se ha dado a sus datos.
-- Presentar quejas ante la Superintendencia de Industria y Comercio por infracciones a la ley.
-- Revocar la autorización o solicitar la supresión de sus datos cuando no exista un deber legal o contractual de conservarlos.
-- Acceder en forma gratuita a sus datos personales.
+Estos registros podrán ser utilizados para fines de:
+- Auditoría.
+- Seguridad de la información.
+- Gestión de riesgos.
+- Investigación de incidentes.
+- Cumplimiento normativo.
 
-5.6. Conservación. Los datos se conservarán durante el tiempo necesario para cumplir las finalidades del tratamiento y los plazos que exige la normativa de historia clínica.
+8. Seguridad de la información. Cada usuario será responsable de:
+- Custodiar adecuadamente sus credenciales.
+- Mantener la confidencialidad de sus contraseñas.
+- Utilizar dispositivos seguros.
+- Cerrar sesión cuando finalice el uso.
+- Reportar incidentes de seguridad.
+- Reportar accesos no autorizados o sospechosos.
 
-6. Confidencialidad
+Queda prohibido:
+- Compartir usuarios o contraseñas.
+- Suplantar identidades.
+- Manipular registros del sistema.
+- Intentar vulnerar mecanismos de seguridad.
 
-La información clínica registrada en la Aplicación es confidencial y está sujeta a reserva legal. Usted se compromete a no divulgar, copiar ni compartir por fuera de la Aplicación la información de los pacientes a la que tenga acceso, salvo en los casos permitidos por la ley y con fines asistenciales. Esta obligación continúa vigente aun después de que su cuenta sea cancelada.
+9. Investigación, innovación y desarrollo tecnológico. Fundación Valle del Lili podrá utilizar información anonimizada, agregada o desidentificada generada a través de las aplicaciones para actividades de investigación científica, innovación, analítica de datos, evaluación de calidad, desarrollo tecnológico, validación de modelos clínicos, entrenamiento, ajuste y evaluación de algoritmos, sistemas de apoyo a la decisión clínica, herramientas de analítica avanzada e inteligencia artificial, siempre que se cumplan los requisitos legales, éticos y regulatorios aplicables.
 
-7. Seguridad y PIN
+En ningún caso dichas actividades tendrán como finalidad la identificación individual de pacientes ni la adopción automática de decisiones clínicas que sustituyan la valoración realizada por un profesional de la salud.
 
-La Fundación aplica medidas técnicas, humanas y administrativas razonables para proteger la información, entre ellas el cifrado de los datos almacenados en el dispositivo y de las comunicaciones con los servidores.
+Las actividades de investigación que impliquen requisitos éticos específicos deberán contar con las aprobaciones correspondientes de los comités y autoridades competentes cuando resulte aplicable.
 
-Después de ingresar con su correo, la Aplicación le pedirá crear un PIN de cuatro dígitos para el ingreso diario en ese dispositivo. Le recomendamos no usar secuencias simples ni fechas fáciles de adivinar. Si ingresa un PIN incorrecto varias veces seguidas, el PIN se bloqueará y deberá ingresar de nuevo con su correo y un código de verificación. El PIN también vence periódicamente por seguridad.
+10. Uso de inteligencia artificial y modelos predictivos. Las aplicaciones podrán incorporar modelos estadísticos, sistemas de apoyo a la decisión clínica, algoritmos predictivos, técnicas de aprendizaje automático o herramientas basadas en inteligencia artificial desarrolladas directamente por la Fundación Valle del Lili o por terceros autorizados.
 
-Usted es responsable de proteger su dispositivo con los mecanismos de bloqueo que este ofrezca y de no dejar la Aplicación abierta en dispositivos compartidos. Ningún sistema es completamente infalible; por ello, la Fundación no garantiza la ausencia absoluta de riesgos.
+Los resultados, predicciones, recomendaciones, alertas, clasificaciones o sugerencias generadas por dichos sistemas tienen carácter exclusivamente orientador y constituyen un mecanismo de apoyo para el profesional de la salud.
 
-8. Disponibilidad y uso sin conexión
+En consecuencia:
+a. No constituyen diagnóstico médico.
+b. No sustituyen la valoración clínica integral del paciente.
+c. No reemplazan el criterio profesional del usuario.
+d. No generan decisiones clínicas automáticas.
+e. La responsabilidad sobre la atención, diagnóstico, tratamiento o conducta médica continúa siendo exclusiva del profesional tratante y de la institución responsable de la atención.
 
-La Fundación procurará que la Aplicación esté disponible de forma continua, pero no garantiza que funcione sin interrupciones. Podrán presentarse suspensiones por mantenimiento, actualizaciones, fallas técnicas o causas ajenas a la Fundación.
+Fundación Valle del Lili no garantiza que las recomendaciones generadas por estos modelos sean aplicables a la totalidad de escenarios clínicos posibles, por lo que su utilización deberá realizarse considerando las condiciones particulares de cada caso.
 
-La Aplicación permite registrar información sin conexión a internet. Esa información se guarda cifrada en el dispositivo y se envía a los servidores de la Fundación cuando se recupera la conexión. Mientras no se sincronice, la información solo existe en el dispositivo; si usted lo pierde, lo restablece o desinstala la Aplicación antes de sincronizar, esa información podría perderse. La sesión sin conexión tiene una vigencia limitada, después de la cual deberá ingresar de nuevo con su correo.
+11. Propiedad intelectual. Las aplicaciones, algoritmos, metodologías, diseños, bases de conocimiento, interfaces y desarrollos asociados son propiedad de Fundación Valle del Lili o de sus respectivos titulares y se encuentran protegidos por la legislación vigente.
 
-9. Limitación de responsabilidad
+12. Suspensión o cancelación de acceso. Fundación Valle del Lili podrá suspender o cancelar el acceso cuando identifique:
+- Incumplimientos de estos términos.
+- Riesgos para la seguridad de la información.
+- Uso indebido de la aplicación.
+- Incumplimientos normativos.
+- Uso no autorizado de información clínica.
 
-La Aplicación es una herramienta de apoyo y la información que presenta no constituye un diagnóstico ni una prescripción. Las decisiones clínicas son responsabilidad exclusiva del profesional de la salud que las toma.
+13. Modificaciones. Fundación Valle del Lili podrá actualizar estos Términos y Condiciones cuando existan cambios tecnológicos, regulatorios, de seguridad o de operación.
 
-En la medida en que la ley lo permita, la Fundación no será responsable por:
-- Daños derivados del uso indebido de la Aplicación o del incumplimiento de estos términos.
-- Interrupciones, demoras o fallas en la conexión a internet o en el dispositivo del usuario.
-- Pérdida de información no sincronizada por causas atribuibles al usuario o a su dispositivo.
-- Accesos no autorizados que se deban a que el usuario no protegió su correo, su PIN o su dispositivo.
+14. Ley aplicable. Los presentes términos se regirán por la legislación colombiana vigente.
 
-10. Propiedad intelectual
-
-La Aplicación, su diseño, su código, sus textos, sus logotipos, sus contenidos educativos y demás elementos son propiedad de la Fundación Valle del Lili o de sus licenciantes, y están protegidos por las normas de propiedad intelectual. Se le concede una licencia personal, limitada, revocable, no exclusiva e intransferible para usar la Aplicación conforme a estos términos. Ninguna disposición de estos términos le transfiere derechos de propiedad sobre la Aplicación.
-
-11. Modificaciones
-
-La Fundación podrá modificar estos términos en cualquier momento para adaptarlos a cambios normativos, técnicos o del servicio. Cuando lo haga, la Aplicación le pedirá aceptar la nueva versión antes de continuar. Si no está de acuerdo con los cambios, podrá dejar de usar la Aplicación y solicitar la cancelación de su cuenta.
-
-12. Ley aplicable
-
-Estos términos se rigen por las leyes de la República de Colombia. Cualquier controversia relacionada con ellos se someterá a los jueces competentes de la ciudad de Santiago de Cali, sin perjuicio de los mecanismos alternativos de solución de conflictos que las partes acuerden.
-
-13. Contacto
-
-Para ejercer sus derechos como titular de datos personales, presentar peticiones, quejas o reclamos, o resolver dudas sobre estos términos, puede comunicarse con la Fundación Valle del Lili a través de los canales de atención publicados en su sitio web oficial. Su solicitud será atendida dentro de los plazos previstos en la Ley 1581 de 2012.`;
-
-const TERMS_TEXT = SAMPLE_TERMS_TEXT_TO_REPLACE_WITH_FVL_OFFICIAL;
+15. Aceptación. El acceso y utilización de las aplicaciones constituye aceptación expresa de los presentes Términos y Condiciones de Uso`;
 
 export const TERMS_CHECKBOX_LABEL = 'He leído y acepto los términos y condiciones';
 

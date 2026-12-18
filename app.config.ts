@@ -4,7 +4,7 @@
  * bundle id, never a generic one like myapp://.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import type { ConfigContext, ExpoConfig } from 'expo/config';
@@ -26,6 +26,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: brand.bundleId,
+    // Configuración de Firebase (proyecto valle-lili-hpp). Su paquete debe coincidir con brand.bundleId.
+    // Surte efecto en el próximo `expo prebuild`; por sí sola no agrega ningún SDK ni envía datos.
+    googleServicesFile: './google-services.json',
     adaptiveIcon: {
       backgroundColor: brand.androidIconBackground,
       foregroundImage: './assets/android-icon-foreground.png',

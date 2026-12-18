@@ -171,7 +171,7 @@ describe('RegistrationScreen', () => {
     await acceptConsents();
     await fireEvent.press(screen.getByLabelText('Ver autorización'));
     expect(screen.getByText('Autorización de tratamiento de datos personales')).toBeTruthy();
-    expect(screen.getByText(/1\. Responsable del tratamiento/)).toBeTruthy();
+    expect(screen.getByText(/En cumplimiento de la Ley 1581 de 2012/)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Salir'));
     [TERMS_CHECKBOX_LABEL, DATA_CHECKBOX_LABEL].forEach((label) =>
       expect(screen.getByLabelText(label).props.accessibilityState).toMatchObject({
@@ -226,12 +226,12 @@ describe('RegistrationScreen', () => {
   });
 
   it.each([
-    ['terms', 'Ver términos', 'Términos y condiciones', /1\. Objeto y alcance/],
+    ['terms', 'Ver términos', 'Términos y condiciones', /1\. Objeto\. Los presentes términos/],
     [
       'data authorization',
       'Ver autorización',
       'Autorización de tratamiento de datos personales',
-      /1\. Responsable del tratamiento/,
+      /En cumplimiento de la Ley 1581 de 2012/,
     ],
   ] as const)(
     'opens the %s dialog with title, text, Salir and Continuar',

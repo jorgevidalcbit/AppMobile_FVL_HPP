@@ -1,74 +1,104 @@
 /**
- * Texts of the personal data authorization consent (sample text pending the official one).
+ * Texts of the personal data authorization consent: official text of Fundación Valle del Lili
+ * (AutorizacionDatosPersonales.docx, received 2026-12-17). Do not edit the wording here: the source
+ * copy lives in aidlc-docs/construction/textos-legales/.
  *
  * @author Juan David Romero
- * @version 1.0.0
+ * @version 2.0.0
  */
 
 import type { ConsentContent } from './terms-content';
 
-const SAMPLE_DATA_AUTHORIZATION_TEXT_TO_REPLACE_WITH_FVL_OFFICIAL = `1. Responsable del tratamiento
+const DATA_AUTHORIZATION_TEXT = `AUTORIZACION DATOS PERSONALES PLATAFORMA EDUCATIVA CLIC
 
-La Fundación Valle del Lili (en adelante, "la Fundación"), institución prestadora de servicios de salud con domicilio en Santiago de Cali, Colombia, es la responsable del tratamiento de los datos personales que usted registra en las aplicaciones de Hemorragia Posparto (HPP), Atención Prenatal (AP) y Control Prenatal (CPN), en adelante "la Aplicación".
+AUTORIZACIÓN
 
-Esta autorización se otorga en los términos de la Ley 1581 de 2012, del Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015) y de la Política de Tratamiento de Datos Personales de la Fundación.
+En cumplimiento de la Ley 1581 de 2012, el Decreto 1074 de 2015 y demás normas que regulan la protección de datos personales en Colombia, declaro que la FUNDACIÓN VALLE DEL LILI me ha informado de manera clara y suficiente acerca del tratamiento que realizará respecto de mis datos personales.
 
-2. Datos que se recolectan
+En consecuencia, otorgo de manera libre, previa, expresa, informada e inequívoca mi autorización para que FUNDACIÓN VALLE DEL LILI, en calidad de responsable del tratamiento, recolecte, almacene, consulte, actualice, use, organice, conserve, transmita y, cuando corresponda legalmente, transfiera mis datos personales para las finalidades descritas en la presente autorización y de conformidad con la Política de Tratamiento de Datos Personales institucional.
 
-Al registrarse y usar la Aplicación, la Fundación recolecta:
-- Su correo electrónico, que identifica su cuenta y al que se envían los códigos de verificación.
-- Su rol en el equipo de salud.
-- Su ubicación de trabajo: departamento y municipio.
-- Los datos técnicos necesarios para operar la Aplicación de forma segura, como el identificador de la instalación y los registros de acceso.
-- La información clínica de las gestantes y puérperas que usted registre en el ejercicio de su labor asistencial.
+Finalidades autorizadas. Autorizo expresamente el tratamiento de mis datos personales para:
 
-3. Finalidades del tratamiento
+Gestión de usuarios y acceso a la plataforma:
+- Crear y administrar mi cuenta de usuario
+- Validar mi identidad cuando resulte necesario
+- Gestionar mecanismos de autenticación y recuperación de credenciales
+- Administrar los permisos de acceso a los diferentes servicios de la plataforma
+- Mantener actualizada la información de mi perfil de usuario
+- Gestionar el soporte asociado al acceso y uso de la plataforma
 
-Sus datos serán tratados para:
-- Gestionar su acceso a la Aplicación: crear y administrar su cuenta, verificar su identidad por correo y mantener su sesión.
-- Apoyar la atención y el seguimiento en salud de las gestantes y puérperas, de acuerdo con su rol y su ubicación.
-- Enviarle comunicaciones de seguridad, como códigos de verificación, avisos de acceso y cambios en su cuenta.
-- Elaborar estadísticas e indicadores de calidad de la atención, preferiblemente con datos anonimizados.
-- Cumplir las obligaciones legales y atender los requerimientos de las autoridades competentes.
+Gestión académica y educativa:
+- Gestionar mi inscripción y participación en cursos, programas académicos, entrenamientos, eventos de formación y demás actividades educativas
+- Administrar los contenidos académicos a los cuales tenga acceso
+- Realizar seguimiento a mi participación y progreso en las actividades de formación
+- Gestionar evaluaciones, actividades prácticas, cuestionarios y demás mecanismos de medición académica
+- Generar constancias, certificados y demás soportes relacionados con las actividades académicas realizadas
+- Mantener y consultar mi historial académico dentro de la plataforma
 
-4. Tratamiento de datos sensibles de salud
+Personalización de la experiencia educativa:
+- Identificar mis áreas temáticas de interés
+- Recomendar cursos, contenidos, programas académicos o actividades de formación relacionadas con mi perfil o actividad en la plataforma
+- Organizar contenidos de acuerdo con mis preferencias académicas
+- Mejorar la experiencia de navegación y aprendizaje dentro de la plataforma.
 
-La información relativa a la salud es un dato sensible según la ley. Usted no está obligado a autorizar el tratamiento de datos sensibles. Sin embargo, sin esta autorización la Fundación no puede prestar las funciones de atención y seguimiento de la Aplicación.
+Gestión administrativa y operativa:
+- Atender solicitudes, consultas, peticiones y requerimientos relacionados con los servicios ofrecidos en la plataforma
+- Gestionar procesos administrativos asociados a las actividades académicas
+- Realizar actividades de soporte funcional y técnico
+- Gestionar procesos de inscripción, matrícula o vinculación cuando correspondan
+- Gestionar actividades de facturación, recaudo, pagos, devoluciones o validaciones financieras relacionadas con servicios académicos cuando estas resulten aplicables.
 
-Los datos sensibles se tratan con medidas reforzadas de seguridad y confidencialidad, se usan solo para las finalidades descritas y solo acceden a ellos las personas autorizadas. Cuando usted registre información de pacientes, declara que cuenta con la autorización de cada titular o que actúa bajo una de las excepciones previstas en la ley para la prestación de servicios de salud.
+Seguridad de la información:
+- Controlar el acceso a la plataforma
+- Gestionar mecanismos de autenticación y seguridad
+- Detectar, prevenir e investigar actividades fraudulentas o accesos no autorizados
+- Gestionar incidentes de seguridad de la información
+- Mantener registros de auditoría, trazabilidad y monitoreo de actividades realizadas dentro de la plataforma
+- Proteger la confidencialidad, integridad y disponibilidad de los servicios tecnológicos institucionales.
 
-5. Derechos del titular
+Analítica y mejora continua:
+- Analizar patrones de uso de la plataforma
+- Medir el aprovechamiento de contenidos y recursos educativos
+- Generar estadísticas e indicadores institucionales
+- Evaluar la efectividad de actividades de formación
+- Identificar oportunidades de mejora de contenidos, servicios y funcionalidades
+- Apoyar procesos de planeación académica, educativa y tecnológica mediante información consolidada o agregada.
 
-Como titular de los datos, usted tiene derecho a:
-- Conocer los datos personales que la Fundación tiene sobre usted y el uso que les ha dado.
-- Actualizar y rectificar sus datos cuando sean inexactos, incompletos o induzcan a error.
-- Solicitar la supresión de sus datos cuando no exista un deber legal o contractual de conservarlos.
-- Revocar esta autorización en cualquier momento, salvo cuando el tratamiento sea obligatorio por ley.
-- Solicitar prueba de la autorización otorgada.
-- Presentar quejas ante la Superintendencia de Industria y Comercio por infracciones a la ley.
-- Acceder en forma gratuita a sus datos personales.
+Herramientas inteligentes y apoyo al aprendizaje:
+- Utilizar herramientas tecnológicas orientadas a facilitar la búsqueda, organización y acceso a contenidos educativos
+- Generar recomendaciones académicas personalizadas basadas en la actividad desarrollada dentro de la plataforma
+- Apoyar procesos de aprendizaje mediante funcionalidades tecnológicas que faciliten la interacción con los contenidos académicos.
 
-6. Canales de contacto
+Estas herramientas tendrán carácter de apoyo y no reemplazan el criterio académico, científico o profesional que corresponda aplicar en cada caso.
 
-Para ejercer sus derechos, presentar consultas o reclamos, o revocar esta autorización, puede comunicarse con la Fundación a través de los canales de atención de protección de datos personales publicados en su sitio web oficial. Las consultas se atenderán en un plazo máximo de diez días hábiles y los reclamos en un plazo máximo de quince días hábiles, conforme a la Ley 1581 de 2012.
+Cumplimiento normativo:
+- Atención de requerimientos de autoridades competentes
+- Cumplimiento de obligaciones legales, regulatorias y contractuales.
 
-7. Transferencia y transmisión a terceros
+Transferencia y transmisión
 
-La Fundación podrá transmitir sus datos a proveedores que le prestan servicios tecnológicos, como alojamiento, envío de correos y soporte de la Aplicación, que actuarán como encargados del tratamiento bajo contratos que les obligan a proteger la información y a usarla solo para las finalidades autorizadas.
+Autorizo a FUNDACIÓN VALLE DEL LILI para transmitir mis datos personales a proveedores que participen en la operación, administración, alojamiento tecnológico, soporte, autenticación, comunicaciones electrónicas, analítica, almacenamiento de información, gestión académica o demás servicios requeridos para el funcionamiento de la Plataforma Educativa CLIC, quienes actuarán bajo las instrucciones de Fundación y de acuerdo con las medidas de seguridad exigidas por la normativa aplicable.
 
-La Fundación no venderá ni cederá sus datos. Solo los compartirá con autoridades sanitarias o judiciales cuando la ley lo exija. Si para alguna finalidad fuera necesario transferirlos fuera de Colombia, se hará hacia países con niveles adecuados de protección o con las garantías que exige la ley.
+Igualmente, cuando resulte necesario para el desarrollo de programas académicos, educativos o de cooperación institucional, autorizo la transferencia de mis datos personales a aliados académicos o entidades vinculadas a dichas actividades, bajo el cumplimiento de las exigencias legales aplicables en materia de protección de datos personales.
 
-8. Vigencia
+Derechos del titular
 
-Esta autorización estará vigente mientras exista la relación que justifica el tratamiento y durante el tiempo adicional que exijan las normas sobre historia clínica, conservación de archivos y obligaciones legales. Una vez cumplidas las finalidades, los datos se suprimirán o se anonimizarán.
+Como titular de los datos personales tengo derecho a:
+- Conocer, actualizar y rectificar mis datos personales
+- Solicitar prueba de la autorización otorgada
+- Ser informado respecto del uso dado a mis datos personales
+- Presentar consultas y reclamos relacionados con el tratamiento de mis datos
+- Solicitar la supresión de mis datos cuando sea procedente
+- Revocar la autorización otorgada cuando sea legalmente posible
+- Presentar quejas ante la Superintendencia de Industria y Comercio por infracciones a la normativa de protección de datos personales.
 
-9. Declaración
+Para ejercer mis derechos como titular podré comunicarme a través de Correo electrónico: datospersonales@fvl.org.co donde se dará trámite a mi solicitud de conformidad con lo establecido por los artículos 14 y 15 de la Ley 1581 de 2012, 20 a 23 del Decreto 1377 de 2013 y demás normas vigentes. Puede consultar nuestra política de tratamiento de datos personales en www.valledellili.org
 
-Al marcar la casilla de autorización, usted declara que ha leído esta autorización, que entiende las finalidades del tratamiento y el carácter facultativo de autorizar el tratamiento de datos sensibles, y que otorga su autorización previa, expresa e informada a la Fundación Valle del Lili.`;
+Declaro que de manera libre, previa, expresa, informada e inequívoca autorizo a la FUNDACIÓN VALLE DEL LILI para recolectar, almacenar, consultar, verificar, actualizar, usar, circular internamente, transmitir y, cuando sea procedente, transferir mis datos personales para las finalidades descritas en el presente documento.`;
 
 export const DATA_AUTHORIZATION_CONTENT: ConsentContent = {
   title: 'Autorización de tratamiento de datos personales',
-  text: SAMPLE_DATA_AUTHORIZATION_TEXT_TO_REPLACE_WITH_FVL_OFFICIAL,
+  text: DATA_AUTHORIZATION_TEXT,
   checkboxLabel: 'He leído y autorizo el tratamiento de mis datos personales',
   linkLabel: 'Ver autorización',
 };

@@ -7,7 +7,7 @@
  * reader gets the same stages as text on the card and on the enlarged picture (CA-03.18).
  *
  * @author Jorge Vidal Orozco
- * @version 1.3.0
+ * @version 1.3.1
  */
 
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -23,7 +23,7 @@ import {
   type ImageSourcePropType,
 } from 'react-native';
 import { Text } from 'react-native-paper';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useWindowInsets } from '../../../../shared/components/environment-frame';
 
 import { colors } from '../../../../core/theme';
 import { LargeButton } from '../../../../shared/ui/large-button';
@@ -84,7 +84,8 @@ export const ShockIndexReference = ({
   const [zoomed, setZoomed] = useState(false);
   const [level, setLevel] = useState(ZOOM_LEVEL_DEFAULT);
   const window = useWindowDimensions();
-  const insets = useSafeAreaInsets();
+  // El modal es una ventana propia con la barra de estado translúcida: necesita los márgenes reales.
+  const insets = useWindowInsets();
   const width = zoomedImageWidth(window.width, level);
   const close = (): void => {
     setZoomed(false);

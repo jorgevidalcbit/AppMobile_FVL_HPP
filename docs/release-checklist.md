@@ -23,7 +23,7 @@
 |---|---|---|
 | 8 | Nombre visible, ícono, ícono adaptativo de Android y pantalla inicial | Plantilla: `brand.appName = 'HPP'`, imágenes de `assets/` de la plantilla. Falta el arte oficial |
 | 9 | Color de la pantalla inicial (`splashBackground`) y su tiempo mínimo visible | Marcados `PENDIENTE` en `brand.ts` |
-| 10 | Textos legales: términos y autorización de datos | Plantilla (`terms-content.ts`, `data-authorization-content.ts`); los aprueba el área jurídica de la Fundación |
+| 10 | Textos legales: términos y autorización de datos | **Textos oficiales incorporados el 2026-12-17** (`terms-content.ts`, `data-authorization-content.ts`, `platform-terms-content.ts`; fuente y observaciones en `aidlc-docs/construction/textos-legales/`). Falta que jurídica confirme que la autorización (redactada para la Plataforma Educativa CLIC) cubre la app HPP, decida dónde se muestran los términos de la plataforma y defina cómo se registra la versión aceptada |
 | 11 | Nombre del paquete de npm | `package.json` dice `fvl-app`; no afecta a la app instalada, pero conviene alinearlo |
 | 12 | Etiqueta de la pantalla de PIN | Dice «Usar correo»; el diseño dice «Olvidé mi PIN» |
 | 13 | EX-17 «Usuario no registrado.» frente a CA-E05.6 (mensaje genérico) | Se aplica el criterio de aceptación (mensaje genérico); la Fundación confirma |

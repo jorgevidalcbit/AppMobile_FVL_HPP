@@ -13,7 +13,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { paperTheme } from '../src/core/theme';
 import { AppErrorScreen } from '../src/shared/components/app-error-screen';
-import { EnvironmentLabel } from '../src/shared/components/environment-label';
+import { EnvironmentFrame } from '../src/shared/components/environment-frame';
 import { OfflineIndicator } from '../src/shared/components/offline-indicator';
 import {
   hideNativeSplash,
@@ -56,34 +56,35 @@ export default function RootLayout(): ReactElement {
   return (
     <SafeAreaProvider>
       <PaperProvider theme={paperTheme}>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Protected guard={isRouteAllowed(status, '/dashboard')}>
-            <Stack.Screen name="dashboard" />
-          </Stack.Protected>
-          <Stack.Protected guard={isRouteAllowed(status, '/atencion')}>
-            <Stack.Screen name="atencion" />
-          </Stack.Protected>
-          <Stack.Protected guard={isRouteAllowed(status, '/email-sign-in')}>
-            <Stack.Screen name="email-sign-in" />
-          </Stack.Protected>
-          <Stack.Protected guard={isRouteAllowed(status, '/register')}>
-            <Stack.Screen name="register" />
-          </Stack.Protected>
-          <Stack.Protected guard={isRouteAllowed(status, '/email-code')}>
-            <Stack.Screen name="email-code" />
-          </Stack.Protected>
-          <Stack.Protected guard={isRouteAllowed(status, '/pin-setup')}>
-            <Stack.Screen name="pin-setup" />
-          </Stack.Protected>
-          <Stack.Protected guard={isRouteAllowed(status, '/pin')}>
-            <Stack.Screen name="pin" />
-          </Stack.Protected>
-          <Stack.Protected guard={isRouteAllowed(status, '/misconfigured')}>
-            <Stack.Screen name="misconfigured" />
-          </Stack.Protected>
-        </Stack>
-        <OfflineIndicator />
-        <EnvironmentLabel />
+        <EnvironmentFrame>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Protected guard={isRouteAllowed(status, '/dashboard')}>
+              <Stack.Screen name="dashboard" />
+            </Stack.Protected>
+            <Stack.Protected guard={isRouteAllowed(status, '/atencion')}>
+              <Stack.Screen name="atencion" />
+            </Stack.Protected>
+            <Stack.Protected guard={isRouteAllowed(status, '/email-sign-in')}>
+              <Stack.Screen name="email-sign-in" />
+            </Stack.Protected>
+            <Stack.Protected guard={isRouteAllowed(status, '/register')}>
+              <Stack.Screen name="register" />
+            </Stack.Protected>
+            <Stack.Protected guard={isRouteAllowed(status, '/email-code')}>
+              <Stack.Screen name="email-code" />
+            </Stack.Protected>
+            <Stack.Protected guard={isRouteAllowed(status, '/pin-setup')}>
+              <Stack.Screen name="pin-setup" />
+            </Stack.Protected>
+            <Stack.Protected guard={isRouteAllowed(status, '/pin')}>
+              <Stack.Screen name="pin" />
+            </Stack.Protected>
+            <Stack.Protected guard={isRouteAllowed(status, '/misconfigured')}>
+              <Stack.Screen name="misconfigured" />
+            </Stack.Protected>
+          </Stack>
+          <OfflineIndicator />
+        </EnvironmentFrame>
       </PaperProvider>
     </SafeAreaProvider>
   );
