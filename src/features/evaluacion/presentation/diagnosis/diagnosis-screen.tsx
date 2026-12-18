@@ -6,10 +6,11 @@
  * nothing that changes it. The result is read, never decided here; the notices are the engine's.
  * «Volver al resumen» is always there: the stack has no native header and no swipe back, so P-05
  * brings its own way back to the summary of the attention. With the HPP confirmed it also shows the
- * contact notice of the Hospital Padrino (MSG-34) without a button.
+ * contact notice of the Hospital Padrino (MSG-34) without a button, and the notice «Probabilidad de
+ * muerte» (HUHPP_007) with its seven factors, which informs and never blocks the flow.
  *
  * @author Jorge Vidal Orozco
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { useState, type ReactElement } from 'react';
@@ -26,6 +27,7 @@ import { CloseConfirmation } from './close-confirmation';
 import { ConfirmationTime } from './confirmation-time';
 import { ContactNotice } from './contact-notice';
 import { CriterionLabel } from './criterion-label';
+import { DeathFactorsBox } from './death-factors-box';
 import { actionsOf, confirmedAtTextOf, criterionTextOf, titleOf } from './diagnosis-lines';
 import { DIAGNOSIS_TEXTS } from './diagnosis-texts';
 import { ResultBanner } from './result-banner';
@@ -148,6 +150,7 @@ export const DiagnosisScreen = ({
             {criterion === null ? null : <CriterionLabel text={criterion} />}
             {contactText === null ? null : <ContactNotice text={contactText} />}
             {confirmedAt === null ? null : <ConfirmationTime text={confirmedAt} />}
+            {confirmed ? <DeathFactorsBox factors={diagnosis.deathFactors} /> : null}
           </>
         )}
         {view.open ? null : (

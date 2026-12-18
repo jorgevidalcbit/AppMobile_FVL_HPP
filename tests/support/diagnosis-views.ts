@@ -4,10 +4,11 @@
  * the texts of the notices are the ones the engine gives for each result.
  *
  * @author Jorge Vidal Orozco
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import type { LoadDiagnosisResult } from '../../src/features/atencion/application/clinical-flow-service';
+import { readDeathFactors } from '../../src/features/atencion/application/death-factors';
 import type { Diagnosis } from '../../src/features/atencion/application/diagnosis';
 
 // 04/12/2026 03:30 UTC es 22:30 del 3 de diciembre en Colombia (UTC-5).
@@ -27,6 +28,7 @@ export const confirmedDiagnosis = (overrides: Partial<Diagnosis> = {}): Diagnosi
     },
     { id: 'MSG-34', text: 'Comuníquese con el Hospital Padrino.', critical: true },
   ],
+  deathFactors: readDeathFactors(),
   ...overrides,
 });
 
@@ -57,6 +59,7 @@ export const notMetDiagnosis = (): Diagnosis => ({
       critical: false,
     },
   ],
+  deathFactors: [],
 });
 
 export const viewOf = (diagnosis: Diagnosis | null, open = true): LoadDiagnosisResult => ({

@@ -5,7 +5,7 @@
  * first confirmation. The result is calculated from the saved measurements, never stored.
  *
  * @author Jorge Vidal Orozco
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { readDiagnosis } from '../../../../src/features/atencion/application/diagnosis';
@@ -177,6 +177,31 @@ describe('readDiagnosis · each evaluation is judged with its own data (HUHPP_00
   });
 });
 
+describe('readDiagnosis · factors of «Probabilidad de muerte» (HUHPP_007)', () => {
+  const idsOf = (drafts: Parameters<typeof diagnosisOf>[0]): readonly string[] | undefined =>
+    diagnosisOf(drafts)?.deathFactors.map((factor) => factor.id);
+
+  it('gives the seven factors once the HPP is confirmed, by criterion A or B', () => {
+    expect(idsOf([{ bleedingMl: 550 }])).toHaveLength(7);
+    expect(idsOf([{ bleedingMl: 350, systolic: 95 }])).toHaveLength(7);
+  });
+
+  it('gives no factor while the result is «No cumple»', () => {
+    expect(idsOf([{ bleedingMl: 499 }])).toEqual([]);
+  });
+
+  it('gives the same seven factors when a later evaluation confirms (escenario 3)', () => {
+    expect(idsOf([{ bleedingMl: 100 }, { bleedingMl: 550 }])).toEqual(idsOf([{ bleedingMl: 550 }]));
+  });
+
+  it('does not change the result or the criterion of the diagnosis', () => {
+    expect(diagnosisOf([{ bleedingMl: 550 }])).toMatchObject({
+      result: 'CONFIRMED',
+      criterion: 'A',
+    });
+  });
+});
+
 describe('readDiagnosis · «No cumple» (CA-04.8, CA-04.11)', () => {
   it('gives the notice MSG-09 of the engine and no time', () => {
     expect(diagnosisOf([{ bleedingMl: 499 }])).toEqual({
@@ -186,6 +211,7 @@ describe('readDiagnosis · «No cumple» (CA-04.8, CA-04.11)', () => {
       confirmedAt: null,
       confirmedOffsetMin: null,
       notices: [{ id: 'MSG-09', text: MSG_09, critical: false }],
+      deathFactors: [],
     });
   });
 

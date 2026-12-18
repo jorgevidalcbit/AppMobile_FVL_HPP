@@ -3,7 +3,7 @@
  * the routes import only from here.
  *
  * @author Jorge Vidal Orozco
- * @version 1.9.0
+ * @version 1.10.0
  */
 
 export {
@@ -82,6 +82,9 @@ export type {
   DiagnosisNoticeId,
   DiagnosisResult,
 } from './application/diagnosis';
+// Aviso «Probabilidad de muerte» (HUHPP_007).
+export { DEATH_FACTOR_IDS, readDeathFactors } from './application/death-factors';
+export type { DeathFactor, DeathFactorId } from './application/death-factors';
 export type { History, HistoryRow, HistoryStep, MeasurementResult } from './application/history';
 export type {
   Severity,

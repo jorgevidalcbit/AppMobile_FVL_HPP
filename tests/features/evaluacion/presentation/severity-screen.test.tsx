@@ -6,7 +6,7 @@
  * read with «Reintentar» (CA-07.1 to CA-07.13). The service of the attention is injected.
  *
  * @author Jorge Vidal Orozco
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -124,6 +124,28 @@ describe('P-06 · the stage (CA-07.1 to CA-07.4)', () => {
   });
 });
 
+describe('P-06 · «Probabilidad de muerte» (HUHPP_007, V-54)', () => {
+  it('shows the notice with the stage, so it can be read during the attention', async () => {
+    mockLoad.mockResolvedValue(severityViewOf(stageTwoSeverity()));
+    await renderScreen();
+    expect(await screen.findByTestId('severity-death-factors')).toBeTruthy();
+    expect(screen.getByTestId('severity-death-factors-reminder')).toHaveTextContent(
+      'Recuerde revisar la Probabilidad de muerte',
+    );
+    expect(screen.getByTestId('death-factor-fibrinogen-label')).toHaveTextContent(
+      'Fibrinógeno menor a 200.',
+    );
+  });
+
+  it('does not block the management: «Iniciar manejo inmediato» still works', async () => {
+    mockLoad.mockResolvedValue(severityViewOf(stageThreeSeverity()));
+    const handlers = await renderScreen();
+    await screen.findByTestId('severity-death-factors');
+    fireEvent.press(screen.getByTestId('severity-start-management'));
+    expect(handlers.onStartManagement).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('P-06 · the findings (P06-S04)', () => {
   it('shows the registered findings as read-only lines', async () => {
     mockLoad.mockResolvedValue(
@@ -215,6 +237,7 @@ describe('P-06 · without a stage (CA-07.7)', () => {
     expect(screen.queryByTestId('severity-banner')).toBeNull();
     expect(screen.queryByTestId('severity-by-ic')).toBeNull();
     expect(screen.queryByTestId('severity-start-management')).toBeNull();
+    expect(screen.queryByTestId('severity-death-factors')).toBeNull();
   });
 });
 

@@ -3,11 +3,13 @@
  * saved measurements, as a banner with the stage and MSG-11, the two rows that say where it comes
  * from (by IC and by volume), the findings of the last evaluation and the button «Iniciar manejo
  * inmediato». The stage is read, never decided here, and never stored; the notice is the engine's.
- * Without a confirmed hemorrhage there is no stage to show. «Volver al resultado» is always there:
+ * With the stage it also shows the notice «Probabilidad de muerte» (HUHPP_007), so it can be
+ * read during the attention and not only on P-05 (V-54). Without a confirmed hemorrhage there is no
+ * stage to show. «Volver al resultado» is always there:
  * the stack has no native header and no swipe back, so P-06 brings its own way back to P-05.
  *
  * @author Jorge Vidal Orozco
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import type { ReactElement } from 'react';
@@ -18,6 +20,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../../../core/theme';
 import { Notice } from '../../../../shared/components/notice';
 import { LargeButton } from '../../../../shared/ui/large-button';
+import { readDeathFactors } from '../../../atencion';
+import { DeathFactorsBox } from '../diagnosis/death-factors-box';
 import { FindingsList } from './findings-list';
 import {
   actionsOf,
@@ -132,6 +136,8 @@ export const SeverityScreen = ({
               </Text>
             </View>
             <FindingsList lines={findingLinesOf(severity.findings)} />
+            {/* HUHPP_007: el aviso se puede consultar durante la atención, no solo en P-05 (V-54). */}
+            <DeathFactorsBox factors={readDeathFactors()} testID="severity-death-factors" />
           </>
         )}
       </ScrollView>

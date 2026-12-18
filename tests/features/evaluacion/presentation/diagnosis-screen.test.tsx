@@ -8,7 +8,7 @@
  * The service of the attention is injected.
  *
  * @author Jorge Vidal Orozco
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
@@ -26,6 +26,8 @@ import { DiagnosisScreen } from '../../../../src/features/evaluacion/presentatio
 import { DIAGNOSIS_TEXTS } from '../../../../src/features/evaluacion/presentation/diagnosis/diagnosis-texts';
 import type { CloseAttentionServices } from '../../../../src/features/evaluacion/presentation/diagnosis/use-close-attention';
 import type { DiagnosisServices } from '../../../../src/features/evaluacion/presentation/diagnosis/use-diagnosis';
+import { DEATH_FACTOR_IDS } from '../../../../src/features/atencion/application/death-factors';
+import { DEATH_FACTOR_LABELS } from '../../../../src/features/evaluacion/presentation/diagnosis/death-factors-texts';
 import {
   confirmedByB,
   confirmedDiagnosis,
@@ -150,6 +152,50 @@ describe('P-05 · A · hemorragia confirmada (CA-04.1, CA-04.2)', () => {
       { exact: false },
     );
     expect(screen.getByTestId('diagnosis-message')).toHaveTextContent('(B)', { exact: false });
+  });
+});
+
+describe('P-05 · «Probabilidad de muerte» (HUHPP_007)', () => {
+  it('shows the notice with its title, its sentence and the seven factors once confirmed', async () => {
+    mockLoad.mockResolvedValue(viewOf(confirmedDiagnosis()));
+    await renderScreen();
+    expect(await screen.findByTestId('death-factors')).toBeTruthy();
+    expect(screen.getByTestId('death-factors-reminder')).toHaveTextContent(
+      'Recuerde revisar la Probabilidad de muerte',
+    );
+    DEATH_FACTOR_IDS.forEach((id) =>
+      expect(screen.getByTestId(`death-factor-${id}-label`)).toHaveTextContent(
+        DEATH_FACTOR_LABELS[id],
+      ),
+    );
+  });
+
+  it('does not block the flow: «Ver severidad» is still offered and works', async () => {
+    mockLoad.mockResolvedValue(viewOf(confirmedDiagnosis()));
+    const handlers = await renderScreen();
+    await screen.findByTestId('death-factors');
+    fireEvent.press(screen.getByTestId('diagnosis-view-severity'));
+    expect(handlers.onViewSeverity).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the same notice when the HPP is confirmed by criterion B', async () => {
+    mockLoad.mockResolvedValue(viewOf(confirmedByB()));
+    await renderScreen();
+    expect(await screen.findByTestId('death-factors')).toBeTruthy();
+    expect(screen.getAllByTestId(/^death-factor-[a-z-]+-label$/)).toHaveLength(7);
+  });
+
+  it('is not shown with «No cumple»', async () => {
+    mockLoad.mockResolvedValue(viewOf(notMetDiagnosis()));
+    await renderScreen();
+    await screen.findByTestId('diagnosis-title');
+    expect(screen.queryByTestId('death-factors')).toBeNull();
+  });
+
+  it('is still shown, read-only, on a closed attention with the HPP confirmed', async () => {
+    mockLoad.mockResolvedValue(viewOf(confirmedDiagnosis(), false));
+    await renderScreen();
+    expect(await screen.findByTestId('death-factors')).toBeTruthy();
   });
 });
 
